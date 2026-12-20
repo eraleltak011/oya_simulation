@@ -1,0 +1,100 @@
+'use strict';
+// Money is the one subject where neither Tamaki nor Ritsu has the upper hand.
+// Paying for her builds trust and costs real money. Asking for something in
+// return builds obedience and wears trust down; see Relationships.risk.
+
+// What the landlord can ask for. shame: 1 is fair work, 5 is the most she could be pushed to.
+const leverageRequests=[
+  {id:'chores',label:'共用部の掃除を一週間',shame:1},
+  {id:'flyers',label:'メイド服で商店街のチラシ配り',shame:2},
+  {id:'swimsuit',label:'水着の撮影モデル',shame:3},
+  {id:'lingerie',label:'下着の広告撮影',shame:4},
+  {id:'anything',label:'一日、何でも言うことを聞く',shame:5}
+];
+
+// How each resident answers, whatever the request. room is where she can be asked again.
+const leverageVoices={
+  tamaki:{
+    room:'room',
+    ask:'……代わりに？　いいわ、聞かせて。今の私は、条件を選べる側じゃないもの。',
+    again:'……その顔。また、頼みごとでしょう。',
+    comply:{
+      low:['それくらいなら、喜んで。……借りを作ったままなのは、落ち着かないの。','終わったら、ちゃんと見に来てね。手は抜かないから。'],
+      mid:['……人に見られるのは慣れているわ。でも、頼まれて見せるのは、少し違うのね。','わかった、やるわ。当日は、あまりこっちを見ないで。'],
+      high:['……嫌よ。でも、足りないのは私のほうだもの。断れる立場じゃないわね。','行くわ。……今日は、お茶は出さないでおくわね。']
+    },
+    refuse:['それは、お断りするわ。','お金のことで頭が上がらないのは本当よ。でも、そこまで安くはないの。……今の話は、聞かなかったことにするわ。'],
+    relent:['……そう。','謝るくらいなら、最初から。……いいえ。言ってくれて、少し楽になったわ。']
+  },
+  ritsu:{
+    room:'ritsu',
+    ask:'代わりに……？　うん、言ってみて。今の私、あんまり断れないから。',
+    again:'大家さん。……また頼みごと？　聞くよ。聞くだけなら。',
+    comply:{
+      low:['え、それでいいの？　やるやる。……ちゃんと働いて返すほうが、気が楽だし。','さぼってたら叱っていいよ。今だけね。'],
+      mid:['……それ、けっこう恥ずかしいやつじゃん。','いいよ、やる。払えないの、私だし。……笑ったら、怒るからね。'],
+      high:['……そっか。大家さん、そういうお願いもするんだ。','わかった、行く。……ねえ。前みたいに「お願い」って言い合うの、もうできないのかな。']
+    },
+    refuse:['……それは、やだ。','お金ないのは私が悪いよ。でも、それとこれは別。……今の、忘れて。'],
+    relent:['……ほんと？','じゃあさ、今度は私のお願い、聞いてよ。アイス。それでちょっとだけ、ちゃらにしてあげる。']
+  }
+};
+
+// When she runs short. amount is what paying or lending costs the landlord.
+const leverageTroubles=[
+  {
+    id:'arrears',title:'今月の家賃',cooldown:56,
+    amount:{tamaki:48000,ritsu:46000},
+    conditions:{trigger:'door',location:'hall',period:{min:2},rent:'unpaid'},
+    leave:{label:'今月中に払ってもらう',effects:[{type:'insisted'}]},
+    lines:{
+      tamaki:{
+        open:['はあい。……大家さん。ええ、家賃のことよね。',
+          'ごめんなさい。今月は、少し足りないの。実家のほうで、急に入り用があって。',
+          '……こういう話、得意じゃないのよ。いつもみたいに、うまく笑えなくて。'],
+        cover:['……だめよ、そんなの。あなたにだって借金があるでしょう。',
+          ['大家','それでも。環さんが困っている顔は、あまり見たくないので'],
+          '……ずるい人。そういうことを、からかわずに言うんだから。',
+          'ありがとう。今日は冗談にしないで、ちゃんと受け取るわ。'],
+        lend:['……貸して、くれるの。','ええ、必ず返すわ。毎月、少しずつ。……利子の代わりに、お茶くらいは淹れさせて。'],
+        leave:['ええ、当然よね。……月末までには、必ず。','気を遣わせてごめんなさい。大家さんは、何も間違っていないわ。']
+      },
+      ritsu:{
+        open:['あー……大家さん。うん、家賃だよね。',
+          'ごめん。今月、ちょっと無理。来月のライブのチケット、先に払ったら足りなくなっちゃって。',
+          '……いつもの顔でお願いしても、これはだめだよね。さすがに。'],
+        cover:['え。……いいの？　私、まだなんにもお願いしてないのに。',
+          ['大家','お願いされる前に決めました'],
+          '……なにそれ。ずるい。顔、見ないで。',
+          'ありがと、大家さん。この借り、ちゃんと覚えとくから。'],
+        lend:['貸してくれるの？　……助かる。ほんとに。','毎月ちゃんと返す。忘れてたら、ドア叩いて。'],
+        leave:['だよね。……うん、月末までになんとかする。','レコード、何枚か売ればいけるかな。……冗談。たぶん。']
+      }
+    }
+  },
+  {
+    id:'expense',title:'急な出費',cooldown:45,amount:30000,inRoom:true,
+    conditions:{trigger:'talk',day:{min:10},affection:3},
+    leave:{label:'話を聞くだけにする',effects:[]},
+    lines:{
+      tamaki:{
+        open:['……あら、顔に出ていた？',
+          '友人の結婚式が続いて、ご祝儀で今月が少し苦しいの。見栄を張った私が悪いのよ。',
+          '……あなたにこんな話をするなんて。らしくないわね。'],
+        cover:['……受け取れないわ、と言いたいところだけど。','ありがとう。今夜は、いちばんいいお茶を淹れるわね。'],
+        lend:['……助かるわ。必ず返すから。','借用書、書きましょうか。ふふ、冗談よ。……半分だけ。'],
+        leave:['ええ。聞いてくれただけで、十分よ。','少し切り詰めればいいだけだもの。']
+      },
+      ritsu:{
+        open:['……ばれた？　今、ちょっとお金なくて。',
+          '録音の機材が壊れてさ。買い直したら、今月すっからかん。',
+          '……いつもの顔でお願いするの、なんかできなくて。'],
+        cover:['え、いいの？　……やば。ちょっと泣きそう。','直ったら、最初の録音は大家さんに聴かせるね。'],
+        lend:['貸してくれるの？　……助かる。','毎月ちゃんと返す。忘れてたら、ドア叩いて。'],
+        leave:['ん、大丈夫。言ってみただけ。','しばらくスマホで録るよ。それはそれで、味あるし。']
+      }
+    }
+  }
+];
+
+relationshipEvents.push(...Leverage.events({troubles:leverageTroubles,requests:leverageRequests,voices:leverageVoices}));

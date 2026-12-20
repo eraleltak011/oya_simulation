@@ -103,6 +103,8 @@
 <script src="relationships.js"></script>
 <script src="events.js"></script>
 <script src="relationship-scenes.js"></script>
+<script src="leverage.js"></script>
+<script src="leverage-scenes.js"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s),cv=$('#world'),c=cv.getContext('2d'),panel=$('#closet'),posepanel=$('#posepanel'),act=$('#act');
@@ -471,9 +473,7 @@ function talkResident(who,atDoor){
 rentTopic.onclick=()=>{
  if(!conversation||rentTopic.hidden||!call202.open)return;
  const who=conversation.who;
- call202.close();
- if(rentWaived(who)){$('#notice').textContent='今月分は立て替えた。受け取る家賃はない。';return;}
- openRent(who,act);
+ call202.close();openRent(who,act);
 };
 visit.onclick=()=>talkResident('ritsu',true);
 close202.onclick=()=>call202.close();

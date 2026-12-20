@@ -88,10 +88,11 @@ const Events=(()=>{
   const available=(defs,s,ctx)=>defs.filter(def=>matches(def,s,ctx)).sort((a,b)=>(b.priority??0)-(a.priority??0));
   const pick=(defs,s,ctx)=>available(defs,s,ctx)[0]??null;
 
-  // Lines whose `when` does not hold for their speaker are left out.
+  // Lines and choices whose `when` does not hold for the speaker are left out.
   function visible(beats,s,run){
     return beats.filter(b=>!b.when||holds(b.when,s,run.ctx,[b.who??run.cast[0]]))
-      .map(b=>b.player?[b.player,b.text]:b);
+      .map(b=>b.player?[b.player,b.text]:!b.choices?b
+        :{...b,choices:b.choices.filter(c=>!c.when||holds(c.when,s,run.ctx,[b.who??run.cast[0]]))});
   }
   function begin(def,s,ctx){
     const run={def,cast:castOf(def),index:0,committed:false,done:false,answered:new Set(),
@@ -102,8 +103,10 @@ const Events=(()=>{
   const beat=run=>run.beats[run.index];
   function pending(run){
     const b=beat(run);
-    return !Array.isArray(b)&&b.choices&&!run.answered.has(b)?b.choices:null;
+    return !Array.isArray(b)&&b.choices?.length&&!run.answered.has(b)?b.choices:null;
   }
+  // A choice with a cost needs that much money in ctx.money when the event began.
+  const affordable=(run,choice)=>!choice.cost||(run.ctx.money??0)>=choice.cost;
   // The resident on screen: the current speaker, or the last one while the landlord talks.
   function speaker(run){
     for(let i=run.index;i>=0;i--){
@@ -143,9 +146,13 @@ const Events=(()=>{
   // Confirms choice i of the current line. A second call for the same line does nothing.
   function choose(run,s,i){
     const options=pending(run), b=beat(run);
-    if(!options?.[i])return null;
+    if(!options?.[i]||!affordable(run,options[i]))return null;
     run.answered.add(b);
     const reactions=commit(run,s), option=options[i];
+    if(option.cost){
+      s.relations.spent+=option.cost;
+      run.ctx.money-=option.cost;
+    }
     // The answer becomes a fact known to everyone in the scene.
     R.happen(s,{type:'fact',kind:'choice',id:b.id??run.def.id,value:option.key,cast:run.cast,who:run.cast[0]},run.ctx);
     reactions.push(...apply(option.effects,option.flags,run,s));
@@ -198,6 +205,7 @@ const Events=(()=>{
           if(R.needsWith.has(e.type)&&!e.with)bad(label+' の '+e.type+' には with が必要です');
           if(['promise','keep','break','fact'].includes(e.type)&&!isText(e.id))bad(label+' の '+e.type+' には id が必要です');
           if(e.type==='tell'&&!isText(e.fact))bad(label+' の tell には fact が必要です');
+          if(e.type==='lend'&&!(Number.isSafeInteger(e.amount)&&e.amount>0))bad(label+' の lend には amount が必要です');
         }
       };
       const picture=(path,label)=>{
@@ -226,6 +234,8 @@ const Events=(()=>{
             if(keys.has(c.key))bad(here+' の key が重複しています');
             keys.add(c.key);
             effects(c.effects,here+'.effects');
+            if(c.when)conditions(c.when,here+'.when');
+            if(c.cost!==undefined&&!(Number.isSafeInteger(c.cost)&&c.cost>0))bad(here+' の cost は正の整数（円）です');
             if(c.scene!==undefined)scene(c.scene,here+'.scene');
           });
         });
@@ -240,5 +250,5 @@ const Events=(()=>{
     return errors;
   }
 
-  return {span,matches,available,pick,begin,beat,pending,speaker,advance,choose,finish,validate};
+  return {span,matches,available,pick,begin,beat,pending,affordable,speaker,advance,choose,finish,validate};
 })();

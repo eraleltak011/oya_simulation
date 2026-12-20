@@ -29,7 +29,8 @@ const World = (() => {
   const clock = m => [Math.floor(m/60),m%60].map(n=>String(n).padStart(2,'0')).join(':');
   const light = m => m<16*60?'day':m<19*60?'sunset':'night';
   const balance = (s,rent) => 30000+s.wages+rent-(3000000-s.debt)
-    +(s.studio?.income??0)-(s.studio?.spent??0);
+    +(s.studio?.income??0)-(s.studio?.spent??0)
+    +(s.relations?.income??0)-(s.relations?.spent??0);
   const due = s => Math.max(0,Math.min(s.debt,100000-s.paid));
   function repay(s,rent,amount) {
     if(!Number.isSafeInteger(amount)||amount<=0||amount>Math.min(balance(s,rent),s.debt))return false;

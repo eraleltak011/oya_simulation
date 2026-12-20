@@ -95,7 +95,9 @@ function finishAction(day,notice){
     notice+=' 朝になった。体力が回復した。';
     if(Studio.due(game))notice+=' 101号室の利用料を受け取れます。';
     if(World.calendar(game).period!==month)notice+=' 新しい月の家賃を集めよう。';
-    if(Relationships.daily(game).some(r=>r.type==='promise_broken'))notice+=' 昨日の約束を守れなかった。';
+    const overnight=Relationships.daily(game);
+    if(overnight.some(r=>r.type==='promise_broken'))notice+=' 昨日の約束を守れなかった。';
+    for(const r of overnight)if(r.type==='repaid')notice+=' '+RentLedger.rooms[residents[r.who].number].name+'から'+money(r.amount)+'の返済があった。';
   }
   if(notice)$('#notice').textContent=notice;
   syncWorld();

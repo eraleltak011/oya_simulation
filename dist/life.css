@@ -40,4 +40,5 @@
 #manage.settle{background:#f4bd89;color:#271d20}
 .talk-choices{display:grid;gap:8px;padding:10px 12px;border-top:1px solid #675463}
 .talk-choices[hidden]{display:none}
+.talk-choices button:disabled{opacity:.6}
 .talk-choices button{min-height:44px;padding:8px 12px;text-align:left;line-height:1.45;white-space:normal}

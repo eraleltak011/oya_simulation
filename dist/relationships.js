@@ -33,12 +33,16 @@ const Relationships=(()=>{
     dating:{love:8,trust:4},
     breakup:{love:-25,trust:-15,stress:25},
     consented:{jealousy:-30,stress:-10,trust:5},
-    covered:{trust:6,love:3,stress:-10},              // the landlord paid her rent for her
-    insisted:{trust:-3,stress:8},                     // the landlord asked for the rent regardless
-    pressured:{obedience:12,trust:-8,love:-3,stress:12}, // pushed into work she is ashamed of
+    covered:{trust:6,love:3,stress:-10},              // the landlord paid for her, as a gift
+    lent:{trust:3,obedience:2,stress:-6},             // the landlord lent her the money
+    insisted:{trust:-3,stress:8},                     // the landlord left her to pay by herself
+    // She did something she is ashamed of because he asked. o.shame runs from 1 (chores)
+    // to 5; these numbers are for shame 4.
+    pressured:{obedience:12,trust:-8,love:-3,stress:12},
+    overreach:{trust:-6,stress:8},                    // he asked for more than she would do
     relented:{obedience:-6,trust:4,stress:-8}         // the landlord backed off and apologised
   };
-  const warm=new Set(['served','moment','kindness','honesty','date','remembered','comforted','group','promise_kept','dating','consented','covered','relented']);
+  const warm=new Set(['served','moment','kindness','honesty','date','remembered','comforted','group','promise_kept','dating','consented','covered','lent','relented']);
   const needsWith=new Set(['seen_with','rumor','disclosed','discovered']);
 
   // gain: how readily a stat rises. cool: how much a mood fades per day.
@@ -76,9 +80,12 @@ const Relationships=(()=>{
   // Friendship between residents before the landlord arrives, from -100 to 100.
   const startingTies={'ritsu|tamaki':30};
 
-  const fresh=()=>({trust:10,love:0,obedience:0,jealousy:0,clingy:0,stress:0,dating:false,since:-1,consent:false,lastSeen:-1,rentWaived:-1});
+  // A resident repays a loan by this much every 30 days.
+  const instalment=20000;
+  const fresh=()=>({trust:10,love:0,obedience:0,jealousy:0,clingy:0,stress:0,dating:false,since:-1,consent:false,lastSeen:-1,owed:0,owedSince:-1});
   function initial(ids,today=0){
-    const r={v:1,day:today,people:{},ties:{},tally:{},facts:{},promises:[],seen:{},flags:{}};
+    // spent and income are the landlord's money given to or repaid by residents; World.balance counts them.
+    const r={v:1,day:today,spent:0,income:0,people:{},ties:{},tally:{},facts:{},promises:[],seen:{},flags:{}};
     for(const id of ids){
       r.people[id]=fresh();
       r.tally[id]={};
@@ -95,6 +102,8 @@ const Relationships=(()=>{
     const known=id=>ids.includes(id), safe=key=>key!=='__proto__';
     try{
       r.day=int(saved.day,0,today,today);
+      r.spent=int(saved.spent,0,1e9,0);
+      r.income=int(saved.income,0,1e9,0);
       for(const id of ids){
         const from=saved.people?.[id], p=r.people[id];
         if(from){
@@ -103,7 +112,8 @@ const Relationships=(()=>{
           p.consent=from.consent===true;
           p.since=int(from.since,-1,today,-1);
           p.lastSeen=int(from.lastSeen,-1,today,-1);
-          p.rentWaived=int(from.rentWaived,-1,today,-1);
+          p.owed=int(from.owed,0,1e9,0);
+          p.owedSince=p.owed?int(from.owedSince,0,today,today):-1;
         }
         for(const [type,t] of Object.entries(saved.tally?.[id]??{}))
           if(safe(type)&&Number.isSafeInteger(t?.n)&&Number.isSafeInteger(t.first)&&Number.isSafeInteger(t.last))
@@ -186,6 +196,7 @@ const Relationships=(()=>{
       if(now.day-f.day>=7){times(stats,1.5);tags.push('long_ago');}
     }
     const me=persona(who);
+    if(type==='pressured'&&Number.isFinite(o.shame))times(stats,Math.max(1,Math.min(5,o.shame))/4);
     if(type==='promise_broken'&&o.by==='her'){times(stats,me.ownPromise);tags.push('her_promise');}
     if(warm.has(type)){
       if(p.clingy>=50){times(['love'],1.5);tags.push('missed_you');}
@@ -277,10 +288,13 @@ const Relationships=(()=>{
       delete s.relations.facts['dating:'+o.who];
       return feel(s,{type:'breakup',who:o.who},now);
     },
-    // The landlord gives up this month's rent from her. The page compares the day with the rent month.
-    waive_rent(s,o,now){
-      person(s,o.who).rentWaived=now.day;
-      return [plain(o)];
+    // She now owes the landlord o.amount and repays it in monthly parts; see daily().
+    lend(s,o,now){
+      const p=person(s,o.who);
+      if(!Number.isSafeInteger(o.amount)||o.amount<=0)throw new RangeError('lend needs an amount');
+      if(!p.owed)p.owedSince=now.day;
+      p.owed+=o.amount;
+      return feel(s,{type:'lent',who:o.who},now);
     },
     // Her own agreement to the landlord seeing several partners.
     consent(s,o,now){
@@ -313,6 +327,13 @@ const Relationships=(()=>{
         const rival=p.love>=40&&!p.consent&&ids.some(x=>x!==id&&r.people[x].dating&&knows(s,id,'dating:'+x));
         p.jealousy=Math.max(rival?Math.min(p.jealousy,20):0,p.jealousy-(me.cool.jealousy??0));
         p.stress=Math.max(0,p.stress-(me.cool.stress??0));
+        if(p.owed&&d>p.owedSince&&(d-p.owedSince)%30===0){
+          const amount=Math.min(p.owed,instalment);
+          p.owed-=amount;
+          r.income+=amount;
+          if(!p.owed)p.owedSince=-1;
+          reactions.push(plain({who:id,type:'repaid'},{amount}));
+        }
         const gap=d-lastSeen(s,id);
         if(gap>=me.lonelyAfter&&affection(s,id)>=20)reactions.push(...feel(s,{type:'neglected',who:id},now,gap>me.lonelyAfter));
       }

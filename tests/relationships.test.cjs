@@ -4,7 +4,7 @@ const {readFileSync}=require('node:fs');
 const {runInNewContext}=require('node:vm');
 const path=require('node:path');
 const source=name=>readFileSync(path.join(__dirname,'../dist',name),'utf8');
-const {W,R}=runInNewContext(source('world.js')+source('relationships.js')+'\n({W:World,R:Relationships})');
+const {W,R}=runInNewContext(source('studio.js')+source('world.js')+source('relationships.js')+'\n({W:World,R:Relationships})');
 const plain=value=>JSON.parse(JSON.stringify(value));
 // Five provisional residents. They exist only in tests and use the default persona.
 const five=['a','b','c','d','e'];
@@ -249,7 +249,25 @@ test('paying for her builds trust; pushing her builds obedience until she would 
   assert.equal(cruel.relations.people.tamaki.obedience,before);
   const old=plain(cruel.relations);
   delete old.people.tamaki.obedience;
-  delete old.people.tamaki.rentWaived;
+  delete old.people.tamaki.owed;
+  delete old.spent;
   const r=R.load(old,W.people,200);
-  assert.deepEqual([r.people.tamaki.obedience,r.people.tamaki.rentWaived],[0,-1]);
+  assert.deepEqual([r.people.tamaki.obedience,r.people.tamaki.owed,r.spent,r.income],[0,0,0,0]);
+});
+test('a heavier request moves her more, and asking too much only costs trust',()=>{
+  const after=shame=>{
+    const s=save();
+    return R.happen(s,{type:'pressured',who:'ritsu',shame},at(5))[0].changes;
+  };
+  const chores=after(1), shoot=after(4), most=after(5);
+  assert.ok(chores.obedience<shoot.obedience&&shoot.obedience<most.obedience);
+  assert.ok(chores.trust>shoot.trust&&shoot.trust>most.trust);
+  assert.deepEqual(plain(after(4)),plain(R.happen(save(),{type:'pressured',who:'ritsu'},at(5))[0].changes));
+  const [no]=R.happen(save(),{type:'overreach',who:'tamaki'},at(5));
+  assert.ok(no.changes.trust<0&&!no.changes.obedience);
+  const s=save();
+  const [lent]=R.happen(s,{type:'lend',who:'tamaki',amount:30000},at(5));
+  assert.ok(lent.changes.trust>0&&lent.changes.obedience>0);
+  assert.deepEqual([s.relations.people.tamaki.owed,s.relations.people.tamaki.owedSince],[30000,5]);
+  assert.throws(()=>R.happen(s,{type:'lend',who:'tamaki'},at(5)),{name:'RangeError'});
 });

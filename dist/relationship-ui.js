@@ -7,7 +7,7 @@ function eventTalk(trigger,who,location,now=game){
   const unit=residents[who].number, period=World.calendar(now).period;
   let rent='unavailable';
   try{rent=RentLedger.read(ledgerStorage(),period,unit).state;}catch{}
-  const ctx={day:now.day,minute:now.minute,trigger,location,who,period,rent};
+  const ctx={day:now.day,minute:now.minute,trigger,location,who,period,rent,money:World.balance(game,rentTotal)};
   const def=Events.pick(relationshipEvents,game,ctx);
   const event=def&&Events.begin(def,game,ctx);
   return event?{who:event.cast[0],kind:'event',index:0,event}:null;
@@ -19,7 +19,9 @@ function showChoices(event){
   talkChoices.replaceChildren(...(choices??[]).map((choice,i)=>{
     const button=document.createElement('button');
     button.type='button';
-    button.textContent=choice.label;
+    button.textContent=choice.label+(choice.cost?'　−'+money(choice.cost):'');
+    button.disabled=!Events.affordable(event,choice);
+    if(button.disabled)button.title='所持金が足りません';
     button.onclick=()=>chooseEvent(event,i);
     return button;
   }));
@@ -29,6 +31,7 @@ function reportEvent(reactions){
   const name=id=>RentLedger.rooms[residents[id].number].name;
   const lines=reactions.filter(r=>r.type==='closer').map(r=>name(r.who)+'との親しさ ＋1');
   for(const r of reactions)if(r.type==='promise')lines.push('約束した。'+World.calendar({day:r.due}).label+' '+r.what);
+  for(const r of reactions)if(r.type==='lent')lines.push(name(r.who)+'にお金を貸した。30日ごとに返してもらう。');
   saveWorld();
   renderStats();
   if(lines.length)$('#notice').textContent=lines.join('　');
@@ -40,12 +43,7 @@ function chooseEvent(event,i){
   reportEvent(reactions);
   if(Events.advance(event))conversation.index=event.index;
   updateTalk();
-  next202.focus();
-}
-// True when the landlord has paid this month's rent for her.
-function rentWaived(who){
-  const day=game.relations.people[who].rentWaived;
-  return day>=0&&World.calendar({day}).period===rentPeriod;
+  (next202.hidden?talkChoices.querySelector('button:not(:disabled)')??close202:next202).focus();
 }
 function finishEvent(){
   const reactions=Events.finish(conversation.event,game);

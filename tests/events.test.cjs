@@ -5,8 +5,8 @@ const {runInNewContext}=require('node:vm');
 const path=require('node:path');
 const dist=path.join(__dirname,'../dist');
 const source=name=>readFileSync(path.join(dist,name),'utf8');
-const {W,R,E,story}=runInNewContext(['world.js','relationships.js','events.js','relationship-scenes.js'].map(source).join('\n')
-  +'\n({W:World,R:Relationships,E:Events,story:relationshipEvents})');
+const {W,R,E,L,story,requests}=runInNewContext(['studio.js','world.js','relationships.js','events.js','relationship-scenes.js','leverage.js','leverage-scenes.js'].map(source).join('\n')
+  +'\n({W:World,R:Relationships,E:Events,L:Leverage,story:relationshipEvents,requests:leverageRequests})');
 const plain=value=>JSON.parse(JSON.stringify(value));
 const five=['a','b','c','d','e'];
 function game(){
@@ -381,77 +381,169 @@ test('individual routes run side by side and branch to a harem only by everyone�
   assert.deepEqual(plain(R.route(apart)),{kind:'single',partners:['a']});
   for(const id of ['c','d','e'])assert.equal(s.relations.people[id].dating||s.relations.people[id].consent,false);
 });
-test('unpaid rent opens a choice between paying for her, insisting and pushing her to work',()=>{
-  const door=(s,who,extra)=>({...now(s,'door','hall',who),period:W.calendar(s).period,rent:'unpaid',...extra});
-  const base=game();
-  for(let d=0;d<30;d++)sleep(base);
+// A month in: the second rent period, with the landlord at her door.
+function month2(points=0){
+  const s=game();
+  for(let d=0;d<30;d++)sleep(s);
+  for(const id of W.people)s.bonds[id].points=points;
+  return s;
+}
+const door=(s,who,extra)=>({...now(s,'door','hall',who),period:W.calendar(s).period,rent:'unpaid',money:100000,...extra});
+const rooms={tamaki:'room',ritsu:'ritsu'};
+const talk=(s,who,extra)=>({...now(s,'talk',rooms[who],who),period:W.calendar(s).period,rent:'paid',money:100000,...extra});
+const labels=run=>plain(E.pending(run).map(c=>c.label));
+test('unpaid rent: pay for her, lend, leave it to her or ask for something in return',()=>{
+  const base=month2();
   assert.equal(W.calendar(base).period,2);
   for(const who of W.people){
-    const id=who+'_arrears';
+    const id=who+'_arrears', rent={tamaki:48000,ritsu:46000}[who];
     assert.equal(E.pick(story,base,door(base,who)).id,id);
     // Not in the first month, not once the rent is in, and not away from her door.
     assert.equal(E.pick(story,base,door(base,who,{period:1})),null);
     assert.equal(E.pick(story,base,door(base,who,{rent:'paid'})),null);
     assert.equal(E.pick(story,base,{...door(base,who),trigger:'talk'}),null);
     const after={};
-    for(const key of ['cover','insist','job']){
-      const s=plain(base);
-      const {lines}=play(E.begin(E.pick(story,s,door(s,who)),s,door(s,who)),s,[key]);
-      after[key]={...s.relations.people[who],lines};
+    for(const keys of [['cover'],['lend'],['leave'],['ask','swimsuit_refused'],['ask','flyers'],['ask','never_mind']]){
+      const s=plain(base), money=W.balance(s,0);
+      const {lines}=play(E.begin(E.pick(story,s,door(s,who)),s,door(s,who)),s,[...keys]);
+      after[keys.at(-1)]={...s.relations.people[who],lines,paid:money-W.balance(s,0)};
       assert.equal(E.pick(story,s,door(s,who)),null);
-      // She is short again no sooner than two months later.
+      // She is short again no sooner than eight weeks later.
       assert.equal(E.pick(story,s,door({...s,day:s.day+55},who,{period:3})),null);
       assert.equal(E.pick(story,s,door({...s,day:s.day+56},who,{period:4})).id,id);
     }
-    assert.ok(after.cover.trust>after.insist.trust&&after.insist.trust>after.job.trust);
-    assert.ok(after.cover.love>0&&after.job.love===0);
-    assert.deepEqual([after.cover.obedience,after.insist.obedience,after.job.obedience>0],[0,0,true]);
-    assert.deepEqual([after.cover.rentWaived,after.insist.rentWaived,after.job.rentWaived],[base.day,-1,-1]);
-    assert.ok(after.job.lines.some(l=>l.includes('撮影')));
-    assert.equal(new Set([after.cover.lines.at(-1),after.insist.lines.at(-1),after.job.lines.at(-1)]).size,3);
+    const {cover,lend,leave,flyers,swimsuit_refused:refused,never_mind:quiet}=after;
+    // Only paying or lending costs the landlord money, and only lending comes back.
+    assert.deepEqual([cover.paid,lend.paid,leave.paid,flyers.paid,refused.paid],[rent,rent,0,0,0]);
+    assert.deepEqual([cover.owed,lend.owed],[0,rent]);
+    assert.ok(cover.trust>lend.trust&&lend.trust>leave.trust&&leave.trust>flyers.trust);
+    assert.ok(cover.love>0&&lend.love===0);
+    assert.ok(flyers.obedience>lend.obedience&&lend.obedience>0);
+    assert.deepEqual([cover.obedience,leave.obedience,refused.obedience],[0,0,0]);
+    // Asked for too much too soon she refuses, and it costs trust without any obedience.
+    assert.ok(refused.trust<leave.trust);
+    assert.deepEqual(plain(quiet.lines.slice(-2)),plain(leave.lines.slice(-2)));
+    assert.equal(new Set([cover,lend,leave,flyers,refused].map(a=>a.lines.at(-1))).size,5);
   }
 });
+test('paying needs the money, and a loan comes back in monthly parts',()=>{
+  const s=month2();
+  const poor=E.begin(E.pick(story,s,door(s,'tamaki',{money:47999})),s,door(s,'tamaki',{money:47999}));
+  E.advance(poor);E.advance(poor);
+  const [cover,lend,leave]=E.pending(poor);
+  assert.deepEqual([E.affordable(poor,cover),E.affordable(poor,lend),E.affordable(poor,leave)],[false,false,true]);
+  assert.equal(E.choose(poor,s,0),null);
+  assert.equal(s.relations.spent,0);
+  assert.equal(poor.committed,false);
+  // With exactly enough, the second gift in the same breath is out of reach.
+  const rich=E.begin(E.pick(story,s,door(s,'tamaki',{money:48000})),s,door(s,'tamaki',{money:48000}));
+  E.advance(rich);E.advance(rich);
+  const before=W.balance(s,0);
+  assert.ok(E.choose(rich,s,1));
+  assert.equal(rich.ctx.money,0);
+  assert.equal(W.balance(s,0),before-48000);
+  const lentOn=s.day;
+  const back=[];
+  for(let d=0;d<100;d++){
+    W.sleep(s);
+    for(const r of R.daily(s))if(r.type==='repaid')back.push([s.day-lentOn,r.amount]);
+  }
+  assert.deepEqual(back,[[30,20000],[60,20000],[90,8000]]);
+  assert.equal(s.relations.people.tamaki.owed,0);
+  assert.equal(W.balance(s,0),before);
+  assert.ok(W.valid(plain(s)));
+});
+test('what she agrees to grows with obedience, one step sooner while she needs money',()=>{
+  assert.deepEqual(plain(requests.map(r=>L.needs(r.shame,true))),[0,0,15,30,45]);
+  assert.deepEqual(plain(requests.map(r=>L.needs(r.shame,false))),[0,15,30,45,60]);
+  const offered=(obedience,desperate)=>{
+    const s=month2();
+    s.relations.people.ritsu.obedience=obedience;
+    s.relations.people.ritsu.trust=100;
+    const ctx=desperate?door(s,'ritsu'):talk(s,'ritsu',{day:s.day});
+    const def=E.pick(story,s,ctx);
+    if(!def)return null;
+    const run=E.begin(def,s,ctx);
+    while(!E.pending(run))E.advance(run);
+    if(desperate){E.choose(run,s,3);E.advance(run);}
+    return E.pending(run).map(c=>c.key);
+  };
+  assert.deepEqual(plain(offered(0,true)),['chores','flyers','swimsuit_refused','never_mind']);
+  assert.deepEqual(plain(offered(15,true)),['chores','flyers','swimsuit','lingerie_refused','never_mind']);
+  assert.deepEqual(plain(offered(45,true)),['chores','flyers','swimsuit','lingerie','anything','never_mind']);
+  // Without a debt to hold over her there is nothing to ask until she has given in once.
+  assert.equal(offered(0,false),null);
+  assert.deepEqual(plain(offered(3,false)),['chores','flyers_refused','stop']);
+  assert.deepEqual(plain(offered(30,false)),['chores','flyers','swimsuit','lingerie_refused','stop']);
+  // Heavier requests move her further, and what she did is remembered by name.
+  const moved=key=>{
+    const s=month2();
+    Object.assign(s.relations.people.tamaki,{obedience:45,trust:100});
+    const run=E.begin(E.pick(story,s,door(s,'tamaki')),s,door(s,'tamaki'));
+    play(run,s,['ask',key]);
+    assert.ok(R.knows(s,'tamaki','tamaki_did_'+key));
+    assert.equal(R.knows(s,'ritsu','tamaki_did_'+key),false);
+    return s.relations.people.tamaki;
+  };
+  const light=moved('chores'), heavy=moved('anything');
+  assert.ok(heavy.obedience>light.obedience&&heavy.trust<light.trust&&heavy.stress>light.stress);
+});
 test('pushing on leads to a warning and then a report; backing off or trust prevents it',()=>{
-  const rooms={tamaki:'room',ritsu:'ritsu'};
   for(const who of W.people){
-    const s=game();
-    for(let d=0;d<30;d++)sleep(s);
-    const door=()=>({...now(s,'door','hall',who),period:W.calendar(s).period,rent:'unpaid'});
-    const talk=()=>({...now(s,'talk',rooms[who],who),period:W.calendar(s).period,rent:'unpaid'});
-    assert.equal(E.pick(story,s,talk()),null);
-    play(E.begin(E.pick(story,s,door()),s,door()),s,['job']);
+    const s=month2();
+    assert.equal(E.pick(story,s,talk(s,who)),null);
+    play(E.begin(E.pick(story,s,door(s,who)),s,door(s,who)),s,['ask','flyers']);
     const seen=[];
-    for(let week=0;week<40&&!s.relations.flags.reported;week++){
+    for(let week=0;week<60&&!s.relations.flags.reported;week++){
       for(let d=0;d<7;d++)sleep(s);
-      const def=E.pick(story,s,talk());
+      const def=E.pick(story,s,talk(s,who)), run=E.begin(def,s,talk(s,who));
       seen.push(def.id.replace(who+'_',''));
-      play(E.begin(def,s,talk()),s,[def.id.endsWith('warning')?'ignore':'push']);
+      // Always the heaviest thing she will still agree to.
+      const most=()=>E.pending(run).filter(c=>!c.key.endsWith('_refused')&&c.key!=='stop').at(-1).key;
+      while(!E.pending(run)&&E.advance(run));
+      // A sudden expense may come up in between; the landlord only listens.
+      play(run,s,E.pending(run)?[def.id.endsWith('warning')?'ignore':def.id.endsWith('expense')?'leave':most()]:[]);
     }
     assert.equal(s.relations.flags.reported,true);
+    assert.equal(seen[0],'request');
     assert.equal(seen.at(-1),'report');
+    assert.ok(seen.includes('expense'));
     assert.ok(seen.indexOf('warning')>0&&seen.indexOf('warning')<seen.indexOf('report'));
-    assert.equal(seen[0],'more_work');
-    assert.equal(E.pick(story,s,talk()),null);
+    assert.equal(E.pick(story,s,talk(s,who)),null);
     // Heeding the warning takes the danger away.
-    const sorry=game();
+    const sorry=month2();
     Object.assign(sorry.relations.people[who],{obedience:35,trust:5});
-    sorry.day=40;
-    sorry.relations.day=40;
-    const t=()=>({...now(sorry,'talk',rooms[who],who),period:2,rent:'paid'});
-    assert.equal(E.pick(story,sorry,t()).id,who+'_warning');
-    play(E.begin(E.pick(story,sorry,t()),sorry,t()),sorry,['stop']);
+    assert.equal(E.pick(story,sorry,talk(sorry,who)).id,who+'_warning');
+    play(E.begin(E.pick(story,sorry,talk(sorry,who)),sorry,talk(sorry,who)),sorry,['stop']);
     assert.ok(sorry.relations.people[who].trust>5&&sorry.relations.people[who].obedience<35);
     // With real trust the same requests never reach a warning.
-    const trusted=game();
+    const trusted=month2();
     Object.assign(trusted.relations.people[who],{obedience:5,trust:100});
-    const tt=()=>({...now(trusted,'talk',rooms[who],who),period:2,rent:'paid'});
     for(let n=0;n<6;n++){
-      trusted.day+=7;
-      trusted.relations.day=trusted.day;
-      assert.equal(E.pick(story,trusted,tt()).id,who+'_more_work');
-      play(E.begin(E.pick(story,trusted,tt()),trusted,tt()),trusted,['push']);
+      for(let d=0;d<7;d++)sleep(trusted);
+      if(E.pick(story,trusted,talk(trusted,who)).id===who+'_expense')
+        play(E.begin(E.pick(story,trusted,talk(trusted,who)),trusted,talk(trusted,who)),trusted,['leave']);
+      assert.equal(E.pick(story,trusted,talk(trusted,who)).id,who+'_request');
+      play(E.begin(E.pick(story,trusted,talk(trusted,who)),trusted,talk(trusted,who)),trusted,['chores']);
     }
     assert.equal(R.risk(trusted,who),'none');
     assert.equal(trusted.relations.flags.reported,undefined);
+  }
+});
+test('a sudden expense comes up in her own room once they know each other a little',()=>{
+  const s=month2(3);
+  for(const who of W.people){
+    assert.equal(E.pick(story,s,talk({...s,day:9},who)),null);
+    assert.equal(E.pick(story,s,{...talk(s,who),location:'street'}),null);
+    const def=E.pick(story,s,talk(s,who));
+    assert.equal(def.id,who+'_expense');
+    const run=E.begin(def,s,talk(s,who));
+    while(!E.pending(run))E.advance(run);
+    assert.deepEqual(labels(run).slice(0,3),['立て替える（返さなくていい）','貸す（毎月返してもらう）','話を聞くだけにする']);
+    const before=plain(s.relations.people[who]);
+    play(run,s,['leave']);
+    // Only listening costs nothing and blames no one.
+    assert.deepEqual(plain(s.relations.people[who]),{...before,lastSeen:s.day});
+    assert.equal(s.relations.spent,0);
   }
 });
