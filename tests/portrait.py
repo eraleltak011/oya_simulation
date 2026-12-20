@@ -12,6 +12,8 @@ def check(page, url):
     pending = []
     page.route("**/tamaki-portrait.png", lambda route: pending.append(route))
     page.goto(url)
+    if page.is_visible('#intro'):
+        page.click('#intro-skip')
     page.evaluate("talkResident('ritsu', true)")
     page.wait_for_function("""() => {
         const img = document.querySelector('#talk-portrait');

@@ -1,0 +1,59 @@
+"""Walk up to the doors and verify their prompts at home, away and asleep."""
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from shutil import which
+from threading import Thread
+from playwright.sync_api import sync_playwright
+
+class Quiet(SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+root = Path(__file__).resolve().parents[1] / 'dist'
+with ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=str(root))) as server, sync_playwright() as pw:
+    Thread(target=server.serve_forever,daemon=True).start()
+    browser=pw.chromium.launch(executable_path=which('chromium'))
+    page=browser.new_page(viewport={'width':390,'height':820})
+    errors=[]
+    page.on('pageerror', lambda error: errors.append(str(error)))
+    page.goto(f'http://127.0.0.1:{server.server_port}/')
+    page.click('#intro-skip')
+    page.wait_for_function('images.hall')
+    controls_top = page.locator('.pad').bounding_box()['y']
+    # Get to the 201 mat by normal held direction buttons.
+    page.evaluate("game.minute=1091;syncWorld()")
+    page.keyboard.down('ArrowRight')
+    page.wait_for_function('p.x>=155')
+    page.keyboard.up('ArrowRight')
+    page.keyboard.down('ArrowUp')
+    page.wait_for_function("spot()?.[0]==='knock201'")
+    page.keyboard.up('ArrowUp')
+    page.wait_for_function("document.querySelector('#door-title').textContent.includes('201')")
+    assert page.inner_text('#door-state')=='在宅中'
+    assert abs(page.locator('.pad').bounding_box()['y']-controls_top) < 1
+    assert page.evaluate('p.y > 220')
+    page.click('#act')
+    assert page.is_visible('#call202')
+    assert page.evaluate("p.dir==='up'")
+    page.click('#close202')
+    page.evaluate("game.minute=12*60;syncWorld()")
+    page.wait_for_function("document.querySelector('#door-state').textContent==='外出中'")
+    assert '18:10' in page.inner_text('#door-detail')
+    page.click('#act')
+    assert '留守' in page.inner_text('#notice')
+    page.evaluate("Object.assign(p,{x:333,y:235});game.minute=1410;syncWorld()")
+    page.wait_for_function("document.querySelector('#door-title').textContent.includes('202')")
+    assert page.inner_text('#door-state')=='就寝中'
+    assert '明日 07:55' in page.inner_text('#door-detail')
+    page.evaluate("p.x=240;p.y=260")
+    page.wait_for_function("document.querySelector('#door-info').hidden")
+    assert page.evaluate('document.documentElement.scrollWidth')==390
+    page.set_viewport_size({'width':320,'height':568})
+    page.evaluate("Object.assign(p,{x:161,y:235});game.minute=1091;syncWorld()")
+    page.wait_for_function("document.querySelector('#door-title').textContent.includes('201')")
+    assert page.evaluate('document.documentElement.scrollWidth')==320
+    assert page.is_visible('#act')
+    assert not errors, errors
+    browser.close()
+    server.shutdown()

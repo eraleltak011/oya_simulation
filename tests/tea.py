@@ -29,6 +29,8 @@ def check(page, url):
 
     def visit():
         page.goto(url)
+        if page.is_visible('#intro'):
+            page.click('#intro-skip')
         ev("game.minute=1091;syncWorld();Object.assign(p,{x:161,y:205});interact()")
         click("#next202")
         click("#enter202")

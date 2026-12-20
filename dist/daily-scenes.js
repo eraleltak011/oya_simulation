@@ -1,0 +1,107 @@
+'use strict';
+// Everyday stories are separate so new scripts and debug tools can share the same event list.
+// Money, schedules and room navigation stay with their existing systems.
+const dailyScenes=[
+  {
+    id:'tamaki_window_postcard', title:'窓辺の絵葉書', cast:['tamaki'],
+    conditions:{trigger:'talk',location:['room','street'],day:{min:1}},
+    priority:-1,
+    scene:[
+      {text:'あら、大家さん。ちょうどいいところに。これ、何に見える？',face:'neutral'},
+      ['大家','……アパート、ですよね。窓から見える屋根の。'],
+      {text:'正解。隣の人には郵便局だと言われたから、少し自信をなくしていたの。',face:'bashful'},
+      {text:'今度は人も描いてみようと思って。大家さん、モデルになってくださる？',face:'neutral',choices:[
+        {key:'model',label:'僕でよければ',scene:[
+          {text:'ふふ、そんなに背筋を伸ばさなくても。いつもの大家さんが描きたいの。',face:'neutral'},
+          ['大家','いつもより環さんが近いので、難しいです。'],
+          {text:'じゃあ、それも絵に描いておかないとね。',face:'bashful'}
+        ]},
+        {key:'draw_together',label:'一緒に描きませんか',scene:[
+          {text:'いいわね。じゃあ同じ景色を描いて、あとで交換しましょう。',face:'neutral'},
+          ['大家','人の顔を描くのは苦手で……。'],
+          {text:'奇遇ね。私も大家さんの顔だけ、何度も描き直してしまいそう。',face:'bashful'}
+        ]}
+      ]}
+    ],
+    effects:[{type:'moment'}]
+  },
+  {
+    id:'tamaki_postcard_followup', title:'宛名のない一枚', cast:['tamaki'],
+    conditions:{trigger:'talk',location:['room','hall'],seen:['tamaki_window_postcard'],day:{min:2}},
+    priority:-1,
+    scene:[
+      {text:'大家さん、先日の絵葉書ができたの。はい、これ。',face:'neutral'},
+      ['大家','僕に？　……裏には何も書いてないですね。'],
+      {text:'ええ。渡したい人には直接会えるから、宛名はいらないでしょう？',face:'neutral'},
+      ['大家','じゃあ、ここに今日の日付を書いてもいいですか。'],
+      {text:'もちろん。……次の一枚も、あなたに選んでもらおうかしら。',face:'bashful'}
+    ],
+    effects:[{type:'moment'}]
+  },
+  {
+    id:'tamaki_rain_umbrella', title:'傘の内側', cast:['tamaki'],
+    conditions:{trigger:'talk',location:'hall',affection:{min:2},day:{min:2}},
+    priority:-2,
+    scene:[
+      {text:'あら、大家さん。外、降り始めたみたいよ。',face:'neutral'},
+      ['大家','傘、持ってきてないんですか？'],
+      {text:'一本あるわ。……あなたが入る場所も空けておいたけれど。',face:'neutral'},
+      ['大家','それだと環さんの肩が濡れます。'],
+      {text:'じゃあ、もう少し近くに来て。私が濡れたら、あなたのせいよ。',face:'bashful'},
+      ['大家','その言い方、ずるいです。'],
+      {text:'ふふ。ちゃんと隣に来てくれたから、今日は許してあげる。',face:'neutral'}
+    ],
+    effects:[{type:'moment'}]
+  },
+  {
+    id:'ritsu_record_bag', title:'重たいレコード', cast:['ritsu'],
+    conditions:{trigger:'talk',location:['ritsu','street'],day:{min:1}},
+    priority:-1,
+    scene:[
+      {text:'大家さん、ちょうどよかった。ねえ、この袋、持って？',face:'neutral'},
+      ['大家','レコード、こんなに買ったんですか。'],
+      {text:'うん。……その顔したら持ってくれると思って、ちょっと待ってた。',face:'bashful',choices:[
+        {key:'carry',label:'半分持ちますよ',scene:[
+          {text:'やった。大家さんのそういうところ、好きだなあ。',face:'neutral'},
+          ['大家','荷物を持ってくれるところですか。'],
+          {text:'それも。でも、半分って言ってくれるところ。',face:'bashful'}
+        ]},
+        {key:'bargain',label:'一曲おすすめしてくれたら',scene:[
+          {text:'交渉するんだ。いいよ。じゃあ、帰り道にぴったりの一曲。',face:'neutral'},
+          ['大家','袋の中にあります？'],
+          {text:'ううん。今、大家さんの隣で思いついた。',face:'bashful'}
+        ]}
+      ]}
+    ],
+    effects:[{type:'moment'}]
+  },
+  {
+    id:'ritsu_record_followup', title:'あの日の一曲', cast:['ritsu'],
+    conditions:{trigger:'talk',location:['ritsu','hall'],seen:['ritsu_record_bag'],day:{min:2}},
+    priority:-1,
+    scene:[
+      {text:'はい、大家さん。こないだのレコード、貸してあげる。',face:'neutral'},
+      ['大家','いいんですか。大事にしてた一枚ですよね。'],
+      {text:'うん。だから、聴いた感想を直接聞かせて。返す口実、できたでしょ。',face:'bashful'},
+      ['大家','それなら、返すのが楽しみになります。'],
+      {text:'……そういうの先に言われると、次のお願い考えてたのに忘れるんだけど。',face:'flustered'}
+    ],
+    effects:[{type:'moment'}]
+  },
+  {
+    id:'ritsu_evening_sound', title:'帰り道の音', cast:['ritsu'],
+    conditions:{trigger:'talk',location:'street',affection:{min:2},day:{min:2}},
+    priority:-2,
+    scene:[
+      {text:'しーっ。今、録ってるから。',face:'neutral'},
+      ['大家','……シャッターが閉まる音？'],
+      {text:'そう。この店だけ、最後にちょっと高い音がするの。',face:'neutral'},
+      ['大家','律さん、街の音を集めてるんですね。'],
+      {text:'うん。大家さんの足音も分かるよ。急いでる日と、ぼーっとしてる日。',face:'bashful'},
+      ['大家','今日はどっちですか？'],
+      {text:'私を探してた日。……違う？',face:'neutral'}
+    ],
+    effects:[{type:'moment'}]
+  }
+];
+relationshipEvents.push(...dailyScenes);
