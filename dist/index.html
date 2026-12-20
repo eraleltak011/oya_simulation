@@ -25,7 +25,7 @@
 #rent-actions{display:flex;justify-content:flex-end;gap:.5rem;flex-wrap:wrap;margin-top:.65rem}
 #rent-actions button{padding:0 .65rem}#rent-receive{background:var(--accent);color:#2b1c24}
 #rent-receive:disabled{opacity:.6}#rent-result:not(:empty){margin-top:.45rem}
-</style><link rel="stylesheet" href="life.css"><link rel="stylesheet" href="phone.css"><link rel="stylesheet" href="intro.css"><main><header><div><p class="eyebrow" id="place">共用廊下</p><h1 id="title">夕方のアパート</h1></div><div class="top-actions"><button id="phone-open" hidden aria-haspopup="dialog"><svg width="14" height="20" viewBox="0 0 14 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1" y="1" width="12" height="18" rx="3"/><path d="M5 4h4m-4 12h4"/></svg>スマホ<span id="phone-badge" hidden></span></button><span id="outfit" class="badge">白ニット</span><button id="look" type="button" aria-label="頭身を切り替える" aria-pressed="true">ちびドット</button></div></header>
+</style><link rel="stylesheet" href="life.css"><link rel="stylesheet" href="phone.css"><link rel="stylesheet" href="intro.css"><link rel="stylesheet" href="hall-door.css"><main><header><div><p class="eyebrow" id="place">共用廊下</p><h1 id="title">夕方のアパート</h1></div><div class="top-actions"><button id="phone-open" hidden aria-haspopup="dialog"><svg width="14" height="20" viewBox="0 0 14 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1" y="1" width="12" height="18" rx="3"/><path d="M5 4h4m-4 12h4"/></svg>スマホ<span id="phone-badge" hidden></span></button><span id="outfit" class="badge">白ニット</span><button id="look" type="button" aria-label="頭身を切り替える" aria-pressed="true">ちびドット</button></div></header>
 <section id="life" hidden>
  <div class="stats"><strong id="time"></strong><span id="wallet"></span><label>体力 <progress id="energy" max="100"></progress> <span id="power"></span></label></div>
  <nav><button id="travel">商店街へ</button><button id="manage" hidden>大家の仕事</button><button id="atlas" hidden>地図</button><button id="agenda">予定・休む</button><button id="bank">借金返済</button></nav>
@@ -33,6 +33,7 @@
 </section>
 <canvas id="world" width="960" height="688" aria-label="部屋と廊下のマップ"></canvas>
 <div class="controls"><div class="pad" aria-label="移動"><button class="up" data-dir="up" aria-label="奥へ">↑</button><button class="left" data-dir="left" aria-label="左へ">←</button><button class="down" data-dir="down" aria-label="手前へ">↓</button><button class="right" data-dir="right" aria-label="右へ">→</button></div><div><button id="act" disabled>クローゼットへ</button><button id="stand" class="pose-link" hidden>席を立つ</button><button id="shift" class="pose-link" hidden>働く</button><button id="showposes" class="pose-link">立ち絵を見る</button><button id="visit" class="pose-link" hidden>202号室を訪ねる</button><button id="mode" class="pose-link">着替えデモ</button><button id="rent-book" class="pose-link" hidden>家賃帳</button><button id="zoom" class="pose-link" aria-pressed="false" hidden>マップを拡大</button></div></div>
+<div id="door-info" hidden aria-live="polite"><div><strong id="door-title"></strong><small id="door-detail"></small></div><span id="door-state" class="door-state"></span></div>
 <p id="hint" class="sub">矢印を長押しして歩く。右上のクローゼット前で着替え。</p><p id="notice" class="sub" role="status"></p></main>
 <dialog id="intro" aria-labelledby="intro-title" aria-describedby="intro-body">
  <div class="intro-art"><img src="apartment-hall.png" alt=""></div>
@@ -104,6 +105,7 @@
 <script src="rent.js"></script>
 <script src="studio.js"></script>
 <script src="world.js"></script>
+<script src="hall-door.js"></script>
 <script src="phone.js"></script>
 <script src="street.js"></script>
 <script src="scenes.js"></script>
@@ -252,8 +254,8 @@ function clear(){keys.clear();presses.clear();tap=null;document.querySelectorAll
 const layout={
  street:Street.layout,
  hall:{floor:[21,168,459,301],exit:null,spawn:[73,246],
-   spots:[['knock201','201号室をノック','201号室。環さんの部屋。',133,165,190,220],
-          ['knock202','202号室をノック','202号室。律の部屋。',304,165,363,220],
+   spots:[['knock201','201号室をノック','201号室。環さんの部屋。',133,165,190,238],
+          ['knock202','202号室をノック','202号室。律の部屋。',304,165,363,238],
           ['noticeboard','大家の仕事','掲示板から101号室の修繕と貸し出しができる。',220,166,274,197]]},
  room:{floor:[34,148,632,426],exit:{x:639,y:338,min:321,max:358,label:'台所・玄関へ'},spawn:[611,338],
    spots:[['closet','着替える','クローゼットの前。着替えを選べる。',537,161,617,185],
@@ -489,6 +491,7 @@ function talkResident(who,atDoor){
    $('#notice').textContent=status==='就寝中'?'もう寝ているようだ。明日の朝にしよう。':'留守のようだ。予定を見ると「'+status+'」。';
    return;
  }
+ if(atDoor)p.dir='up';
  if(!atDoor){
    const actor=who==='ritsu'?ritsu:tamaki;
    actor.dir=facing(actor,p.x,p.y);p.dir=facing(p,actor.x,actor.y);
@@ -787,9 +790,29 @@ function drawResident(actor,sprite){
  c.fillStyle='#30223799';c.beginPath();c.ellipse(x,y+1,12,3,0,0,Math.PI*2);c.fill();
  c.drawImage(pic,col*144,spriteRows[actor.dir]*216,144,216,x-48,y-128,96,144);
 }
-function drawHallPlates(){
+let doorDisplayKey='';
+function updateDoorInfo(spot){
+ const who=spot?.[0]==='knock201'?'tamaki':spot?.[0]==='knock202'?'ritsu':null;
+ const box=$('#door-info');
+ box.hidden=!who;
+ if(!who){doorDisplayKey='';return;}
+ const info=HallDoor.status(World,game,who);
+ const key=who+info.label+info.detail;
+ if(key===doorDisplayKey)return;
+ doorDisplayKey=key;
+ $('#door-title').textContent=residents[who].number+'号室・'+RentLedger.rooms[residents[who].number].name;
+ $('#door-detail').textContent=info.detail;
+ $('#door-state').textContent=info.label;
+ $('#door-state').dataset.home=String(info.present);
+}
+function drawHallPlates(spot){
  c.save();c.font='bold 9px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#352322';
  for(const [x,n] of [[161,'201'],[333,'202']])c.fillText(n,x,40);
+ const x=spot?.[0]==='knock201'?161:spot?.[0]==='knock202'?333:null;
+ if(x!==null){
+  c.strokeStyle='#ffdea8';c.globalAlpha=.85;c.lineWidth=1.5;
+  c.beginPath();c.ellipse(x,224,25,5,0,0,Math.PI*2);c.stroke();
+ }
  c.restore();
 }
 function drawSprite(){
@@ -829,6 +852,7 @@ function frame(t){let dt=Math.min(.05,(t-last)/1000||0);last=t;let held=[...keys
  tickRitsu(dt);
  fade=Math.max(0,fade-dt);flash=Math.max(0,flash-dt);
  let s=spot(),where=trial?'衣装プレビュー中。終わったら「大家の視点に戻る」。':s?.[2]??(room==='street'?'北西に喫茶店、北東にコンビニ。地図からも移動できる。':room==='hall'?'左は環さんの201号室、右は律の202号室。ドアの近くでノック。':room==='ritsu'?'律の部屋。奥にレコード棚、手前の出入口から玄関に戻れる。':room==='entry'?(p.x>300?'玄関。左の通路から居間へ。':'台所。奥にコンロ、右手に玄関。'):teaRoom?'窓の下のソファに近づくと、環さんの隣に座れます。':apartment?'201号室。環さんに近づくと話せる。手前の出入口から廊下へ。':(p.x>=336?'寝室。奥にクローゼット、右の通路に台所。':'居間。右の通路から寝室へ。'));
+ updateDoorInfo(room==='hall'&&!trial?s:null);
  visit.hidden=apartment||room!=='entry'||s?.[0]==='visit';
  rentBook.hidden=!apartment||room!=='hall'||!!trial;
  $('#manage').hidden=rentBook.hidden;
@@ -845,7 +869,7 @@ function frame(t){let dt=Math.min(.05,(t-last)/1000||0);last=t;let held=[...keys
  if(images[room]){
   c.save();c.clearRect(0,0,VW,VH);c.scale(mapZoom,mapZoom);c.translate(-Math.round(camera.x),-Math.round(camera.y));
   drawRoomArt();
-  if(room==='hall')drawHallPlates();else drawPassage();
+  if(room==='hall')drawHallPlates(s);else drawPassage();
   const npcs=trial||teaRoom||bedRoom?[]:World.people.filter(present).sort((a,b)=>actors[a].y-actors[b].y);
   for(const id of npcs)if(actors[id].y<=p.y)drawResident(actors[id],residents[id].sprite);
   if(!seated)drawSprite();

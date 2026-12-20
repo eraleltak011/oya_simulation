@@ -1,0 +1,6 @@
+#door-info{border:1px solid #816770;border-radius:9px;background:#302933;padding:9px 12px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+#door-info[hidden]{display:none}
+#door-info strong{font-size:.9rem;color:#ffe1bf}
+#door-info small{display:block;color:#d5bdad;font-size:.76rem;margin-top:2px;line-height:1.4}
+#door-info .door-state{flex:none;border:1px solid #856875;border-radius:999px;padding:3px 9px;color:#edceb8;font-size:.74rem}
+#door-info .door-state[data-home=true]{color:#c2e9ca;border-color:#679278}
