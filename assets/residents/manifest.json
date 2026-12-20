@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "assets": [
+    {
+      "id": "tamaki.teacup.front",
+      "file": "tamaki/actions/teacup-front.webp",
+      "type": "map-action",
+      "direction": "down",
+      "width": 576,
+      "height": 216,
+      "frameWidth": 144,
+      "frameHeight": 216,
+      "anchor": [72, 192],
+      "frames": [0, 1, 2, 3],
+      "durationsMs": [130, 160, 210, 420],
+      "loop": false,
+      "afterPlayback": "hold-last",
+      "inGame": false
+    },
+    {
+      "id": "ritsu.wave.front",
+      "file": "ritsu/actions/wave-front.webp",
+      "type": "map-action",
+      "direction": "down",
+      "width": 576,
+      "height": 216,
+      "frameWidth": 144,
+      "frameHeight": 216,
+      "anchor": [72, 192],
+      "frames": [0, 1, 2, 3],
+      "durationsMs": [110, 130, 280, 140],
+      "loop": false,
+      "afterPlayback": "idle",
+      "inGame": false
+    }
+  ]
+}
