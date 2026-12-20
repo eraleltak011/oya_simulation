@@ -106,6 +106,7 @@
 <script src="studio.js"></script>
 <script src="world.js"></script>
 <script src="hall-door.js"></script>
+<script src="apartment-hall.js"></script>
 <script src="phone.js"></script>
 <script src="street.js"></script>
 <script src="scenes.js"></script>
@@ -131,6 +132,8 @@ const apartment=new URLSearchParams(location.search).get('mode')!=='wardrobe';
 const camera={x:0,y:0,ready:false};
 let mapZoom=1,trial=null;
 let teaKit=null, teaRoom=null, bedKit=null, bedRoom=null, seated=false;
+let hallKit=null,hallPending=null;
+if(apartment)ApartmentHall.load().then(kit=>{hallPending=kit;}).catch(error=>console.warn('廊下は従来の背景で表示します。',error));
 let teaMotion=null,bedMotion=null,recordStart=null;
 if(apartment){
  RoomMotion.load('rooms/201-tea/').then(v=>teaMotion=v).catch(error=>console.warn('201の動きは静止画で表示します。',error));
@@ -289,6 +292,8 @@ function spot(){
      if(teaRoom.nearby(p.x,p.y))return ['sit','環の隣に座る','環さんがソファの右側を空けてくれている。'];
    }else if(Math.hypot(p.x-tamaki.x,p.y-tamaki.y)<56)return ['tamaki','環さんと話す','環さんが窓のそばにいる。'];
  }
+ if(apartment&&room==='hall'&&hallKit&&p.x<=64&&p.y>=273&&images.street)
+   return ['stairs','階段を下りる','外階段から商店街へ。'];
  if(bedRoom){
    if(seated)return ['ritsu','律と話す','律の隣でひと休み。移動すると席を立ちます。'];
    if(bedRoom.nearby(p.x,p.y))return ['sit-ritsu','律の隣に座る','ベッドの端に座れそうだ。'];
@@ -563,6 +568,7 @@ function interact(){
    return;
  }
  if(s[0]==='noticeboard'){showStudio();return;}
+ if(s[0]==='stairs'){goTo('street',Street.layout.spawn,'down');return;}
  if(s[0]==='home'){goTo('hall');return;}
  if(s[0]==='park'){
    game.energy=Math.min(100,game.energy+10);
@@ -632,6 +638,7 @@ const ritsuSolids=[[26,115,113,177],[114,117,144,137],[285,115,375,137],[369,119
 const entrySolids=[[48,108,255,141],[83,172,210,236],[392,158,450,202],[392,230,447,264]];
 function occupied(x,y){
  if(room==='street')return !Street.walkable(x,y);
+ if(room==='hall'&&hallKit)return !hallKit.walkable(x,y);
  const [l,t,r,b]=layout[room].floor,{exit}=layout[room];
  const west=!trial&&room==='entry'&&inPassage(y)?exit.x-3:l;
  const east=!trial&&room==='room'&&inPassage(y)?exit.x+3:r;
@@ -656,6 +663,7 @@ const occluders=[
 ];
 const fixedOccluders=occluders.slice(2);
 function drawRoomArt(){
+ if(room==='hall'&&hallKit){hallKit.draw(c,World.light(game.minute));return;}
  if(teaRoom){teaRoom.draw(c,teaState(),currentMotion());return;}
  if(bedRoom){const record=currentRecord();bedRoom.draw(c,trial||record?'empty':seated?'pair':'solo',currentMotion(),record);return;}
  const detail=!apartment&&!retro&&images[room+'Regular'];
@@ -807,7 +815,7 @@ function updateDoorInfo(spot){
 }
 function drawHallPlates(spot){
  c.save();c.font='bold 9px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#352322';
- for(const [x,n] of [[161,'201'],[333,'202']])c.fillText(n,x,40);
+ if(!hallKit)for(const [x,n] of [[161,'201'],[333,'202']])c.fillText(n,x,40);
  const x=spot?.[0]==='knock201'?161:spot?.[0]==='knock202'?333:null;
  if(x!==null){
   c.strokeStyle='#ffdea8';c.globalAlpha=.85;c.lineWidth=1.5;
@@ -835,7 +843,9 @@ function drawSprite(){
  }
  if(flash>0){c.fillStyle='rgba(255,229,190,'+(flash*.5)+')';c.fillRect(px-23,py-113,46,115);}
 }
-function frame(t){let dt=Math.min(.05,(t-last)/1000||0);last=t;let held=[...keys.values()].at(-1),next=modalOpen()?null:(held||tap?.d),oldX=p.x,oldY=p.y;
+function frame(t){
+ if(hallPending&&(room!=='hall'||hallPending.walkable(p.x,p.y))){hallKit=hallPending;hallPending=null;}
+ let dt=Math.min(.05,(t-last)/1000||0);last=t;let held=[...keys.values()].at(-1),next=modalOpen()?null:(held||tap?.d),oldX=p.x,oldY=p.y;
  if(next&&seated)setSeated(false);
  if(next&&images[room]){
    const [dx,dy]=points[next];
@@ -851,7 +861,7 @@ function frame(t){let dt=Math.min(.05,(t-last)/1000||0);last=t;let held=[...keys
  if(apartment)tickLife(dt);
  tickRitsu(dt);
  fade=Math.max(0,fade-dt);flash=Math.max(0,flash-dt);
- let s=spot(),where=trial?'衣装プレビュー中。終わったら「大家の視点に戻る」。':s?.[2]??(room==='street'?'北西に喫茶店、北東にコンビニ。地図からも移動できる。':room==='hall'?'左は環さんの201号室、右は律の202号室。ドアの近くでノック。':room==='ritsu'?'律の部屋。奥にレコード棚、手前の出入口から玄関に戻れる。':room==='entry'?(p.x>300?'玄関。左の通路から居間へ。':'台所。奥にコンロ、右手に玄関。'):teaRoom?'窓の下のソファに近づくと、環さんの隣に座れます。':apartment?'201号室。環さんに近づくと話せる。手前の出入口から廊下へ。':(p.x>=336?'寝室。奥にクローゼット、右の通路に台所。':'居間。右の通路から寝室へ。'));
+ let s=spot(),where=trial?'衣装プレビュー中。終わったら「大家の視点に戻る」。':s?.[2]??(room==='street'?'北西に喫茶店、北東にコンビニ。地図からも移動できる。':room==='hall'?'左は201号室、右は202号室。階段は左手前。':room==='ritsu'?'律の部屋。奥にレコード棚、手前の出入口から玄関に戻れる。':room==='entry'?(p.x>300?'玄関。左の通路から居間へ。':'台所。奥にコンロ、右手に玄関。'):teaRoom?'窓の下のソファに近づくと、環さんの隣に座れます。':apartment?'201号室。環さんに近づくと話せる。手前の出入口から廊下へ。':(p.x>=336?'寝室。奥にクローゼット、右の通路に台所。':'居間。右の通路から寝室へ。'));
  updateDoorInfo(room==='hall'&&!trial?s:null);
  visit.hidden=apartment||room!=='entry'||s?.[0]==='visit';
  rentBook.hidden=!apartment||room!=='hall'||!!trial;
@@ -875,9 +885,10 @@ function frame(t){let dt=Math.min(.05,(t-last)/1000||0);last=t;let held=[...keys
   if(!seated)drawSprite();
   for(const id of npcs)if(actors[id].y>p.y)drawResident(actors[id],residents[id].sprite);
   coverForeground();
+  if(room==='hall'&&hallKit)hallKit.foreground(c);
   if(apartment&&room!=='street'&&!trial){
    const light=World.light(game.minute);
-   if(light!=='sunset')rect(0,0,...size[room],light==='night'?'#17174352':'#fffbd416');
+   if(light!=='sunset'&&!(room==='hall'&&hallKit&&light==='day'))rect(0,0,...size[room],light==='night'?'#17174352':'#fffbd416');
   }
   c.restore();
  }else{rect(0,0,VW,VH,'#392e38');c.fillStyle='#f6e5ce';c.font='16px system-ui';c.textAlign='center';c.fillText('部屋を読み込み中…',VW/2,VH/2);}
