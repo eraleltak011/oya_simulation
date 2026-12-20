@@ -1,0 +1,233 @@
+{
+  "version": 1,
+  "roomSize": [
+    480,
+    344
+  ],
+  "coordinateSpace": "room logical pixels, origin top-left",
+  "status": "static-bed-kit",
+  "layers": [
+    {
+      "file": "background.webp",
+      "z": 0,
+      "when": "always",
+      "sourceSize": [
+        960,
+        688
+      ],
+      "scale": [
+        1,
+        2
+      ],
+      "topLeft": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "bed-base.webp",
+      "z": 10,
+      "when": "always",
+      "sourceSize": [
+        258,
+        245
+      ],
+      "scale": [
+        1,
+        2
+      ],
+      "topLeft": [
+        25,
+        79
+      ],
+      "solid": [
+        28,
+        112,
+        121,
+        83
+      ]
+    },
+    {
+      "file": "pillow.webp",
+      "z": 11,
+      "when": "always",
+      "sourceSize": [
+        94,
+        42
+      ],
+      "scale": [
+        1,
+        2
+      ],
+      "topLeft": [
+        35,
+        93
+      ]
+    },
+    {
+      "file": "pillow.webp",
+      "z": 12,
+      "when": "always",
+      "sourceSize": [
+        94,
+        42
+      ],
+      "scale": [
+        1,
+        2
+      ],
+      "topLeft": [
+        92,
+        93
+      ]
+    },
+    {
+      "file": "ritsu-rest.webp",
+      "z": 20,
+      "when": "ritsu-resting",
+      "sourceSize": [
+        84,
+        139
+      ],
+      "scale": [
+        1,
+        2
+      ],
+      "anchor": [
+        42,
+        30
+      ],
+      "position": [
+        62,
+        104
+      ],
+      "frames": [
+        0
+      ],
+      "durationMs": [
+        0
+      ],
+      "loop": false
+    },
+    {
+      "file": "blanket-empty.webp",
+      "z": 21,
+      "when": "bed-empty",
+      "sourceSize": [
+        248,
+        150
+      ],
+      "scale": [
+        1,
+        2
+      ],
+      "topLeft": [
+        29,
+        116
+      ]
+    },
+    {
+      "file": "blanket-occupied.webp",
+      "z": 22,
+      "when": "ritsu-resting",
+      "sourceSize": [
+        248,
+        96
+      ],
+      "scale": [
+        1,
+        2
+      ],
+      "topLeft": [
+        29,
+        143
+      ]
+    },
+    {
+      "file": "landlord-seat.webp",
+      "z": 30,
+      "when": "landlord-seated",
+      "sourceSize": [
+        80,
+        205
+      ],
+      "scale": [
+        1,
+        2
+      ],
+      "anchor": [
+        40,
+        126
+      ],
+      "position": [
+        126,
+        166
+      ],
+      "frames": [
+        0
+      ],
+      "durationMs": [
+        0
+      ],
+      "loop": false
+    },
+    {
+      "file": "record-player.webp",
+      "z": 40,
+      "when": "always",
+      "sourceSize": [
+        132,
+        102
+      ],
+      "scale": [
+        1,
+        2
+      ],
+      "topLeft": [
+        282,
+        80
+      ],
+      "solid": [
+        286,
+        109,
+        61,
+        22
+      ]
+    },
+    {
+      "file": "record-shelf.webp",
+      "z": 41,
+      "when": "always",
+      "sourceSize": [
+        72,
+        290
+      ],
+      "scale": [
+        1,
+        2
+      ],
+      "topLeft": [
+        419,
+        49
+      ],
+      "solid": [
+        421,
+        146,
+        32,
+        49
+      ]
+    }
+  ],
+  "previewStates": {
+    "empty": [
+      "bed-empty"
+    ],
+    "solo": [
+      "ritsu-resting"
+    ],
+    "pair": [
+      "ritsu-resting",
+      "landlord-seated"
+    ]
+  }
+}

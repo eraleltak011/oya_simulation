@@ -32,7 +32,7 @@
  <small id="save-warning" role="alert" hidden></small>
 </section>
 <canvas id="world" width="960" height="688" aria-label="部屋と廊下のマップ"></canvas>
-<div class="controls"><div class="pad" aria-label="移動"><button class="up" data-dir="up" aria-label="奥へ">↑</button><button class="left" data-dir="left" aria-label="左へ">←</button><button class="down" data-dir="down" aria-label="手前へ">↓</button><button class="right" data-dir="right" aria-label="右へ">→</button></div><div><button id="act" disabled>クローゼットへ</button><button id="shift" class="pose-link" hidden>働く</button><button id="showposes" class="pose-link">立ち絵を見る</button><button id="visit" class="pose-link" hidden>202号室を訪ねる</button><button id="mode" class="pose-link">着替えデモ</button><button id="rent-book" class="pose-link" hidden>家賃帳</button><button id="zoom" class="pose-link" aria-pressed="false" hidden>マップを拡大</button></div></div>
+<div class="controls"><div class="pad" aria-label="移動"><button class="up" data-dir="up" aria-label="奥へ">↑</button><button class="left" data-dir="left" aria-label="左へ">←</button><button class="down" data-dir="down" aria-label="手前へ">↓</button><button class="right" data-dir="right" aria-label="右へ">→</button></div><div><button id="act" disabled>クローゼットへ</button><button id="stand" class="pose-link" hidden>席を立つ</button><button id="shift" class="pose-link" hidden>働く</button><button id="showposes" class="pose-link">立ち絵を見る</button><button id="visit" class="pose-link" hidden>202号室を訪ねる</button><button id="mode" class="pose-link">着替えデモ</button><button id="rent-book" class="pose-link" hidden>家賃帳</button><button id="zoom" class="pose-link" aria-pressed="false" hidden>マップを拡大</button></div></div>
 <p id="hint" class="sub">矢印を長押しして歩く。右上のクローゼット前で着替え。</p><p id="notice" class="sub" role="status"></p></main>
 <dialog id="phone" aria-labelledby="phone-title">
  <div class="phone-bar">
@@ -97,6 +97,8 @@
 <script src="phone.js"></script>
 <script src="street.js"></script>
 <script src="scenes.js"></script>
+<script src="tea-room.js"></script>
+<script src="bed-room.js"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s),cv=$('#world'),c=cv.getContext('2d'),panel=$('#closet'),posepanel=$('#posepanel'),act=$('#act');
@@ -109,6 +111,22 @@ const size={street:Street.size,hall:[480,344],room:[672,480],entry:[480,344],rit
 const apartment=new URLSearchParams(location.search).get('mode')!=='wardrobe';
 const camera={x:0,y:0,ready:false};
 let mapZoom=1,trial=null;
+let teaKit=null, teaRoom=null, bedKit=null, bedRoom=null, seated=false;
+const stand=$('#stand');
+const teaState=()=>trial?'empty':seated?'pair':'solo';
+const teaReady=apartment?TeaRoom.load().then(kit=>{
+ if(kit.roomSize[0]!==size.room[0]||kit.roomSize[1]!==size.room[1])throw Error('201 dimensions');
+ teaKit=kit;
+}).catch(error=>console.warn('201号室は従来の背景で表示します。',error)):null;
+const bedReady=apartment?BedRoom.load().then(kit=>{if(kit.roomSize[0]!==480||kit.roomSize[1]!==344)throw Error('202 dimensions');bedKit=kit;}).catch(error=>console.warn('202号室は従来の背景で表示します。',error)):null;
+function setSeated(value){
+ seated=value;
+ stand.hidden=!value;
+ mapZoom=value?1.65:1;
+ camera.ready=false;
+ loc='';
+}
+stand.onclick=()=>{clear();setSeated(false);act.focus();};
 const zoom=$('#zoom'),modeButton=$('#mode');
 zoom.hidden=apartment;
 zoom.onclick=()=>{clear();mapZoom=mapZoom===1?1.4:1;camera.ready=false;
@@ -129,7 +147,9 @@ const clamp=(v,lo,hi)=>Math.max(lo,Math.min(v,hi));
 function cameraTick(dt){
  const [w,h]=size[room];
  const vw=VW/mapZoom,vh=VH/mapZoom;
- const x=clamp(p.x-vw*.49,0,w-vw), y=clamp(p.y-vh*.70,0,h-vh);
+ const focusX=seated?(teaRoom||bedRoom).center:p.x;
+ const focusY=seated?(teaRoom||bedRoom).seat[1]:p.y;
+ const x=clamp(focusX-vw*.49,0,w-vw), y=clamp(focusY-vh*(seated ? .38 : .70),0,h-vh);
  const gain=camera.ready?(1-Math.exp(-dt*12)):1;
  camera.x+=(x-camera.x)*gain;camera.y+=(y-camera.y)*gain;
  camera.ready=true;
@@ -222,7 +242,14 @@ function spot(){
  }
  if(apartment&&room==='room'){
    if(p.x>=249&&p.x<=405&&p.y>=380)return ['from201','共用廊下へ戻る','入ってきた出入口。'];
-   if(Math.hypot(p.x-tamaki.x,p.y-tamaki.y)<56)return ['tamaki','環さんと話す','環さんが窓のそばにいる。'];
+   if(teaRoom){
+     if(seated)return ['tamaki','環さんと話す','環さんの隣でひと休み。移動すると席を立ちます。'];
+     if(teaRoom.nearby(p.x,p.y))return ['sit','環の隣に座る','環さんがソファの右側を空けてくれている。'];
+   }else if(Math.hypot(p.x-tamaki.x,p.y-tamaki.y)<56)return ['tamaki','環さんと話す','環さんが窓のそばにいる。'];
+ }
+ if(bedRoom){
+   if(seated)return ['ritsu','律と話す','律の隣でひと休み。移動すると席を立ちます。'];
+   if(bedRoom.nearby(p.x,p.y))return ['sit-ritsu','律の隣に座る','ベッドの端に座れそうだ。'];
  }
  const fixed=spots.find(([, , , l,t,r,b])=>p.x>=l&&p.x<=r&&p.y>=t&&p.y<=b);
  if(fixed&&!(apartment&&fixed[0]==='closet')&&fixed[0]!=='records')return fixed;
@@ -239,6 +266,9 @@ const placeNames={street:'夕凪商店街',hall:'アパートの共用廊下',ro
 $('#place').textContent=placeNames[room];
 function goTo(destination,spawn=layout[destination].spawn,dir=p.dir){
  if(!images[destination])return;
+ if(seated)setSeated(false);
+ teaRoom=apartment&&destination==='room'?teaKit:null;
+ bedRoom=apartment&&destination==='ritsu'?bedKit:null;
  clear();room=destination;[p.x,p.y]=spawn;p.dir=dir;
  if(apartment){
    mapZoom=room==='street' ? 0.55 : 1;
@@ -246,7 +276,7 @@ function goTo(destination,spawn=layout[destination].spawn,dir=p.dir){
  }
  if(apartment)$('#travel').textContent=room==='street'?'アパートへ':'商店街へ';
  p.phase=0;p.speed=0;p.moving=false;fade=.18;loc='';camera.ready=false;
- if(apartment&&room==='room')Object.assign(tamaki,{x:277,y:279,dir:'down',phase:0,moving:false});
+ if(apartment&&room==='room')Object.assign(tamaki,{x:teaRoom?.seat[0]??277,y:teaRoom?.seat[1]??279,dir:'down',phase:0,moving:false});
  if(room==='ritsu')Object.assign(ritsu,{x:275,y:170,dir:'down',phase:0,moving:false,target:null,visited:false});
  $('#place').textContent=placeNames[room];
  $('#notice').textContent='';
@@ -336,19 +366,26 @@ const outfitScenes={
 };
 function sceneLines(who,kind){
  if(kind==='outfit')return outfitScenes[who].lines;
+ if(seated&&who==='ritsu'&&(kind==='hello'||kind==='later'))return streetScenes.ritsu.bed[kind];
+ if(seated&&who==='tamaki'&&(kind==='hello'||kind==='later'))return streetScenes.tamaki.tea[kind];
  return streetScenes[who][kind]??residents[who].lines[kind];
 }
 function finishFirstHello(who,kind){
  if(kind==='appointment'&&Phone.complete(game,who)){refreshPhoneBadge();saveWorld();}
+ const firstTea=seated&&who==='tamaki'&&kind==='hello';
+ const firstBed=seated&&who==='ritsu'&&kind==='hello';
+ if(firstBed)game.bonds.ritsu.hadBed=true;
+ if(firstTea)game.bonds.tamaki.hadTea=true;
  if(apartment&&kind!=='door'&&kind!=='outfit'&&kind!=='shift'&&World.meet(game,who)){
    saveWorld();
    $('#notice').textContent=RentLedger.rooms[residents[who].number].name+'との親しさ ＋1';
- }
+ }else if(firstTea||firstBed)saveWorld();
  if(who==='ritsu'&&kind==='hello'&&room==='ritsu'){ritsu.visited=true;ritsu.target=330;}
 }
 function startTrial(who){
  $('#life').hidden=true;
- trial={wear:outfitScenes[who].wear,p:{...p},camera:{...camera},zoom:mapZoom};
+ trial={wear:outfitScenes[who].wear,p:{...p},camera:{...camera},zoom:mapZoom,seated};
+ if(seated)setSeated(false);
  clear();p.speed=0;p.phase=0;p.moving=false;p.dir='down';
  modeButton.textContent='大家の視点に戻る';zoom.hidden=false;
  $('#place').textContent=residents[who].number+'号室・衣装プレビュー';
@@ -357,6 +394,7 @@ function startTrial(who){
 function endTrial(){
  const saved=trial;if(!saved)return;
  trial=null;clear();$('#life').hidden=false;
+ if(saved.seated)setSeated(true);
  Object.assign(p,saved.p,{speed:0,moving:false});Object.assign(camera,saved.camera);mapZoom=saved.zoom;
  zoom.hidden=true;zoom.setAttribute('aria-pressed',String(mapZoom>1));zoom.textContent=mapZoom>1?'拡大を戻す':'マップを拡大';
  modeButton.textContent='着替えデモ';$('#place').textContent=placeNames[room];
@@ -389,6 +427,7 @@ function updateTalk(){
  $('#ritsu-line').textContent='「'+(player?beat[1]:beat.text??beat)+'」';
  $('#talk-kicker').textContent=(kind==='shift'?'勤務中':room==='street'?'夕凪商店街':r.number+'号室')+(kind==='door'?'・呼び鈴':'')+(lines.length>1?'　'+(index+1)+' / '+lines.length:'');
  enter202.hidden=kind!=='door'||!last;
+ enter202.textContent='おじゃまする';
  rentTopic.hidden=!(apartment&&room==='hall'&&kind==='door'&&last);
  enter202.disabled=!images[r.room]||!images[r.sprite];
  outfitTalk.hidden=!(apartment&&last&&(kind==='hello'||kind==='later')&&room===r.room);
@@ -413,6 +452,8 @@ function talkResident(who,atDoor){
  if(atDoor)kind='door';
  else if(room==='street')kind=Phone.here(game,who)?'appointment':'street';
  else if(room==='hall')kind=schedule[who].label==='帰宅'?'return':'hall';
+ else if(seated&&who==='tamaki')kind=game.bonds.tamaki.hadTea?'later':'hello';
+ else if(seated&&who==='ritsu')kind=game.bonds.ritsu.hadBed?'later':'hello';
  else if(who==='ritsu'?ritsu.visited:game.bonds[who].points>0)kind='later';
  conversation={who,kind,index:0};
  updateTalk();call202.showModal();(!next202.hidden?next202:!enter202.disabled?enter202:close202).focus();
@@ -449,13 +490,26 @@ tryOutfit.onclick=async()=>{
  call202.close();startTrial(who);modeButton.focus();
 };
 call202.addEventListener('close',()=>{if(!call202.open)conversation=null;});
-enter202.onclick=()=>{
+enter202.onclick=async()=>{
  if(!conversation||enter202.disabled)return;
- const r=residents[conversation.who];
+ const pending=conversation,r=residents[pending.who];
+ if(apartment&&((r.room==='room'&&!teaKit)||(r.room==='ritsu'&&!bedKit))){
+   enter202.disabled=true;
+   enter202.textContent='準備中…';
+   // A stalled request must not lock the door. Keep this visit on the old layout.
+   await Promise.race([r.room==='room'?teaReady:bedReady,new Promise(resolve=>setTimeout(resolve,3000))]);
+   if(!call202.open||conversation!==pending)return;
+ }
  call202.close();goTo(r.room,r.entry,'up');
 };
 function interact(){
  if(modalOpen())return;const s=spot();if(!s)return;clear();
+ if(s[0]==='sit-ritsu'){setSeated(true);talkResident('ritsu',false);return;}
+ if(s[0]==='sit'){
+   setSeated(true);
+   talkResident('tamaki',false);
+   return;
+ }
  if(s[0]==='noticeboard'){showStudio();return;}
  if(s[0]==='home'){goTo('hall');return;}
  if(s[0]==='park'){
@@ -521,6 +575,7 @@ const solids=[
  [113,218,227,267],[138,318,207,352],[436,224,523,299],
  [537,149,615,160],[58,148,131,160],[382,148,447,173],[550,365,578,398]
 ];
+const fixedSolids=solids.slice(2); // The first two rectangles belong to the old sofa and table.
 const ritsuSolids=[[26,115,113,177],[114,117,144,137],[285,115,375,137],[369,119,418,149],[420,119,456,199]];
 const entrySolids=[[48,108,255,141],[83,172,210,236],[392,158,450,202],[392,230,447,264]];
 function occupied(x,y){
@@ -532,9 +587,10 @@ function occupied(x,y){
  if(x<west||x>east||y<t||y>south)return true;
  if(room==='room'&&((x>=328&&x<=344&&y<=312)||(y>=380&&((x>=279&&x<=297)||(x>=376&&x<=392)))))return true;
  if(room==='hall'&&x>=96&&x<=125&&y<174)return true;
- if(!trial&&room==='ritsu'&&Math.abs(x-ritsu.x)<11&&Math.abs(y-ritsu.y)<10)return true;
- if(!trial&&apartment&&room==='room'&&Math.abs(x-tamaki.x)<11&&Math.abs(y-tamaki.y)<10)return true;
- return (room==='room'?solids:room==='entry'?entrySolids:room==='ritsu'?ritsuSolids:[]).some(([l,t,r,b])=>x>=l&&x<=r&&y>=t&&y<=b);
+ if(!bedRoom&&!trial&&room==='ritsu'&&Math.abs(x-ritsu.x)<11&&Math.abs(y-ritsu.y)<10)return true;
+ if((teaRoom&&teaRoom.blocks(x,y))||(bedRoom&&bedRoom.blocks(x,y)))return true;
+ if(!teaRoom&&!trial&&apartment&&room==='room'&&Math.abs(x-tamaki.x)<11&&Math.abs(y-tamaki.y)<10)return true;
+ return (room==='room'?(teaRoom?fixedSolids:solids):room==='entry'?entrySolids:room==='ritsu'?(bedRoom?[]:ritsuSolids):[]).some(([l,t,r,b])=>x>=l&&x<=r&&y>=t&&y<=b);
 }
 const occluders=[
  {base:267,path:[[113,218],[123,201],[143,197],[200,197],[216,203],[228,222],[230,240],[224,249],[219,249],[219,266],[121,267],[120,253],[113,247]]},
@@ -546,7 +602,10 @@ const occluders=[
  {base:399,path:[[549,347],[558,346],[563,339],[570,348],[578,350],[578,398],[549,398]]},
  {base:173,path:[[380,133],[387,130],[388,118],[396,112],[403,117],[404,129],[427,131],[431,124],[439,114],[442,117],[438,131],[445,132],[447,138],[446,170],[427,172],[423,173],[397,173],[395,166],[382,167]]}
 ];
+const fixedOccluders=occluders.slice(2);
 function drawRoomArt(){
+ if(teaRoom){teaRoom.draw(c,teaState());return;}
+ if(bedRoom){bedRoom.draw(c,trial?'empty':seated?'pair':'solo');return;}
  const detail=!apartment&&!retro&&images[room+'Regular'];
  c.imageSmoothingEnabled=!!detail;
  c.drawImage(detail||images[room],0,0,...size[room]);
@@ -570,7 +629,11 @@ const ritsuOccluders=[
  {base:149,path:[[369,117],[384,88],[417,91],[418,123],[411,149],[369,149]]},
  {base:199,path:[[421,72],[455,66],[455,199],[421,199]]}
 ];
-function coverForeground(){for(const {base,path} of (room==='room'?occluders:room==='entry'?entryOccluders:room==='ritsu'?ritsuOccluders:[])){if(p.y>base)continue;c.save();c.beginPath();c.moveTo(...path[0]);for(const q of path.slice(1))c.lineTo(...q);c.closePath();c.clip();drawRoomArt();c.restore();}}
+function coverForeground(){
+ if(seated)return;
+ if(teaRoom)teaRoom.foreground(c,teaState(),p.y);
+ if(bedRoom)bedRoom.foreground(c,trial?'empty':'solo',p.y);
+ for(const {base,path} of (room==='room'?(teaRoom?fixedOccluders:occluders):room==='entry'?entryOccluders:room==='ritsu'?(bedRoom?[]:ritsuOccluders):[])){if(p.y>base)continue;c.save();c.beginPath();c.moveTo(...path[0]);for(const q of path.slice(1))c.lineTo(...q);c.closePath();c.clip();drawRoomArt();c.restore();}}
 
 window.addEventListener('keydown',e=>{if(modalOpen()||e.altKey||e.ctrlKey||e.metaKey)return;if((e.key==='e'||e.key==='Enter')&&e.target.tagName!=='BUTTON'){e.preventDefault();interact();return;}let d=aliases[e.key];if(d){e.preventDefault();if(!e.repeat)keys.set(e.code,d);}});
 window.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',clear);document.addEventListener('visibilitychange',clear);
@@ -661,7 +724,7 @@ function mapSprite(){
 }
 function tickRitsu(dt){
  ritsu.moving=false;
- if(trial||room!=='ritsu'||ritsu.target===null||modalOpen())return;
+ if(bedRoom||trial||room!=='ritsu'||ritsu.target===null||modalOpen())return;
  const d=ritsu.target-ritsu.x;
  if(Math.abs(d)<.1){ritsu.target=null;ritsu.dir='down';return;}
  const moved=Math.min(NPC_SPEED*dt,Math.abs(d)),next=ritsu.x+Math.sign(d)*moved;
@@ -701,6 +764,7 @@ function drawSprite(){
  if(flash>0){c.fillStyle='rgba(255,229,190,'+(flash*.5)+')';c.fillRect(px-23,py-113,46,115);}
 }
 function frame(t){let dt=Math.min(.05,(t-last)/1000||0);last=t;let held=[...keys.values()].at(-1),next=modalOpen()?null:(held||tap?.d),oldX=p.x,oldY=p.y;
+ if(next&&seated)setSeated(false);
  if(next&&images[room]){
    const [dx,dy]=points[next];
    if(next!==p.dir||!p.moving)p.phase=0;
@@ -715,7 +779,7 @@ function frame(t){let dt=Math.min(.05,(t-last)/1000||0);last=t;let held=[...keys
  if(apartment)tickLife(dt);
  tickRitsu(dt);
  fade=Math.max(0,fade-dt);flash=Math.max(0,flash-dt);
- let s=spot(),where=trial?'衣装プレビュー中。終わったら「大家の視点に戻る」。':s?.[2]??(room==='street'?'北西に喫茶店、北東にコンビニ。地図からも移動できる。':room==='hall'?'左は環さんの201号室、右は律の202号室。ドアの近くでノック。':room==='ritsu'?'律の部屋。奥にレコード棚、手前の出入口から玄関に戻れる。':room==='entry'?(p.x>300?'玄関。左の通路から居間へ。':'台所。奥にコンロ、右手に玄関。'):apartment?'201号室。環さんに近づくと話せる。手前の出入口から廊下へ。':(p.x>=336?'寝室。奥にクローゼット、右の通路に台所。':'居間。右の通路から寝室へ。'));
+ let s=spot(),where=trial?'衣装プレビュー中。終わったら「大家の視点に戻る」。':s?.[2]??(room==='street'?'北西に喫茶店、北東にコンビニ。地図からも移動できる。':room==='hall'?'左は環さんの201号室、右は律の202号室。ドアの近くでノック。':room==='ritsu'?'律の部屋。奥にレコード棚、手前の出入口から玄関に戻れる。':room==='entry'?(p.x>300?'玄関。左の通路から居間へ。':'台所。奥にコンロ、右手に玄関。'):teaRoom?'窓の下のソファに近づくと、環さんの隣に座れます。':apartment?'201号室。環さんに近づくと話せる。手前の出入口から廊下へ。':(p.x>=336?'寝室。奥にクローゼット、右の通路に台所。':'居間。右の通路から寝室へ。'));
  visit.hidden=apartment||room!=='entry'||s?.[0]==='visit';
  rentBook.hidden=!apartment||room!=='hall'||!!trial;
  $('#manage').hidden=rentBook.hidden;
@@ -733,15 +797,16 @@ function frame(t){let dt=Math.min(.05,(t-last)/1000||0);last=t;let held=[...keys
   c.save();c.clearRect(0,0,VW,VH);c.scale(mapZoom,mapZoom);c.translate(-Math.round(camera.x),-Math.round(camera.y));
   drawRoomArt();
   if(room==='hall')drawHallPlates();else drawPassage();
-  const npcs=trial?[]:World.people.filter(present).sort((a,b)=>actors[a].y-actors[b].y);
+  const npcs=trial||teaRoom||bedRoom?[]:World.people.filter(present).sort((a,b)=>actors[a].y-actors[b].y);
   for(const id of npcs)if(actors[id].y<=p.y)drawResident(actors[id],residents[id].sprite);
-  drawSprite();
+  if(!seated)drawSprite();
   for(const id of npcs)if(actors[id].y>p.y)drawResident(actors[id],residents[id].sprite);
+  coverForeground();
   if(apartment&&room!=='street'&&!trial){
    const light=World.light(game.minute);
    if(light!=='sunset')rect(0,0,...size[room],light==='night'?'#17174352':'#fffbd416');
   }
-  coverForeground();c.restore();
+  c.restore();
  }else{rect(0,0,VW,VH,'#392e38');c.fillStyle='#f6e5ce';c.font='16px system-ui';c.textAlign='center';c.fillText('部屋を読み込み中…',VW/2,VH/2);}
  if(fade>0)rect(0,0,VW,VH,'rgba(37,20,30,'+(fade*2.3)+')');
  requestAnimationFrame(frame);
