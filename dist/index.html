@@ -1,0 +1,637 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>夕方の部屋</title>
+<style>
+:root{color-scheme:dark;--ink:#f6e5ce;--muted:#d5bdad;--panel:#29252e;--accent:#f4bd89}*{box-sizing:border-box}body{margin:0;background:#1f1c24;color:var(--ink);font:16px system-ui,sans-serif}main{max-width:660px;margin:auto;padding:16px 14px max(14px,env(safe-area-inset-bottom));display:grid;gap:12px}header{display:flex;align-items:end;justify-content:space-between;gap:8px}h1,h2,p{margin:0}h1{font-size:clamp(1.55rem,6vw,2.35rem);font-family:serif;letter-spacing:.08em}.eyebrow{font-size:12px;letter-spacing:.2em;color:var(--accent);margin-bottom:2px}.top-actions{display:flex;align-items:center;gap:6px}.top-actions button{min-height:36px;padding:3px 8px;color:var(--accent);font-size:.8rem;white-space:nowrap}body[data-look=regular]{background:#222024;--panel:#302931;--accent:#dfb28e}body[data-look=regular] canvas#world{border-color:#8a7066}.badge{padding:6px 9px;border:1px solid #62505b;border-radius:6px;font-size:.82rem;white-space:nowrap}canvas#world{width:100%;height:auto;aspect-ratio:480/344;display:block;image-rendering:pixelated;border:1px solid #735a61;border-radius:10px;background:#322831}.sub{color:var(--muted);font-size:.82rem;line-height:1.45;min-height:1.2rem}.controls{display:grid;grid-template-columns:152px 1fr;gap:14px;align-items:center}.pad{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,44px);gap:4px}.pad button{touch-action:none;user-select:none;font-size:1.25rem}button{color:var(--ink);font:inherit;font-weight:650;background:#3d3541;border:1px solid #755d67;border-radius:7px;min-height:44px;cursor:pointer}button:active,button.active{background:#685061}.up{grid-column:2}.left{grid-row:2;grid-column:1}.down{grid-row:2;grid-column:2}.right{grid-row:2;grid-column:3}#act{width:100%;color:#271d20;background:var(--accent);border-color:var(--accent);padding:0 8px}#act:disabled{background:#322b37;color:#c3abaf;border-color:#5a4857;opacity:1}dialog{width:min(92vw,360px);border:1px solid #957471;border-radius:14px;padding:17px;background:var(--panel);color:var(--ink);box-shadow:0 12px 25px #120d17}dialog::backdrop{background:#130d18b5}.row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}dialog .pick{font-size:.9rem;padding:7px 4px;display:grid;justify-items:center;gap:4px}dialog .pick[aria-pressed=true]{border-color:var(--accent);background:#514151}dialog canvas{width:66px;height:100px;image-rendering:pixelated}dialog #close{width:100%}button:focus-visible,canvas:focus-visible{outline:2px solid #ffce96;outline-offset:2px}
+@media(max-height:620px) and (orientation:landscape){main{max-width:870px;grid-template-columns:minmax(240px,1fr) 205px;gap:8px 14px;align-items:center}header{grid-column:1/-1}canvas#world{max-height:calc(100dvh - 89px);width:min(100%,calc((100dvh - 89px) * 1.39535));max-width:100%;margin:auto}.controls{grid-template-columns:1fr;justify-items:center}.sub{grid-column:2;grid-row:3}}
+.posing{max-height:calc(100dvh - 24px);overflow-y:auto}.pose-select button{padding:0 3px;font-size:.84rem}#poseclose{width:100%}@media(max-height:480px) and (orientation:landscape){.posing canvas#poseart{height:120px;width:80px}}.posing canvas{width:min(190px,55vw);height:auto;margin:7px auto;display:block;background:radial-gradient(ellipse at center,#573f48,transparent 72%)}.pose-select{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:9px 0}.pose-select button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}.pose-link{min-height:38px;font-size:.85rem;color:var(--accent);padding:0 9px;margin-top:5px;width:100%}.talkbox{width:min(calc(100vw - 24px),610px);max-height:calc(100dvh - 24px);overflow:auto;margin:auto auto max(16px,env(safe-area-inset-bottom));padding:0;border:1px solid #9b8180;background:#28232e;color:var(--ink)}
+.talkbox::backdrop{background:#1a15235c}
+.talk-body{display:grid;grid-template-columns:clamp(82px,24vw,158px) minmax(0,1fr);align-items:stretch;min-height:140px}
+.talk-art{display:flex;align-items:flex-end;overflow:hidden;min-height:140px;background:linear-gradient(145deg,#423742,#25323e)}
+.talk-art img{width:100%;height:100%;max-height:205px;object-fit:cover;object-position:center top;display:block;image-rendering:pixelated}
+.talk-copy{padding:14px 15px 10px;display:grid;align-content:start;gap:7px;text-align:left}
+.talk-kicker{font-size:.8rem;color:#d5bdad;letter-spacing:.08em}
+.talk-copy h2{font-family:serif;font-size:1.25rem;color:#ffcf9f}
+#ritsu-line{font-size:1rem;line-height:1.65;min-height:3.3em}
+.talkbox[data-speaker=player] .talk-art img{opacity:.72}.talkbox[data-speaker=player] .talk-copy h2{color:#dddedf}
+.talk-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;padding:8px 12px;border-top:1px solid #675463}
+.talk-actions button{padding:0 14px}.talk-actions button.primary{background:var(--accent);color:#2b1c24}
+@media (orientation:landscape) and (max-height:420px){.talk-body{min-height:105px;grid-template-columns:100px minmax(0,1fr)}.talk-art{min-height:105px}.talk-art img{max-height:125px}.talk-copy{padding:8px 12px 5px;gap:4px}}
+#closet{width:min(93vw,420px);max-height:calc(100dvh - 24px);overflow:auto}#closet .sub{margin:.3em 0 0}#closet .pick{min-width:0}#closet .pick canvas{width:90px;height:135px;max-width:100%;object-fit:contain}#closet .pick small{display:block;font-size:.72rem;color:var(--muted)}#look:disabled{cursor:default;opacity:.72}
+
+#rent-dialog{width:min(calc(100vw - 26px),385px);max-height:calc(100dvh - 24px);overflow:auto}
+#rent-dialog h2{font:700 1.45rem serif;margin:.25rem 0 .5rem}
+#rent-summary{line-height:1.55}#rent-entries{padding:0;list-style:none;margin:.65rem 0;display:grid;gap:.35rem}
+#rent-entries[hidden]{display:none}#rent-entries li{display:flex;justify-content:space-between;gap:.6rem;align-items:center;padding:.55rem .6rem;background:#362e39;border-radius:5px}
+#rent-entries li span:last-child{text-align:right}
+#rent-actions{display:flex;justify-content:flex-end;gap:.5rem;flex-wrap:wrap;margin-top:.65rem}
+#rent-actions button{padding:0 .65rem}#rent-receive{background:var(--accent);color:#2b1c24}
+#rent-receive:disabled{opacity:.6}#rent-result:not(:empty){margin-top:.45rem}
+</style><main><header><div><p class="eyebrow" id="place">共用廊下</p><h1 id="title">夕方のアパート</h1></div><div class="top-actions"><span id="outfit" class="badge">白ニット</span><button id="look" type="button" aria-label="頭身を切り替える" aria-pressed="true">ちびドット</button></div></header>
+<canvas id="world" width="960" height="688" aria-label="部屋と廊下のマップ"></canvas>
+<div class="controls"><div class="pad" aria-label="移動"><button class="up" data-dir="up" aria-label="奥へ">↑</button><button class="left" data-dir="left" aria-label="左へ">←</button><button class="down" data-dir="down" aria-label="手前へ">↓</button><button class="right" data-dir="right" aria-label="右へ">→</button></div><div><button id="act" disabled>クローゼットへ</button><button id="showposes" class="pose-link">立ち絵を見る</button><button id="visit" class="pose-link" hidden>202号室を訪ねる</button><button id="mode" class="pose-link">着替えデモ</button><button id="rent-book" class="pose-link" hidden>家賃帳</button><button id="zoom" class="pose-link" aria-pressed="false" hidden>マップを拡大</button></div></div>
+<p id="hint" class="sub">矢印を長押しして歩く。右上のクローゼット前で着替え。</p><p id="notice" class="sub" role="status"></p></main>
+<dialog id="closet"><h2>クローゼット</h2><p class="sub">環と律の新しい衣装は、2.5頭身で歩いて試せます。</p><div class="row">
+<button class="pick" data-wear="knit" aria-pressed="true"><canvas width="66" height="100" aria-hidden="true"></canvas><span>環・白ニット</span></button>
+<button class="pick" data-wear="lace" aria-pressed="false"><canvas width="66" height="100" aria-hidden="true"></canvas><span>旧・黒レース<small>比較用</small></span></button>
+<button class="pick" data-wear="bordeaux" aria-pressed="false" disabled><canvas width="66" height="100" aria-hidden="true"></canvas><span>環・ボルドー<small>花柄レース</small></span></button>
+<button class="pick" data-wear="ritsuBlack" aria-pressed="false" disabled><canvas width="66" height="100" aria-hidden="true"></canvas><span>律・ブラック<small>チャコールの縁取り</small></span></button>
+</div><button id="close">部屋に戻る</button></dialog>
+<dialog id="posepanel" class="posing"><h2>白ニットの立ち絵</h2><p class="sub">白ニットのまま、仕草を切り替えられるよ。</p><canvas id="poseart" width="288" height="432" aria-label="立ち絵のプレビュー"></canvas><div class="pose-select"><button data-pose="0" aria-pressed="true">立つ</button><button data-pose="1" aria-pressed="false">微笑む</button><button data-pose="2" aria-pressed="false">手を振る</button><button data-pose="3" aria-pressed="false" disabled>腰に手</button><button data-pose="4" aria-pressed="false" disabled>振り向く</button><button data-pose="5" aria-pressed="false" disabled>髪に触れる</button></div><button id="poseclose">部屋に戻る</button></dialog>
+<dialog id="call202" class="talkbox" aria-labelledby="ritsu-name">
+ <div class="talk-body"><div class="talk-art"><img id="talk-portrait" src="ritsu-portrait.png" alt=""></div><div class="talk-copy">
+  <p id="talk-kicker" class="talk-kicker">202号室</p><h2 id="ritsu-name">律（仮）</h2><p id="ritsu-line" aria-live="polite"></p>
+ </div></div>
+ <div class="talk-actions"><button id="close202">閉じる</button><button id="next202" class="primary">次へ</button><button id="enter202" class="primary" hidden>おじゃまする</button><button id="rent-topic" hidden>家賃の用件</button><button id="outfit-talk" hidden>衣装の話をする</button><button id="try-outfit" class="primary" hidden>この衣装を試す</button></div>
+</dialog>
+<dialog id="rent-dialog" aria-labelledby="rent-title">
+ <p class="eyebrow" id="rent-period"></p><h2 id="rent-title">家賃帳</h2>
+ <p id="rent-summary"></p><ul id="rent-entries" hidden></ul>
+ <p id="rent-result" class="sub" role="status"></p>
+ <div id="rent-actions"><button id="rent-close">閉じる</button><button id="rent-receive" hidden>受け取って記帳</button></div>
+</dialog>
+<script src="rent.js"></script>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),cv=$('#world'),c=cv.getContext('2d'),panel=$('#closet'),posepanel=$('#posepanel'),act=$('#act');
+const call202=$('#call202'),visit=$('#visit'),enter202=$('#enter202');
+const rentDialog=$('#rent-dialog'),rentBook=$('#rent-book'),rentTopic=$('#rent-topic');
+const modalOpen=()=>panel.open||posepanel.open||call202.open||rentDialog.open;
+const images={};
+const VW=480,VH=344,WALK_SPEED=114,STEP_INTERVAL=11.8,NPC_SPEED=76;
+const size={hall:[480,344],room:[672,480],entry:[480,344],ritsu:[480,344]};
+const apartment=new URLSearchParams(location.search).get('mode')!=='wardrobe';
+const camera={x:0,y:0,ready:false};
+let mapZoom=1,trial=null;
+const zoom=$('#zoom'),modeButton=$('#mode');
+zoom.hidden=apartment;
+zoom.onclick=()=>{clear();mapZoom=mapZoom===1?1.4:1;camera.ready=false;
+ zoom.setAttribute('aria-pressed',String(mapZoom>1));
+ zoom.textContent=mapZoom>1?'拡大を戻す':'マップを拡大';
+};
+let backing={x:2,y:2};
+function syncCanvas(){
+ const dpr=Math.min(3,window.devicePixelRatio||1),w=Math.max(VW*2,Math.round(cv.clientWidth*dpr)),h=Math.round(w*VH/VW);
+ if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}
+ backing={x:w/VW,y:h/VH};
+}
+syncCanvas();
+if(typeof ResizeObserver==='function')new ResizeObserver(syncCanvas).observe(cv);
+window.addEventListener('resize',syncCanvas);
+
+const clamp=(v,lo,hi)=>Math.max(lo,Math.min(v,hi));
+function cameraTick(dt){
+ const [w,h]=size[room];
+ const vw=VW/mapZoom,vh=VH/mapZoom;
+ const x=clamp(p.x-vw*.49,0,w-vw), y=clamp(p.y-vh*.70,0,h-vh);
+ const gain=camera.ready?(1-Math.exp(-dt*12)):1;
+ camera.x+=(x-camera.x)*gain;camera.y+=(y-camera.y)*gain;
+ camera.ready=true;
+}
+const paths={bordeauxWalk:'tamaki-bordeaux-walk-fine.webp?v=style1',ritsuBlackWalk:'ritsu-black-walk-fine.webp?v=style1',hall:'apartment-hall.png',landlord:'landlord-walk.png?v=style1',landlordHeads:'landlord-heads.webp',ritsu:'room-202.png',ritsuSprite:'ritsu-walk.png?v=style1',room:'room-spacious.png',entry:'entry-pixel.png',roomRegular:'room-regular.png',entryRegular:'entry-regular.png',chibiVert:'chibi-vert.png',chibiFront:'chibi-front-v3.png',chibiKnit:'chibi-knit-walk.png?v=style1',chibiHoriz:'chibi-horiz.png',chibiLace:'chibi-lace.png',chibiLaceWalk:'chibi-lacewalk.png',chibiLaceFront:'lace-detail-front.png',chibiLaceSide:'lace-detail-side.png',chibiLaceBack:'lace-detail-back.png',pose:'pose-sheet.png',poseExtra:'pose-evening.png',front:'front.png',side:'side.png',back:'back.png',lace:'lace.png',lacewalk:'lacewalk.png'};
+const pendingImages=new Map();
+function requestImage(k){
+ if(images[k])return Promise.resolve(images[k]);
+ if(pendingImages.has(k))return pendingImages.get(k);
+ const pending=new Promise(resolve=>{
+  const a=new Image();
+  a.onload=()=>{images[k]=a;pendingImages.delete(k);preview();resolve(a);};
+  a.onerror=()=>{pendingImages.delete(k);resolve(null);};
+  a.src=paths[k];
+ });
+ pendingImages.set(k,pending);return pending;
+}
+for(const k of Object.keys(paths)){if(apartment&&(k==='bordeauxWalk'||k==='ritsuBlackWalk'))continue;requestImage(k);}
+const points={left:[-1,0,'side',0],right:[1,0,'side',1],up:[0,-1,'back',0],down:[0,1,'front',0]};
+const p={x:apartment?73:245,y:apartment?246:347,dir:'down',phase:0,moving:false,speed:0};
+const tamaki={x:277,y:279,dir:'down',phase:0,moving:false};
+const ritsu={x:275,y:170,dir:'down',phase:0,moving:false,target:null,visited:false};
+const spriteRows={down:0,left:1,right:2,up:3};
+const keys=new Map(),presses=new Map();let tap=null;
+const aliases={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right'};
+let wear='knit',retro=true, flash=0,last=0,loc='',room=apartment?'hall':'room',fade=0;
+const fittedLooks={bordeaux:'bordeauxWalk',ritsuBlack:'ritsuBlackWalk'};
+// The face and hair belong to the character, not to an outfit. Each row's seam
+// follows the jaw, hair ends and neck before reaching either outfit's neckline.
+const fittedFaces={
+ bordeaux:{base:'chibiKnit',seams:[
+  [[0,100],[56,96],[61,93],[81,94],[87,98],[144,101]],
+  [[0,92],[52,91],[61,94],[70,91],[82,96],[144,100]],
+  [[0,100],[61,96],[74,91],[82,94],[92,91],[144,92]],
+  [[0,99],[51,98],[59,94],[85,94],[94,98],[144,99]]
+ ]},
+ ritsuBlack:{base:'ritsuSprite',seams:[
+  [[0,109],[50,104],[58,96],[82,95],[91,100],[97,106],[144,109]],
+  [[0,94],[52,93],[62,94],[68,98],[81,105],[144,107]],
+  [[0,107],[63,105],[76,98],[84,94],[92,93],[144,94]],
+  [[0,109],[49,107],[57,102],[88,102],[96,105],[144,109]]
+ ]}
+};
+const fittedLook=(w=wear)=>Object.hasOwn(fittedLooks,w);
+try{const w=localStorage.getItem('evening-room-wear');if(w==='lace'||fittedLook(w))wear=w}catch{}
+try{if(localStorage.getItem('evening-room-look')==='regular'&&!fittedLook())retro=false}catch{}
+const look=$('#look');
+look.hidden=apartment;
+$('#title').textContent=apartment?'夕方のアパート':'夕方の部屋';
+document.title=$('#title').textContent;
+modeButton.textContent=apartment?'着替えデモ':'大家の試遊に戻る';
+modeButton.onclick=()=>{if(trial){endTrial();return;}const u=new URL(location.href);if(apartment)u.searchParams.set('mode','wardrobe');else u.searchParams.delete('mode');location.href=u;};
+$('#showposes').hidden=apartment;
+function refreshLook(){document.body.dataset.look=apartment||retro?'chibi':'regular';look.textContent=retro?'ちびドット':'4頭身';look.setAttribute('aria-pressed',String(retro));look.disabled=fittedLook();look.title=fittedLook()?'この衣装は2.5頭身専用です':'';}
+look.onclick=()=>{retro=!retro;try{localStorage.setItem('evening-room-look',retro?'retro':'regular')}catch{}refreshLook();preview();clear();};
+refreshLook();
+const names={knit:'白ニット',lace:'旧・黒レース',bordeaux:'環・ボルドー',ritsuBlack:'律・ブラック'};
+function refresh(){ $('#outfit').textContent=trial?names[trial.wear]:apartment?'新米大家':names[wear]; for(const b of document.querySelectorAll('.pick'))b.setAttribute('aria-pressed',String(b.dataset.wear===wear));}
+function clear(){keys.clear();presses.clear();tap=null;document.querySelectorAll('[data-dir]').forEach(b=>b.classList.remove('active'));}
+const layout={
+ hall:{floor:[21,168,459,301],exit:null,spawn:[73,246],
+   spots:[['knock201','201号室をノック','201号室。環さんの部屋。',133,165,190,220],
+          ['knock202','202号室をノック','202号室。律の部屋。',304,165,363,220],
+          ['noticeboard','掲示板を見る','二つの部屋の間にある共用の掲示板。',220,166,274,197]]},
+ room:{floor:[34,148,632,426],exit:{x:639,y:338,min:321,max:358,label:'台所・玄関へ'},spawn:[611,338],
+   spots:[['closet','着替える','クローゼットの前。着替えを選べる。',537,161,617,185],
+          ['window','窓辺を見る','窓から夕日が差している。',162,150,292,177],
+          ['tea','お茶を見る','ローテーブルにお茶がある。',138,355,208,376],
+          ['mirror','姿見を見る','寝室の姿見。',535,399,589,421],
+          ['desk','机を見る','寝室の書き物机。',382,175,447,190]]},
+ entry:{floor:[27,99,453,310],exit:{x:22,y:245,min:224,max:262,label:'居間に戻る'},spawn:[35,245],
+   spots:[['kettle','やかんを見る','台所。コンロにやかんがある。',48,143,111,166],
+          [apartment?'from201':'visit',apartment?'共用廊下へ戻る':'202号室を訪ねる',apartment?'201号室の玄関。':'玄関。ここから隣の202号室を訪ねられる。',345,128,415,159]]},
+ ritsu:{floor:[27,122,452,309],exit:null,spawn:[240,278],
+   spots:[['leave',apartment?'共用廊下へ戻る':'玄関に戻る','手前の出入口から戻れる。',206,272,276,302],
+          ['records','レコードを見る','奥の棚にレコードが並んでいる。',287,139,366,173]]}
+
+};
+const inPassage=y=>{const e=layout[room].exit;return !!e&&y>=e.min&&y<=e.max;};
+const notes={noticeboard:'「資源ごみは水曜」。下に、まだ何も書かれていない大家からのお知らせ欄がある。',records:'レコードは棚の端だけ空いている。今かけている一枚の場所らしい。',desk:'ペンの横に、まだ何も書いていない便箋がある。',tea:'窓の光が、カップの縁をオレンジ色に染めている。',window:'向かいの屋根まで、夕日が届いている。',mirror:'姿見に、ベッドの赤い掛け布団が映っている。',kettle:'やかんはまだ少し温かい。',door:'ドアのすりガラスに、夕方の光が残っている。'};
+function spot(){
+ if(trial)return null;
+ const {exit,spots}=layout[room], destination=room==='room'?'entry':'room';
+ if(exit&&images[destination]&&Math.abs(p.x-exit.x)<27&&inPassage(p.y))
+   return ['go',exit.label,room==='room'?'右の通路から台所と玄関へ。':'左の通路から居間に戻れる。'];
+ if(apartment&&room==='room'){
+   if(p.x>=249&&p.x<=405&&p.y>=380)return ['from201','共用廊下へ戻る','入ってきた出入口。'];
+   if(Math.hypot(p.x-tamaki.x,p.y-tamaki.y)<56)return ['tamaki','環さんと話す','環さんが窓のそばにいる。'];
+ }
+ const fixed=spots.find(([, , , l,t,r,b])=>p.x>=l&&p.x<=r&&p.y>=t&&p.y<=b);
+ if(fixed&&!(apartment&&fixed[0]==='closet'))return fixed;
+ if(room==='ritsu'&&images.ritsuSprite&&Math.hypot(p.x-ritsu.x,p.y-ritsu.y)<55)
+   return ['ritsu','律と話す',ritsu.x>300?'律がレコード棚のそばにいる。':'律が窓辺にいる。'];
+ return null;
+}
+function moveRoom(){
+ const destination=room==='room'?'entry':'room';
+ if(!images[destination])return;
+ goTo(destination);
+}
+const placeNames={hall:'アパートの共用廊下',room:apartment?'201号室・環の部屋':'居間と寝室',entry:apartment?'201号室・台所と玄関':'台所と玄関',ritsu:'202号室・律の部屋'};
+$('#place').textContent=placeNames[room];
+function goTo(destination,spawn=layout[destination].spawn,dir=p.dir){
+ if(!images[destination])return;
+ clear();room=destination;[p.x,p.y]=spawn;p.dir=dir;
+ p.phase=0;p.speed=0;p.moving=false;fade=.18;loc='';camera.ready=false;
+ if(apartment&&room==='room')tamaki.dir='down';
+ if(room==='ritsu')Object.assign(ritsu,{x:275,y:170,dir:'down',phase:0,moving:false,target:null,visited:false});
+ $('#place').textContent=placeNames[room];
+ $('#notice').textContent='';
+ visit.hidden=apartment||room!=='entry';$('#showposes').hidden=apartment||room==='ritsu';
+}
+const residents={
+ tamaki:{label:'環（仮）',number:'201',portrait:'tamaki-portrait.png',alt:'白ニットに金の耳飾りをつけた環',room:'room',sprite:'chibiKnit',
+  entry:[325,404],hall:[161,208],
+  lines:{"door": ["はあい。……あら、新しい大家さん。そんなにかしこまらなくていいのよ。", "ふふ。挨拶だけで帰るつもりだった？　お茶、もう二つ淹れちゃったわ。"], "hello": ["そこに座るの？　そっちはいつも荷物を置いてる椅子よ。", ["大家", "あ、じゃあ……隣に座ってもいいですか？"], "ふふ。隣に座ってなんて、言ってないわよ。", "……でも、こっちの湯のみはあなたの。熱いから、ゆっくりね。"]}},
+ ritsu:{label:'律（仮）',number:'202',portrait:'ritsu-portrait.png',alt:'外ハネの黒髪に銀のピアスをつけた律',room:'ritsu',sprite:'ritsuSprite',
+  entry:[240,278],hall:[333,208],
+  lines:{"door": ["はーい。……あ、大家さん。いいとこ来た。次どっちの曲にするか決めてよ。", "あ、玄関じゃ聴こえないか。入る？　お礼にアイス。バニラとバニラ、好きなほう選んで。"], "hello": ["なにその座り方。入居の面接？　大家さんの方が緊張してるじゃん。", ["大家", "律さんに気に入ってもらいたいんで。"], "え。……そういうの、さらっと言うなって。", "ほら、曲かけるから。私が落ち着くまで、ちょっと黙って聴いてて。"], "later": ["これ、さっきの曲の裏。こっちもいいんだよ。……っていうか、さっきから私ばっか選んでるね。次は大家さんの番。"]}}
+};
+let conversation=null;
+const next202=$('#next202'),close202=$('#close202'),outfitTalk=$('#outfit-talk'),tryOutfit=$('#try-outfit');
+// The demo has one fixed in-game month. Keep receipt identity separate from clothes.
+const rentPeriod=1;
+const rentTalk={tamaki:'そうだったわね。今月分、封筒に入れてあるわ。',ritsu:'あ、家賃ね。忘れないうちに渡しとこ。'};
+const yen=new Intl.NumberFormat('ja-JP');
+let rentView=null;
+function ledgerStorage(){
+ try{return window.localStorage;}catch{return null;}
+}
+function refreshRent(){
+ if(!rentView)return;
+ const {who}=rentView,entries=$('#rent-entries'),receive=$('#rent-receive');
+ const ledger=RentLedger.month(ledgerStorage(),rentPeriod);
+ $('#rent-period').textContent=rentPeriod+'か月目 ・ 試遊用';
+ entries.replaceChildren();
+ entries.hidden=!!who;
+ receive.hidden=!who;
+ receive.disabled=true;
+ if(who){
+  const unit=residents[who].number, item=ledger.entries.find(x=>x.unit===unit);
+  $('#rent-title').textContent=unit+'号室の家賃';
+  $('#rent-summary').textContent=item.state==='paid'
+   ?'今月分 '+yen.format(item.amount)+'円は記帳済みです。'
+   :item.state==='unavailable'?'今月分の記録を読み込めませんでした。'
+   :'「'+rentTalk[who]+'」　今月分 '+yen.format(item.amount)+'円';
+  receive.hidden=item.state==='paid';
+  receive.disabled=item.state!=='unpaid';
+ }else{
+  $('#rent-title').textContent='家賃帳';
+  $('#rent-summary').textContent=ledger.available?'今月の受け取り合計：'+yen.format(ledger.total)+'円':'一部の記録を読み込めず、合計を表示できません。';
+  for(const item of ledger.entries){
+   const li=document.createElement('li'),name=document.createElement('span'),status=document.createElement('span');
+   name.textContent=item.unit+'号室　'+item.name;
+   status.textContent=item.state==='paid'?yen.format(item.amount)+'円 ・ 受取済':item.state==='unpaid'?'未受取':'確認できません';
+   li.append(name,status);entries.append(li);
+  }
+ }
+}
+function openRent(who=null,returnFocus=null){
+ if(!apartment||trial||modalOpen())return;
+ clear();rentView={who,returnFocus};
+ $('#rent-result').textContent='';
+ refreshRent();rentDialog.showModal();
+ (!$('#rent-receive').hidden&&!$('#rent-receive').disabled?$('#rent-receive'):$('#rent-close')).focus();
+}
+rentBook.onclick=()=>openRent(null,rentBook);
+$('#rent-close').onclick=()=>rentDialog.close();
+rentDialog.addEventListener('close',()=>{
+ if(rentDialog.open)return;
+ const source=rentView?.returnFocus;
+ rentView=null;if(source&&!source.hidden)source.focus();
+});
+$('#rent-receive').onclick=()=>{
+ if(!apartment||trial||!rentDialog.open||!rentView?.who)return;
+ const unit=residents[rentView.who].number;
+ const result=RentLedger.collect(ledgerStorage(),rentPeriod,unit);
+ refreshRent();
+ if(result.newReceipt){
+  const line=unit+'号室の家賃 '+yen.format(result.amount)+'円を記帳した。';
+  $('#rent-result').textContent=line;$('#notice').textContent=line;$('#rent-close').focus();
+ }else if(result.state==='paid'){
+  $('#rent-result').textContent='すでに今月分を受け取っています。';$('#rent-close').focus();
+ }else{
+  $('#rent-result').textContent='保存できませんでした。受け取りは記録されていません。';
+ }
+};
+window.addEventListener('storage',e=>{
+ if(rentDialog.open&&(e.key===null||e.key.startsWith(RentLedger.prefix)))refreshRent();
+});
+const outfitScenes={
+ tamaki:{wear:'bordeaux',lines:['ボルドー、私に似合うかしら。……ふふ、そんなに真剣に考えなくてもいいわよ。','試着してみようかな。あとで、似合ってるか教えてね。']},
+ ritsu:{wear:'ritsuBlack',lines:['迷った末に、やっぱり黒。私、毎回この結論に戻ってくるんだよね。','じゃ、試着してくる。「黒だね」以外の感想、募集中。']}
+};
+function sceneLines(who,kind){return kind==='outfit'?outfitScenes[who].lines:residents[who].lines[kind];}
+function finishFirstHello(who,kind){
+ if(who==='ritsu'&&kind==='hello'){ritsu.visited=true;ritsu.target=330;}
+}
+function startTrial(who){
+ trial={wear:outfitScenes[who].wear,p:{...p},camera:{...camera},zoom:mapZoom};
+ clear();p.speed=0;p.phase=0;p.moving=false;p.dir='down';
+ modeButton.textContent='大家の視点に戻る';zoom.hidden=false;
+ $('#place').textContent=residents[who].number+'号室・衣装プレビュー';
+ $('#notice').textContent='試着中。矢印で歩いて、立ち姿や動きを見比べられます。';loc='';refresh();
+}
+function endTrial(){
+ const saved=trial;if(!saved)return;
+ trial=null;clear();
+ Object.assign(p,saved.p,{speed:0,moving:false});Object.assign(camera,saved.camera);mapZoom=saved.zoom;
+ zoom.hidden=true;zoom.setAttribute('aria-pressed',String(mapZoom>1));zoom.textContent=mapZoom>1?'拡大を戻す':'マップを拡大';
+ modeButton.textContent='着替えデモ';$('#place').textContent=placeNames[room];
+ $('#notice').textContent='大家の視点に戻った。';loc='';refresh();
+}
+
+const facing=(a,x,y)=>Math.abs(x-a.x)>Math.abs(y-a.y)?(x<a.x?'left':'right'):(y<a.y?'up':'down');
+function updateTalk(){
+ const {who,kind,index}=conversation,r=residents[who],lines=sceneLines(who,kind),last=index===lines.length-1;
+ const portrait=$('#talk-portrait');
+ if(portrait.getAttribute('src')!==r.portrait)portrait.src=r.portrait;
+ portrait.alt=r.alt;
+ const beat=lines[index],player=Array.isArray(beat);
+ call202.dataset.speaker=player?'player':'resident';
+ $('#ritsu-name').textContent=player?beat[0]:r.label;
+ $('#ritsu-line').textContent='「'+(player?beat[1]:beat)+'」';
+ $('#talk-kicker').textContent=r.number+'号室'+(kind==='door'?'・呼び鈴':'')+(lines.length>1?'　'+(index+1)+' / '+lines.length:'');
+ enter202.hidden=kind!=='door'||!last;
+ rentTopic.hidden=!(apartment&&room==='hall'&&kind==='door'&&last);
+ enter202.disabled=!images[r.room]||!images[r.sprite];
+ outfitTalk.hidden=!(apartment&&last&&(kind==='hello'||kind==='later')&&room===r.room);
+ tryOutfit.hidden=!(apartment&&kind==='outfit'&&last&&room===r.room);
+ tryOutfit.disabled=false;tryOutfit.textContent='この衣装を試す';
+ next202.hidden=(kind==='door'||kind==='outfit')&&last;
+ next202.textContent=last?'会話を終える':'次へ';
+ close202.textContent=kind==='door'||kind==='outfit'?'また今度':'閉じる';
+}
+function talkResident(who,atDoor){
+ clear();
+ if(!atDoor){
+   const actor=who==='ritsu'?ritsu:tamaki;
+   actor.dir=facing(actor,p.x,p.y);p.dir=facing(p,actor.x,actor.y);
+ }
+ conversation={who,kind:atDoor?'door':who==='ritsu'&&ritsu.visited?'later':'hello',index:0};
+ updateTalk();call202.showModal();(!next202.hidden?next202:!enter202.disabled?enter202:close202).focus();
+}
+rentTopic.onclick=()=>{
+ if(!conversation||rentTopic.hidden||!call202.open)return;
+ const who=conversation.who;
+ call202.close();openRent(who,act);
+};
+visit.onclick=()=>talkResident('ritsu',true);
+close202.onclick=()=>call202.close();
+next202.onclick=()=>{
+ if(!conversation)return;
+ const {who,kind}=conversation;
+ if(conversation.index+1<sceneLines(who,kind).length){
+  conversation.index++;updateTalk();if(next202.hidden)(!tryOutfit.hidden?tryOutfit:!enter202.disabled&&!enter202.hidden?enter202:close202).focus();return;
+ }
+ finishFirstHello(who,kind);
+ call202.close();
+};
+outfitTalk.onclick=()=>{
+ if(!conversation||outfitTalk.hidden)return;
+ const {who,kind}=conversation;finishFirstHello(who,kind);
+ conversation={who,kind:'outfit',index:0};updateTalk();next202.focus();
+};
+tryOutfit.onclick=async()=>{
+ if(!conversation||tryOutfit.hidden||tryOutfit.disabled)return;
+ const pending=conversation,{who}=pending;
+ tryOutfit.disabled=true;tryOutfit.textContent='読み込み中…';
+ const outfit=outfitScenes[who].wear;
+ const [atlas,face]=await Promise.all([requestImage(fittedLooks[outfit]),requestImage(fittedFaces[outfit].base)]);
+ if(!call202.open||conversation!==pending)return;
+ if(!atlas||!face){tryOutfit.disabled=false;tryOutfit.textContent='もう一度試す';return;}
+ call202.close();startTrial(who);modeButton.focus();
+};
+call202.addEventListener('close',()=>{if(!call202.open)conversation=null;});
+enter202.onclick=()=>{
+ if(!conversation||enter202.disabled)return;
+ const r=residents[conversation.who];
+ call202.close();goTo(r.room,r.entry,'up');
+};
+function interact(){
+ if(modalOpen())return;const s=spot();if(!s)return;clear();
+ if(s[0]==='go'){moveRoom();return;}
+ if(s[0]==='visit'||s[0]==='knock202'){talkResident('ritsu',true);return;}
+ if(s[0]==='knock201'){talkResident('tamaki',true);return;}
+ if(s[0]==='ritsu'||s[0]==='tamaki'){talkResident(s[0],false);return;}
+ if(s[0]==='from201'){goTo('hall',residents.tamaki.hall,'down');return;}
+ if(s[0]==='leave'){if(apartment)goTo('hall',residents.ritsu.hall,'down');else goTo('entry',[374,150],'down');return;}
+ if(notes[s[0]]){$('#notice').textContent=notes[s[0]];return;}
+ preview();refresh();panel.showModal();
+}
+let pose=0;
+function paintPose(){
+ const pc=$('#poseart'),cx=pc.getContext('2d');
+ cx.clearRect(0,0,288,432);cx.imageSmoothingEnabled=false;
+ const sheet=pose<3?images.pose:images.poseExtra;
+ if(sheet)cx.drawImage(sheet,(pose%3)*288,0,288,432,0,0,288,432);
+ for(const b of document.querySelectorAll('[data-pose]')){
+  const i=Number(b.dataset.pose);b.disabled=!(i<3?images.pose:images.poseExtra);
+  b.setAttribute('aria-pressed',String(i===pose));
+ }
+}
+$('#showposes').onclick=()=>{clear();paintPose();posepanel.showModal();};
+$('#poseclose').onclick=()=>posepanel.close();
+for(const b of document.querySelectorAll('[data-pose]'))b.onclick=()=>{pose=Number(b.dataset.pose);paintPose();};
+function preview(){
+ paintPose();
+ for(const b of document.querySelectorAll('.pick')){
+   const type=b.dataset.wear,cn=b.querySelector('canvas'),o=cn.getContext('2d');
+   if(cn.width!==264||cn.height!==400){cn.width=264;cn.height=400;}
+   o.setTransform(4,0,0,4,0,0);o.clearRect(0,0,66,100);o.imageSmoothingEnabled=false;
+   if(fittedLook(type)){
+     const sprite=fittedSprite(type,0,1);
+     b.disabled=!sprite?.face;
+     if(sprite)drawFittedSprite(o,sprite,1,0,64,96);
+     continue;
+   }
+   if(retro&&images.chibiVert&&images.chibiLace){
+     const a=type==='knit'?(images.chibiKnit||images.chibiFront||images.chibiVert):images.chibiLace;
+     o.drawImage(a,type==='knit'?144:0,0,144,216,1,0,64,96);
+   }else{
+     const a=type==='knit'?images.front:images.lace;
+     if(a)o.drawImage(a,0,0,256,384,0,0,66,100);
+   }
+ }
+}
+for(const b of document.querySelectorAll('.pick'))b.onclick=()=>{
+ if(apartment||b.disabled)return;
+ wear=b.dataset.wear;
+ if(fittedLook())retro=true;
+ try{localStorage.setItem('evening-room-wear',wear);if(fittedLook())localStorage.setItem('evening-room-look','retro');}catch{}
+ refreshLook();refresh();panel.close();p.dir='down';flash=.24;
+ $('#notice').textContent=names[wear]+'に着替えた。';
+};
+$('#close').onclick=()=>panel.close();act.onclick=interact;
+const solids=[
+ [113,218,227,267],[138,318,207,352],[436,224,523,299],
+ [537,149,615,160],[58,148,131,160],[382,148,447,173],[550,365,578,398]
+];
+const ritsuSolids=[[26,115,113,177],[114,117,144,137],[285,115,375,137],[369,119,418,149],[420,119,456,199]];
+const entrySolids=[[48,108,255,141],[83,172,210,236],[392,158,450,202],[392,230,447,264]];
+function occupied(x,y){
+ const [l,t,r,b]=layout[room].floor,{exit}=layout[room];
+ const west=!trial&&room==='entry'&&inPassage(y)?exit.x-3:l;
+ const east=!trial&&room==='room'&&inPassage(y)?exit.x+3:r;
+ const south=room==='room'&&x>=299&&x<=372?438:b;
+ if(x<west||x>east||y<t||y>south)return true;
+ if(room==='room'&&((x>=328&&x<=344&&y<=312)||(y>=380&&((x>=279&&x<=297)||(x>=376&&x<=392)))))return true;
+ if(room==='hall'&&x>=96&&x<=125&&y<174)return true;
+ if(!trial&&room==='ritsu'&&Math.abs(x-ritsu.x)<11&&Math.abs(y-ritsu.y)<10)return true;
+ if(!trial&&apartment&&room==='room'&&Math.abs(x-tamaki.x)<11&&Math.abs(y-tamaki.y)<10)return true;
+ return (room==='room'?solids:room==='entry'?entrySolids:room==='ritsu'?ritsuSolids:[]).some(([l,t,r,b])=>x>=l&&x<=r&&y>=t&&y<=b);
+}
+const occluders=[
+ {base:267,path:[[113,218],[123,201],[143,197],[200,197],[216,203],[228,222],[230,240],[224,249],[219,249],[219,266],[121,267],[120,253],[113,247]]},
+ {base:352,path:[[138,313],[168,308],[168,294],[176,286],[192,287],[201,300],[200,308],[208,310],[209,343],[204,352],[195,352],[195,343],[150,343],[150,352],[139,353]]},
+ {base:299,path:[[436,185],[445,186],[447,195],[465,186],[478,181],[492,186],[507,194],[512,185],[520,186],[523,200],[523,275],[525,287],[521,298],[512,300],[511,291],[447,292],[444,299],[438,300],[435,289],[437,278]]},
+ {base:312,path:[[328,125],[344,125],[344,312],[328,312]]},
+ {base:445,path:[[279,381],[295,381],[295,445],[279,445]]},
+ {base:445,path:[[376,381],[390,381],[390,445],[376,445]]},
+ {base:399,path:[[549,347],[558,346],[563,339],[570,348],[578,350],[578,398],[549,398]]},
+ {base:173,path:[[380,133],[387,130],[388,118],[396,112],[403,117],[404,129],[427,131],[431,124],[439,114],[442,117],[438,131],[445,132],[447,138],[446,170],[427,172],[423,173],[397,173],[395,166],[382,167]]}
+];
+function drawRoomArt(){
+ const detail=!apartment&&!retro&&images[room+'Regular'];
+ c.imageSmoothingEnabled=!!detail;
+ c.drawImage(detail||images[room],0,0,...size[room]);
+ c.imageSmoothingEnabled=false;
+}
+function drawPassage(){
+ if(trial||!layout[room].exit)return;
+ const {x,y}=layout[room].exit;
+ const sign=room==='room'?1:-1;
+ const cx=x-sign*8;
+ c.fillStyle='#ffe09f';c.beginPath();c.moveTo(cx-3*sign,y-5);c.lineTo(cx+3*sign,y);c.lineTo(cx-3*sign,y+5);c.closePath();c.fill();
+}
+const entryOccluders=[
+ {base:236,path:[[84,171],[93,167],[98,176],[106,176],[106,170],[132,169],[132,157],[143,151],[153,156],[154,168],[189,169],[189,176],[200,176],[200,168],[208,165],[211,173],[211,225],[201,225],[201,216],[189,215],[187,235],[106,235],[104,216],[95,216],[95,224],[85,224]]},
+ {base:202,path:[[393,157],[412,152],[416,132],[432,125],[445,136],[441,151],[450,157],[450,199],[393,202]]}
+];
+const ritsuOccluders=[
+ {base:177,path:[[26,87],[112,86],[112,176],[26,176]]},
+ {base:137,path:[[114,101],[143,99],[144,136],[114,136]]},
+ {base:137,path:[[285,107],[300,80],[348,76],[361,72],[375,101],[375,137],[285,137]]},
+ {base:149,path:[[369,117],[384,88],[417,91],[418,123],[411,149],[369,149]]},
+ {base:199,path:[[421,72],[455,66],[455,199],[421,199]]}
+];
+function coverForeground(){for(const {base,path} of (room==='room'?occluders:room==='entry'?entryOccluders:room==='ritsu'?ritsuOccluders:[])){if(p.y>base)continue;c.save();c.beginPath();c.moveTo(...path[0]);for(const q of path.slice(1))c.lineTo(...q);c.closePath();c.clip();drawRoomArt();c.restore();}}
+
+window.addEventListener('keydown',e=>{if(modalOpen()||e.altKey||e.ctrlKey||e.metaKey)return;if((e.key==='e'||e.key==='Enter')&&e.target.tagName!=='BUTTON'){e.preventDefault();interact();return;}let d=aliases[e.key];if(d){e.preventDefault();if(!e.repeat)keys.set(e.code,d);}});
+window.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',clear);document.addEventListener('visibilitychange',clear);
+for(const b of document.querySelectorAll('[data-dir]')){
+ b.onpointerdown=e=>{e.preventDefault();if(modalOpen())return;tap=null;b.setPointerCapture(e.pointerId);keys.set(e.pointerId,b.dataset.dir);presses.set(e.pointerId,{d:b.dataset.dir,x:p.x,y:p.y});b.classList.add('active');};
+ for(const k of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(k,e=>{
+   const start=presses.get(e.pointerId);
+   if(k==='pointerup'&&start&&!modalOpen()){
+      const remaining=13-Math.hypot(p.x-start.x,p.y-start.y);
+      if(remaining>0)tap={d:start.d,remaining};
+   }
+   if(k==='pointercancel')tap=null;
+   presses.delete(e.pointerId);keys.delete(e.pointerId);b.classList.remove('active');
+ });
+}
+function rect(x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h);}
+
+function fittedSprite(outfit,row,col){
+ const pic=images[fittedLooks[outfit]];
+ if(!pic)return null;
+ const {base,seams}=fittedFaces[outfit],face=images[base];
+ const cw=pic.width/4,ch=pic.height/4;
+ return {pic,cw,ch,sx:col*cw,sy:row*ch,sw:96,sh:144,anchor:128,refl:false,
+  face:face?{pic:face,sx:col*144,sy:row*216,seam:seams[row]}:null};
+}
+function drawFittedSprite(ctx,{pic,sx,sy,cw,ch,face},x,y,w,h){
+ ctx.save();
+ ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+ if(!face){ctx.drawImage(pic,sx,sy,cw,ch,x,y,w,h);ctx.restore();return;}
+ function upperPath(){
+  ctx.moveTo(x,y);ctx.lineTo(x+w,y);
+  for(let i=face.seam.length-1;i>=0;i--){
+   const [px,py]=face.seam[i];ctx.lineTo(x+px*w/144,y+py*h/216);
+  }
+  ctx.closePath();
+ }
+ // Use complementary clips so pixels from the former head never show through.
+ ctx.beginPath();ctx.rect(x,y,w,h);upperPath();ctx.clip('evenodd');
+ ctx.drawImage(pic,sx,sy,cw,ch,x,y,w,h);ctx.restore();
+ ctx.save();ctx.imageSmoothingEnabled=false;
+ ctx.beginPath();upperPath();ctx.clip();
+ ctx.drawImage(face.pic,face.sx,face.sy,144,216,x,y,w,h);ctx.restore();
+}
+function mapSprite(){
+ const [,,key,row]=points[p.dir],side=key==='side';
+ const walkFrame=p.moving?Math.floor(p.phase)%4:1;
+ if(trial)return fittedSprite(trial.wear,spriteRows[p.dir],walkFrame);
+ if(apartment){
+   const row=spriteRows[p.dir],pic=images.landlord;
+   // The bangs replace only the head on the three face-bearing rows.
+   // Keep feet, stride, clothes and rear view from the existing sprite.
+   const head=row<3?{pic:images.landlordHeads,sx:walkFrame*256,sy:row*155,cw:256,ch:155,lines:87}:null;
+   if(head&&!head.pic)return null;
+   return {pic,sx:walkFrame*144,sy:row*216,cw:144,ch:216,sw:96,sh:144,anchor:128,refl:false,head};
+ }
+ // Standing and walking on the map share an atlas, dimensions and foot anchor.
+ // The larger portrait atlas belongs only to the gallery.
+ if(retro){
+   if(fittedLook()){
+     const fitted=fittedSprite(wear,spriteRows[p.dir],walkFrame);
+     if(fitted)return fitted;
+     const pic=images[fittedFaces[wear].base];
+     return {pic,sx:walkFrame*144,sy:spriteRows[p.dir]*216,cw:144,ch:216,sw:96,sh:144,anchor:128,refl:false,head:null};
+   }
+   if(wear==='knit'&&images.chibiKnit){
+     const r=spriteRows[p.dir];
+     return {pic:images.chibiKnit,sx:walkFrame*144,sy:r*216,cw:144,ch:216,sw:96,sh:144,anchor:128,refl:false,head:null};
+   }
+   let pic=side?images.chibiHoriz:p.dir==='down'?(images.chibiFront||images.chibiVert):images.chibiVert;
+   let col=walkFrame, r=side?row:(p.dir==='up'?1:0), refl=false;
+   if(wear==='lace'){
+     pic=side?images.chibiLaceSide:p.dir==='up'?images.chibiLaceBack:images.chibiLaceFront;
+     refl=p.dir==='left';r=0;
+     if(!pic){pic=images.chibiLaceWalk;col=p.dir==='up'?2:p.dir==='down'?(walkFrame>=2?3:0):1;}
+     if(!pic){pic=images.chibiLace;col=0;refl=false;}
+   }
+   if(pic)return {pic,sx:col*144,sy:r*216,cw:144,ch:216,sw:96,sh:144,anchor:128,refl,head:pic===images.chibiFront?{sx:144,lines:88}:null};
+ }
+ let pic=images[key],col=walkFrame,r=row,refl=false;
+ if(wear==='lace'){
+  pic=images.lacewalk||images.lace;col=0;r=0;
+  if(images.lacewalk){col=p.dir==='up'?2:p.dir==='down'?(walkFrame>=2?3:0):1;refl=p.dir==='left';}
+ }
+ // The four-head body advances normally, but each direction keeps one face and hairstyle.
+ const head=wear==='knit'?{sx:256,lines:key==='side'?114:key==='back'?105:108}
+   :images.lacewalk&&p.dir==='down'?{sx:0,lines:102}:null;
+ return {pic,sx:col*256,sy:r*384,cw:256,ch:384,sw:83,sh:125,anchor:120,refl,head};
+}
+function tickRitsu(dt){
+ ritsu.moving=false;
+ if(trial||room!=='ritsu'||ritsu.target===null||modalOpen())return;
+ const d=ritsu.target-ritsu.x;
+ if(Math.abs(d)<.1){ritsu.target=null;ritsu.dir='down';return;}
+ const moved=Math.min(NPC_SPEED*dt,Math.abs(d)),next=ritsu.x+Math.sign(d)*moved;
+ if(Math.abs(next-p.x)<17&&Math.abs(ritsu.y-p.y)<13)return;
+ ritsu.x=next;ritsu.dir=d<0?'left':'right';ritsu.moving=true;ritsu.phase+=moved/9;
+}
+function drawResident(actor,sprite){
+ const pic=images[sprite];if(!pic)return;
+ const x=Math.round(actor.x),y=actor.y;
+ const col=actor.moving?Math.floor(actor.phase)%4:1;
+ c.fillStyle='#30223799';c.beginPath();c.ellipse(x,y+1,12,3,0,0,Math.PI*2);c.fill();
+ c.drawImage(pic,col*144,spriteRows[actor.dir]*216,144,216,x-48,y-128,96,144);
+}
+function drawHallPlates(){
+ c.save();c.font='bold 9px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#352322';
+ for(const [x,n] of [[161,'201'],[333,'202']])c.fillText(n,x,40);
+ c.restore();
+}
+function drawSprite(){
+ const px=Math.round(p.x),py=Math.round(p.y);
+ c.fillStyle='#563b4980';c.beginPath();c.ellipse(px,py+1,14,4,0,0,Math.PI*2);c.fill();
+ if(!retro){
+  c.fillStyle='#35212869';c.beginPath();c.ellipse(px,py,9,2,0,0,Math.PI*2);c.fill();
+ }
+ const {pic,sx,sy,cw,ch,sw,sh,anchor,refl,head,face}=mapSprite()||{};
+ if(pic){
+  c.save();if(refl){c.translate(px*2,0);c.scale(-1,1);}
+  const x=px-Math.round(sw/2),y=py-anchor;
+  if(face)drawFittedSprite(c,{pic,sx,sy,cw,ch,face},x,y,sw,sh);
+  else if(head){
+   const n=head.lines,h=Math.round(n*sh/ch);
+   c.drawImage(head.pic||pic,head.sx,head.sy??sy,head.cw??cw,head.ch??n,x,y,sw,h);
+   c.drawImage(pic,sx,sy+n,cw,ch-n,x,y+h,sw,sh-h);
+  }else c.drawImage(pic,sx,sy,cw,ch,x,y,sw,sh);
+  c.restore();
+ }
+ if(flash>0){c.fillStyle='rgba(255,229,190,'+(flash*.5)+')';c.fillRect(px-23,py-113,46,115);}
+}
+function frame(t){let dt=Math.min(.05,(t-last)/1000||0);last=t;let held=[...keys.values()].at(-1),next=modalOpen()?null:(held||tap?.d),oldX=p.x,oldY=p.y;
+ if(next&&images[room]){
+   const [dx,dy]=points[next];
+   if(next!==p.dir||!p.moving)p.phase=0;
+   p.dir=next;p.speed=Math.min(WALK_SPEED,Math.max(65,p.speed)+dt*820);
+   const n=held?p.speed*dt:Math.min(WALK_SPEED*dt,tap?.remaining??0);
+   if(!occupied(p.x+dx*n,p.y))p.x+=dx*n;
+   if(!occupied(p.x,p.y+dy*n))p.y+=dy*n;
+ }else p.speed=0;
+ let moved=Math.hypot(oldX-p.x,oldY-p.y);p.moving=moved>0;if(p.moving)p.phase+=moved/STEP_INTERVAL;if(tap&&!held){tap.remaining-=moved;if(moved===0||tap.remaining<.1)tap=null;}
+ const exit=layout[room].exit;
+ if(!trial&&inPassage(p.y)&&((room==='room'&&next==='right'&&p.x>=exit.x)||(room==='entry'&&next==='left'&&p.x<=exit.x)))moveRoom();
+ tickRitsu(dt);
+ fade=Math.max(0,fade-dt);flash=Math.max(0,flash-dt);
+ let s=spot(),where=trial?'衣装プレビュー中。終わったら「大家の視点に戻る」。':s?.[2]??(room==='hall'?'左は環さんの201号室、右は律の202号室。ドアの近くでノック。':room==='ritsu'?'律の部屋。奥にレコード棚、手前の出入口から玄関に戻れる。':room==='entry'?(p.x>300?'玄関。左の通路から居間へ。':'台所。奥にコンロ、右手に玄関。'):apartment?'201号室。環さんに近づくと話せる。手前の出入口から廊下へ。':(p.x>=336?'寝室。奥にクローゼット、右の通路に台所。':'居間。右の通路から寝室へ。'));
+ visit.hidden=apartment||room!=='entry'||s?.[0]==='visit';
+ rentBook.hidden=!apartment||room!=='hall'||!!trial;
+ if(where!==loc){$('#hint').textContent=where;loc=where;act.disabled=!s;act.textContent=trial?'衣装プレビュー中':s?.[1]??'近くを調べる';}
+ cameraTick(dt);
+ c.setTransform(backing.x,0,0,backing.y,0,0);c.imageSmoothingEnabled=false;
+ if(images[room]){
+  c.save();c.clearRect(0,0,VW,VH);c.scale(mapZoom,mapZoom);c.translate(-Math.round(camera.x),-Math.round(camera.y));
+  drawRoomArt();
+  if(room==='hall')drawHallPlates();else drawPassage();
+  const npc=trial?null:room==='ritsu'?[ritsu,'ritsuSprite']:room==='room'&&apartment?[tamaki,'chibiKnit']:null;
+  if(npc&&p.y>=npc[0].y)drawResident(...npc);
+  drawSprite();
+  if(npc&&p.y<npc[0].y)drawResident(...npc);
+  coverForeground();c.restore();
+ }else{rect(0,0,VW,VH,'#392e38');c.fillStyle='#f6e5ce';c.font='16px system-ui';c.textAlign='center';c.fillText('部屋を読み込み中…',VW/2,VH/2);}
+ if(fade>0)rect(0,0,VW,VH,'rgba(37,20,30,'+(fade*2.3)+')');
+ requestAnimationFrame(frame);
+}
+refresh();requestAnimationFrame(frame);
+</script></html>
