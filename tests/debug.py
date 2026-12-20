@@ -17,6 +17,8 @@ def check(page, url):
     page.goto(url + "?debug=1")
     page.goto(url)
     page.wait_for_function("images.hall")
+    if page.is_visible("#intro"):
+        page.click("#intro-skip")
     before = page.evaluate(SAVE)
     page.click("#debug-open")
     assert page.locator("#debug-events li").count() == page.evaluate("relationshipEvents.length")
