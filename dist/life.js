@@ -44,6 +44,8 @@ function renderStats(){
   $('#wallet').textContent=money(World.balance(game,rentTotal));
   $('#energy').value=game.energy;
   $('#power').textContent=game.energy;
+  $('#manage').classList.toggle('settle',Studio.due(game));
+  $('#manage').textContent=Studio.due(game)?'101 精算':'大家の仕事';
 }
 // Receipts remain the single source of rent income, including pre-update saves.
 function syncRent(){
@@ -78,6 +80,7 @@ function finishAction(day,notice){
   if(game.day!==day){
     goTo('hall');
     notice+=' 朝になった。体力が回復した。';
+    if(Studio.due(game))notice+=' 101号室の利用料を受け取れます。';
     if(World.calendar(game).period!==month)notice+=' 新しい月の家賃を集めよう。';
   }
   if(notice)$('#notice').textContent=notice;

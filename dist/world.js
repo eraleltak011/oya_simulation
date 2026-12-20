@@ -16,6 +16,7 @@ const World = (() => {
     return s && within(s.day,0,1000000) && within(s.minute,start,1439)
       && within(s.energy,0,100) && within(s.debt,0,3000000)
       && within(s.paid,0,3000000-s.debt) && within(s.wages,0,Number.MAX_SAFE_INTEGER)
+      && (s.studio===undefined||Studio.valid(s.studio,s.day,s.minute))
       && people.every(id=>within(s.bonds?.[id]?.points,0,100) && within(s.bonds[id].last,-1,s.day));
   }
   // April 1 is a Monday. Always use UTC so DST and device time cannot change a save.
@@ -27,7 +28,8 @@ const World = (() => {
   }
   const clock = m => [Math.floor(m/60),m%60].map(n=>String(n).padStart(2,'0')).join(':');
   const light = m => m<16*60?'day':m<19*60?'sunset':'night';
-  const balance = (s,rent) => 30000+s.wages+rent-(3000000-s.debt);
+  const balance = (s,rent) => 30000+s.wages+rent-(3000000-s.debt)
+    +(s.studio?.income??0)-(s.studio?.spent??0);
   const due = s => Math.max(0,Math.min(s.debt,100000-s.paid));
   function repay(s,rent,amount) {
     if(!Number.isSafeInteger(amount)||amount<=0||amount>Math.min(balance(s,rent),s.debt))return false;

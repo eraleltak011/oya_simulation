@@ -22,3 +22,19 @@
  .controls{gap:7px}
 }
 #town-map{width:100%;border-radius:6px;margin:4px auto}
+#studio{width:min(94vw,440px);max-height:94dvh;overflow:auto;padding:15px}
+.studio-head,#studio-ledger{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#studio-title{font-size:1.45rem}
+#studio-close{min-width:42px;font-size:1.25rem;min-height:38px}
+#studio-view{width:100%;height:auto;display:block;image-rendering:pixelated;margin:11px 0;border-radius:6px}
+#studio-stats,#studio-count,#studio-ledger{font-size:.8rem;color:var(--muted)}
+#studio-state{color:var(--accent)}
+#studio-message{font-size:.9rem;white-space:pre-line;line-height:1.55;margin:6px 0 12px}
+#studio-actions{display:grid;gap:7px}
+#studio-actions button{text-align:left;padding:9px 12px;font-size:.94rem}
+#studio-actions button:disabled{opacity:.66}
+#studio-actions small{display:block;color:var(--muted);font-weight:400;margin-top:4px}
+#studio-actions button:not(:disabled) strong{color:var(--accent)}
+#studio-ledger{margin-top:14px;border-top:1px solid #685061;padding-top:9px;flex-wrap:wrap}
+#studio-ledger strong{display:block;color:var(--ink);font-size:.9rem}
+#manage.settle{background:#f4bd89;color:#271d20}
