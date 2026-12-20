@@ -98,6 +98,7 @@
 <script src="phone.js"></script>
 <script src="street.js"></script>
 <script src="scenes.js"></script>
+<script src="room-motion.js"></script>
 <script src="tea-room.js"></script>
 <script src="bed-room.js"></script>
 <script src="relationships.js"></script>
@@ -118,6 +119,28 @@ const apartment=new URLSearchParams(location.search).get('mode')!=='wardrobe';
 const camera={x:0,y:0,ready:false};
 let mapZoom=1,trial=null;
 let teaKit=null, teaRoom=null, bedKit=null, bedRoom=null, seated=false;
+let teaMotion=null,bedMotion=null,recordStart=null;
+if(apartment){
+ RoomMotion.load('rooms/201-tea/').then(v=>teaMotion=v).catch(error=>console.warn('201の動きは静止画で表示します。',error));
+ RoomMotion.load('rooms/202-bed/').then(v=>bedMotion=v).catch(error=>console.warn('202の動きは静止画で表示します。',error));
+}
+function currentMotion(){
+ if(trial)return null;
+ const cycle=performance.now()%16000;
+ const entry=teaRoom?teaMotion?.[cycle<2200?'tamaki-sip':'tamaki-cross']:bedRoom?bedMotion?.['ritsu-phone']:null;
+ const elapsed=teaRoom?(cycle<2200?cycle:cycle-8000):cycle;
+ let frame=RoomMotion.frame(entry,elapsed);
+ if(frame===null&&teaRoom&&cycle>=8000&&entry?.id==='tamaki-cross')frame=entry.frames.at(-1);
+ return frame===null?null:{spec:entry,frame};
+}
+function currentRecord(){
+ if(!bedRoom||trial||recordStart===null||!bedMotion)return null;
+ const spec=bedMotion['ritsu-record'], elapsed=performance.now()-recordStart;
+ let frame=RoomMotion.frame(spec,elapsed);
+ if(frame===null&&elapsed<2500)frame=spec.frames.at(-1);
+ if(frame===null){recordStart=null;return null;}
+ return {spec,frame,sleeve:bedMotion.sleeve};
+}
 const stand=$('#stand');
 const teaState=()=>trial?'empty':seated?'pair':'solo';
 const teaReady=apartment?TeaRoom.load().then(kit=>{
@@ -126,6 +149,7 @@ const teaReady=apartment?TeaRoom.load().then(kit=>{
 }).catch(error=>console.warn('201号室は従来の背景で表示します。',error)):null;
 const bedReady=apartment?BedRoom.load().then(kit=>{if(kit.roomSize[0]!==480||kit.roomSize[1]!==344)throw Error('202 dimensions');bedKit=kit;}).catch(error=>console.warn('202号室は従来の背景で表示します。',error)):null;
 function setSeated(value){
+ if(value)recordStart=null;
  seated=value;
  stand.hidden=!value;
  mapZoom=value?1.65:1;
@@ -259,7 +283,7 @@ function spot(){
  }
  const fixed=spots.find(([, , , l,t,r,b])=>p.x>=l&&p.x<=r&&p.y>=t&&p.y<=b);
  if(fixed&&!(apartment&&fixed[0]==='closet')&&fixed[0]!=='records')return fixed;
- if(room==='ritsu'&&images.ritsuSprite&&Math.hypot(p.x-ritsu.x,p.y-ritsu.y)<55)
+ if(!bedRoom&&room==='ritsu'&&images.ritsuSprite&&Math.hypot(p.x-ritsu.x,p.y-ritsu.y)<55)
    return ['ritsu','律と話す',ritsu.x>300?'律がレコード棚のそばにいる。':'律が窓辺にいる。'];
  return fixed?.[0]==='records'?fixed:null;
 }
@@ -273,6 +297,7 @@ $('#place').textContent=placeNames[room];
 function goTo(destination,spawn=layout[destination].spawn,dir=p.dir){
  if(!images[destination])return;
  if(seated)setSeated(false);
+ recordStart=null;
  teaRoom=apartment&&destination==='room'?teaKit:null;
  bedRoom=apartment&&destination==='ritsu'?bedKit:null;
  clear();room=destination;[p.x,p.y]=spawn;p.dir=dir;
@@ -517,6 +542,7 @@ enter202.onclick=async()=>{
 };
 function interact(){
  if(modalOpen())return;const s=spot();if(!s)return;clear();
+ if(s[0]==='records'&&bedRoom&&bedMotion&&!seated){recordStart=performance.now();$('#notice').textContent='律が棚からレコードを選んでいる。';return;}
  if(s[0]==='sit-ritsu'){setSeated(true);talkResident('ritsu',false);return;}
  if(s[0]==='sit'){
    setSeated(true);
@@ -617,8 +643,8 @@ const occluders=[
 ];
 const fixedOccluders=occluders.slice(2);
 function drawRoomArt(){
- if(teaRoom){teaRoom.draw(c,teaState());return;}
- if(bedRoom){bedRoom.draw(c,trial?'empty':seated?'pair':'solo');return;}
+ if(teaRoom){teaRoom.draw(c,teaState(),currentMotion());return;}
+ if(bedRoom){const record=currentRecord();bedRoom.draw(c,trial||record?'empty':seated?'pair':'solo',currentMotion(),record);return;}
  const detail=!apartment&&!retro&&images[room+'Regular'];
  c.imageSmoothingEnabled=!!detail;
  c.drawImage(detail||images[room],0,0,...size[room]);
@@ -644,8 +670,8 @@ const ritsuOccluders=[
 ];
 function coverForeground(){
  if(seated)return;
- if(teaRoom)teaRoom.foreground(c,teaState(),p.y);
- if(bedRoom)bedRoom.foreground(c,trial?'empty':'solo',p.y);
+ if(teaRoom)teaRoom.foreground(c,teaState(),p.y,currentMotion());
+ if(bedRoom)bedRoom.foreground(c,trial||recordStart!==null?'empty':'solo',p.y,currentMotion());
  for(const {base,path} of (room==='room'?(teaRoom?fixedOccluders:occluders):room==='entry'?entryOccluders:room==='ritsu'?(bedRoom?[]:ritsuOccluders):[])){if(p.y>base)continue;c.save();c.beginPath();c.moveTo(...path[0]);for(const q of path.slice(1))c.lineTo(...q);c.closePath();c.clip();drawRoomArt();c.restore();}}
 
 window.addEventListener('keydown',e=>{if(modalOpen()||e.altKey||e.ctrlKey||e.metaKey)return;if((e.key==='e'||e.key==='Enter')&&e.target.tagName!=='BUTTON'){e.preventDefault();interact();return;}let d=aliases[e.key];if(d){e.preventDefault();if(!e.repeat)keys.set(e.code,d);}});

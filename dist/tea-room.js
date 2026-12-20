@@ -39,15 +39,20 @@ const TeaRoom = (() => {
     for(const [id,active] of Object.entries(previewStates)){
       states[id]=art.filter(l=>l.when==='always'||active.includes(l.when));
     }
-    function draw(ctx,state){
-      for(const layer of states[state])layer.draw(ctx);
+    function draw(ctx,state,motion=null){
+      for(const layer of states[state]){
+        if(motion&&layer.file==='tamaki-seat.webp'){RoomMotion.draw(ctx,motion.spec,motion.frame);continue;}
+        if(motion?.spec.id==='tamaki-sip'&&layer.when==='tamaki-cup-on-table')continue;
+        layer.draw(ctx);
+      }
     }
-    function foreground(ctx,state,y){
+    function foreground(ctx,state,y,motion=null){
       // Only redraw the sofa group over a player walking behind it.
       if(y<=sofa[1]+sofa[3]){
         for(const layer of states[state]){
           if(layer.file==='tea-table.webp')break;
-          if(layer.file!=='background.webp')layer.draw(ctx);
+          if(layer.file==='tamaki-seat.webp'&&motion)RoomMotion.draw(ctx,motion.spec,motion.frame);
+          else if(layer.file!=='background.webp')layer.draw(ctx);
         }
       }
       // The rug belongs to the table bitmap but must stay under walking feet.
@@ -59,7 +64,7 @@ const TeaRoom = (() => {
         ctx.lineTo(215,352);ctx.lineTo(127,352);
         ctx.closePath();ctx.clip();
         for(const layer of states[state]){
-          if(layer.file==='tea-table.webp'||layer.file==='teacup.webp')layer.draw(ctx);
+          if((layer.file==='tea-table.webp'||layer.file==='teacup.webp')&&!(motion?.spec.id==='tamaki-sip'&&layer.when==='tamaki-cup-on-table'))layer.draw(ctx);
         }
         ctx.restore();
       }

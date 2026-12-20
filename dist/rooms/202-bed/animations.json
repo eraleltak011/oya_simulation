@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "roomLayout": "layout.json",
+  "animations": [
+    {
+      "id": "ritsu-phone",
+      "file": "ritsu-phone.webp",
+      "frameWidth": 112,
+      "frameHeight": 160,
+      "scale": [1, 2],
+      "anchor": [56, 40],
+      "position": [62, 104],
+      "z": 20,
+      "replacesLayer": "ritsu-rest.webp",
+      "frames": [0, 1, 2, 3, 4, 5],
+      "durationsMs": [240, 170, 120, 220, 410, 280],
+      "loop": false,
+      "afterPlayback": "idle"
+    },
+    {
+      "id": "ritsu-record",
+      "file": "ritsu-record.webp",
+      "frameWidth": 144,
+      "frameHeight": 236,
+      "scale": [1, 2],
+      "anchor": [72, 212],
+      "position": [401, 180],
+      "direction": "right",
+      "z": 44,
+      "requires": ["ritsu-at-shelf", "not-ritsu-resting"],
+      "frames": [0, 1, 2, 3, 4],
+      "durationsMs": [180, 220, 220, 250, 400],
+      "loop": false,
+      "afterPlayback": "hold-last",
+      "heldSleeveStartsAtFrame": 2
+    }
+  ],
+  "conditionalProps": [
+    {
+      "id": "selected-sleeve-in-shelf",
+      "file": "selected-sleeve.webp",
+      "scale": [1, 2],
+      "topLeft": [429, 112],
+      "z": 43,
+      "visible": "record-in-shelf",
+      "duringAnimation": {
+        "id": "ritsu-record",
+        "showFrames": [0, 1],
+        "hideFrames": [2, 3, 4],
+        "hideWhileLastFrameHeld": true,
+        "restoreWhen": "record-returned"
+      }
+    }
+  ]
+}
