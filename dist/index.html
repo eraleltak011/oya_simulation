@@ -51,6 +51,7 @@
  <div class="talk-body"><div class="talk-art"><img id="talk-portrait" alt=""></div><div class="talk-copy">
   <p id="talk-kicker" class="talk-kicker"></p><h2 id="ritsu-name"></h2><p id="ritsu-line" aria-live="polite"></p>
  </div></div>
+ <div id="talk-choices" class="talk-choices" hidden></div>
  <div class="talk-actions"><button id="close202">閉じる</button><button id="next202" class="primary">次へ</button><button id="enter202" class="primary" hidden>おじゃまする</button><button id="rent-topic" hidden>家賃の用件</button><button id="outfit-talk" hidden>衣装の話をする</button><button id="try-outfit" class="primary" hidden>この衣装を試す</button></div>
 </dialog>
 <dialog id="rent-dialog" aria-labelledby="rent-title">
@@ -63,6 +64,9 @@
 <script src="world.js"></script>
 <script src="street.js"></script>
 <script src="scenes.js"></script>
+<script src="relationships.js"></script>
+<script src="events.js"></script>
+<script src="relationship-scenes.js"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s),cv=$('#world'),c=cv.getContext('2d'),panel=$('#closet'),posepanel=$('#posepanel'),act=$('#act');
@@ -301,10 +305,12 @@ const outfitScenes={
  ritsu:{wear:'ritsuBlack',lines:['迷った末に、やっぱり黒。私、毎回この結論に戻ってくるんだよね。','じゃ、試着してくる。「黒だね」以外の感想、募集中。']}
 };
 function sceneLines(who,kind){
+ if(kind==='event')return conversation.event.beats;
  if(kind==='outfit')return outfitScenes[who].lines;
  return streetScenes[who][kind]??residents[who].lines[kind];
 }
 function finishFirstHello(who,kind){
+ if(kind==='event'){finishEvent();return;}
  if(apartment&&kind!=='door'&&kind!=='outfit'&&kind!=='shift'&&World.meet(game,who)){
    saveWorld();
    $('#notice').textContent=RentLedger.rooms[residents[who].number].name+'との親しさ ＋1';
@@ -346,20 +352,22 @@ function setTalkImage(id,src,alt){
 }
 function updateTalk(){
  const {who,kind,index}=conversation,r=residents[who],lines=sceneLines(who,kind),last=index===lines.length-1;
- const beat=lines[index],player=Array.isArray(beat);
- setTalkImage('talk-portrait',beat.portrait??r.portrait,beat.alt??r.alt);
- setTalkImage('illustration',beat.cg,beat.cgAlt??'');
+ const beat=lines[index],player=Array.isArray(beat),event=conversation.event;
+ // In an event the portrait and name follow whoever is speaking.
+ const speaker=event?residents[Events.speaker(event)]:r;
+ setTalkImage('talk-portrait',beat.portrait??speaker.portrait,beat.alt??speaker.alt);
+ setTalkImage('illustration',beat.cg??event?.def.cg,beat.cgAlt??event?.def.cgAlt??'');
  call202.dataset.speaker=player?'player':'resident';
- $('#ritsu-name').textContent=player?beat[0]:r.label;
+ $('#ritsu-name').textContent=player?beat[0]:speaker.label;
  $('#ritsu-line').textContent='「'+(player?beat[1]:beat.text??beat)+'」';
- $('#talk-kicker').textContent=(kind==='shift'?'勤務中':room==='street'?'夕凪商店街':r.number+'号室')+(kind==='door'?'・呼び鈴':'')+(lines.length>1?'　'+(index+1)+' / '+lines.length:'');
+ $('#talk-kicker').textContent=event?event.def.title??'':(kind==='shift'?'勤務中':room==='street'?'夕凪商店街':r.number+'号室')+(kind==='door'?'・呼び鈴':'')+(lines.length>1?'　'+(index+1)+' / '+lines.length:'');
  enter202.hidden=kind!=='door'||!last;
  rentTopic.hidden=!(apartment&&room==='hall'&&kind==='door'&&last);
  enter202.disabled=!images[r.room]||!images[r.sprite];
  outfitTalk.hidden=!(apartment&&last&&(kind==='hello'||kind==='later')&&room===r.room);
  tryOutfit.hidden=!(apartment&&kind==='outfit'&&last&&room===r.room);
  tryOutfit.disabled=false;tryOutfit.textContent='この衣装を試す';
- next202.hidden=(kind==='door'||kind==='outfit')&&last;
+ next202.hidden=((kind==='door'||kind==='outfit')&&last)||showChoices(event);
  next202.textContent=last?'会話を終える':'次へ';
  close202.textContent=kind==='door'||kind==='outfit'?'また今度':'閉じる';
 }
@@ -379,8 +387,8 @@ function talkResident(who,atDoor){
  else if(room==='street')kind='street';
  else if(room==='hall')kind=schedule[who].label==='帰宅'?'return':'hall';
  else if(who==='ritsu'?ritsu.visited:game.bonds[who].points>0)kind='later';
- conversation={who,kind,index:0};
- updateTalk();call202.showModal();(!next202.hidden?next202:!enter202.disabled?enter202:close202).focus();
+ conversation=eventTalk(atDoor?'door':'talk',who,room)??{who,kind,index:0};
+ updateTalk();call202.showModal();(!next202.hidden?next202:talkChoices.querySelector('button')??(!enter202.disabled&&!enter202.hidden?enter202:close202)).focus();
 }
 rentTopic.onclick=()=>{
  if(!conversation||rentTopic.hidden||!call202.open)return;
@@ -393,7 +401,8 @@ next202.onclick=()=>{
  if(!conversation)return;
  const {who,kind}=conversation;
  if(conversation.index+1<sceneLines(who,kind).length){
-  conversation.index++;updateTalk();if(next202.hidden)(!tryOutfit.hidden?tryOutfit:!enter202.disabled&&!enter202.hidden?enter202:close202).focus();return;
+  conversation.index++;if(conversation.event)conversation.event.index=conversation.index;
+  updateTalk();if(next202.hidden)(talkChoices.querySelector('button')??(!tryOutfit.hidden?tryOutfit:!enter202.disabled&&!enter202.hidden?enter202:close202)).focus();return;
  }
  finishFirstHello(who,kind);
  call202.close();
@@ -711,5 +720,6 @@ function frame(t){let dt=Math.min(.05,(t-last)/1000||0);last=t;let held=[...keys
 }
 </script>
 <script src="life.js"></script>
+<script src="relationship-ui.js"></script>
 <script>refresh();requestAnimationFrame(frame);
 </script></html>

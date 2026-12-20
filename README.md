@@ -25,6 +25,7 @@ python3 -m http.server 3000 --bind 127.0.0.1 --directory dist
 
 環と律の性格、台詞、イベント、追加予定の人物案は[人物設定ノート](docs/characters.md)にまとめています。
 
+- 住人の感情・記憶とイベントは `dist/relationships.js`、`dist/events.js`、`dist/relationship-scenes.js` にあります。イベントの追加方法は[使い方](docs/relationships-guide.md)を参照してください。
 - `dist/world.js` にカレンダー、時間割、勤務、返済、親しさの処理があります。`dist/life.js` が画面と保存を担当し、家賃は引き続き `dist/rent.js` の部屋別・月別の領収記録を集計します。
 - `dist/river.webp` はこのゲーム用に生成した街の背景です。`dist/street.js` で原画上の座標を使って通行範囲、店先、通勤経路と時間帯の色を指定します。
 - `dist/scenes.js` の会話配列には文字列、大家の発言を表す配列、または以下のようなオブジェクトを置けます。画像パスは dist からの相対パスです。以下の画像名は追加時の例です。
