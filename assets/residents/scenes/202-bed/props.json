@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "extendsLayout": "layout.json",
+  "roomSize": [
+    480,
+    344
+  ],
+  "variants": [
+    {
+      "id": "detachable-audio",
+      "description": "Use these three layers instead of the intact audio assembly in the base layout. The record shelf is not replaced.",
+      "replacesBaseLayers": [
+        "record-player.webp"
+      ],
+      "layers": [
+        {
+          "file": "media-console.webp",
+          "topLeft": [
+            282,
+            102
+          ],
+          "z": 40,
+          "solid": [
+            286,
+            111,
+            60,
+            19
+          ],
+          "sourceSize": [
+            132,
+            57
+          ],
+          "scale": [
+            1,
+            2
+          ]
+        },
+        {
+          "file": "turntable.webp",
+          "topLeft": [
+            285,
+            81
+          ],
+          "z": 41,
+          "when": "turntable-on-console",
+          "sourceSize": [
+            62,
+            59
+          ],
+          "scale": [
+            1,
+            2
+          ]
+        },
+        {
+          "file": "headphones.webp",
+          "topLeft": [
+            325,
+            88
+          ],
+          "z": 42,
+          "when": "headphones-on-console",
+          "sourceSize": [
+            36,
+            37
+          ],
+          "scale": [
+            1,
+            2
+          ]
+        }
+      ]
+    }
+  ]
+}
