@@ -40,6 +40,9 @@ const Events=(()=>{
     location:{ok:isWords,test:(v,s,ctx)=>list(v).includes(ctx.location)},
     time:{ok:v=>isWords(v)&&list(v).every(span),test:(v,s,ctx)=>list(v).some(t=>inSpan(ctx.minute,span(t)))},
     weekend:{ok:isBool,test:(v,s,ctx)=>(ctx.day%7>=5)===v},
+    // The rent month, counted from 1, and whether this month's rent of the addressed resident is 'unpaid' or 'paid'.
+    period:{ok:isRange,test:(v,s,ctx)=>Number.isFinite(ctx.period)&&R.within(ctx.period,v)},
+    rent:{ok:isWords,test:(v,s,ctx)=>list(v).includes(ctx.rent)},
     day:{ok:isRange,test:(v,s,ctx)=>R.within(ctx.day,v)},
     route:{ok:isWords,test:(v,s)=>list(v).includes(R.route(s).kind)},
     seen:{ok:v=>Array.isArray(v)&&v.every(isText),test:(v,s)=>v.every(id=>Object.hasOwn(s.relations.seen,id))},
@@ -58,6 +61,7 @@ const Events=(()=>{
     away:{ok:isRange,test:(v,s,who,ctx)=>R.within(ctx.day-R.lastSeen(s,who),v)},
     mood:{ok:isWords,test:(v,s,who)=>list(v).includes(R.mood(s,who))},
     stage:{ok:isWords,test:(v,s,who)=>list(v).includes(R.stage(s,who))},
+    risk:{ok:isWords,test:(v,s,who)=>list(v).includes(R.risk(s,who))},
     memory:{ok:isMemory,test:(v,s,who,ctx)=>remembers(v,s,who,ctx)},
     noMemory:{ok:isMemory,test:(v,s,who,ctx)=>!remembers(v,s,who,ctx)},
     knows:{ok:isFacts,test:(v,s,who)=>list(v).every(f=>isText(f)?R.knows(s,who,f):R.knows(s,who,f.fact,f.value))},
@@ -91,7 +95,7 @@ const Events=(()=>{
   }
   function begin(def,s,ctx){
     const run={def,cast:castOf(def),index:0,committed:false,done:false,answered:new Set(),
-      ctx:{day:ctx.day,minute:ctx.minute,trigger:ctx.trigger,location:ctx.location}};
+      ctx:{...ctx}};
     run.beats=visible(def.scene??[],s,run);
     return run.beats.length?run:null;
   }

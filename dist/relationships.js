@@ -4,7 +4,8 @@
 // State lives in save.relations. Closeness stays in save.bonds, owned by world.js.
 const Relationships=(()=>{
   // Trust and love are the lasting relationship. Moods fade or build with the days.
-  const lasting=['trust','love'], moods=['jealousy','clingy','stress'], stats=[...lasting,...moods];
+  // Obedience is leverage, not fondness: it rises when she is pushed into something.
+  const lasting=['trust','love'], moods=['jealousy','clingy','stress'], stats=[...lasting,'obedience',...moods];
   const clamp=(n,min=0,max=100)=>Math.max(min,Math.min(max,Math.round(Number.isFinite(n)?n:min)));
   // A bare number is a minimum; {min,max} is an inclusive range.
   const within=(n,r)=>typeof r==='number'?n>=r:n>=(r.min??-Infinity)&&n<=(r.max??Infinity);
@@ -31,9 +32,13 @@ const Relationships=(()=>{
     discovered:{trust:-20,jealousy:25,stress:15,love:-5}, // she found out by herself
     dating:{love:8,trust:4},
     breakup:{love:-25,trust:-15,stress:25},
-    consented:{jealousy:-30,stress:-10,trust:5}
+    consented:{jealousy:-30,stress:-10,trust:5},
+    covered:{trust:6,love:3,stress:-10},              // the landlord paid her rent for her
+    insisted:{trust:-3,stress:8},                     // the landlord asked for the rent regardless
+    pressured:{obedience:12,trust:-8,love:-3,stress:12}, // pushed into work she is ashamed of
+    relented:{obedience:-6,trust:4,stress:-8}         // the landlord backed off and apologised
   };
-  const warm=new Set(['served','moment','kindness','honesty','date','remembered','comforted','group','promise_kept','dating','consented']);
+  const warm=new Set(['served','moment','kindness','honesty','date','remembered','comforted','group','promise_kept','dating','consented','covered','relented']);
   const needsWith=new Set(['seen_with','rumor','disclosed','discovered']);
 
   // gain: how readily a stat rises. cool: how much a mood fades per day.
@@ -43,11 +48,12 @@ const Relationships=(()=>{
   const personas={
     // Composed and practised. Promises come first; jealousy stays behind a smile and fades slowly.
     tamaki:{
-      gain:{trust:1.2,love:.8,jealousy:.6,clingy:.6},
+      gain:{trust:1.2,love:.8,jealousy:.6,clingy:.6,obedience:.7},
       cool:{jealousy:2,stress:5},
       lonelyAfter:4,
       on:{promise_kept:{trust:7},promise_broken:{trust:-14,stress:10},
-          discovered:{trust:-28,jealousy:15,stress:15,love:-6}},
+          discovered:{trust:-28,jealousy:15,stress:15,love:-6},
+          covered:{trust:5,love:4,stress:-6},pressured:{obedience:12,trust:-10,love:-4,stress:12}},
       tones:{seen_with:[['still_smile',{jealousy:40}],['tease',{}]],rumor:[['probe',{}]],
              promise_broken:[['pointed',{}]],neglected:[['pretext',{}]],
              remembered:[['caught_off_guard',{}]],refusal:[['amused',{}]]}
@@ -55,11 +61,11 @@ const Relationships=(()=>{
     // Whimsical and open. Jealousy flares and passes, she misses company quickly,
     // and takes the promises she made herself more seriously than the landlord's.
     ritsu:{
-      gain:{love:1.1,jealousy:1.3,clingy:1.4},
+      gain:{love:1.1,jealousy:1.3,clingy:1.4,obedience:1.2},
       cool:{jealousy:6,stress:3},
       lonelyAfter:2,gossips:true,ownPromise:2,
       on:{kindness:{trust:2,stress:-5,clingy:-8},refusal:{stress:1,clingy:4},
-          promise_broken:{trust:-5,stress:5}},
+          promise_broken:{trust:-5,stress:5},covered:{trust:5,love:4,stress:-12,clingy:5}},
       tones:{seen_with:[['sulk',{tag:'after_date'}],['sulk',{jealousy:30}],['shrug',{}]],
              rumor:[['direct',{}]],promise_broken:[['hurt',{tag:'her_promise'}],['laugh_off',{}]],
              neglected:[['clingy',{clingy:30}],['carefree',{}]],
@@ -70,7 +76,7 @@ const Relationships=(()=>{
   // Friendship between residents before the landlord arrives, from -100 to 100.
   const startingTies={'ritsu|tamaki':30};
 
-  const fresh=()=>({trust:10,love:0,jealousy:0,clingy:0,stress:0,dating:false,since:-1,consent:false,lastSeen:-1});
+  const fresh=()=>({trust:10,love:0,obedience:0,jealousy:0,clingy:0,stress:0,dating:false,since:-1,consent:false,lastSeen:-1,rentWaived:-1});
   function initial(ids,today=0){
     const r={v:1,day:today,people:{},ties:{},tally:{},facts:{},promises:[],seen:{},flags:{}};
     for(const id of ids){
@@ -97,6 +103,7 @@ const Relationships=(()=>{
           p.consent=from.consent===true;
           p.since=int(from.since,-1,today,-1);
           p.lastSeen=int(from.lastSeen,-1,today,-1);
+          p.rentWaived=int(from.rentWaived,-1,today,-1);
         }
         for(const [type,t] of Object.entries(saved.tally?.[id]??{}))
           if(safe(type)&&Number.isSafeInteger(t?.n)&&Number.isSafeInteger(t.first)&&Number.isSafeInteger(t.last))
@@ -270,6 +277,11 @@ const Relationships=(()=>{
       delete s.relations.facts['dating:'+o.who];
       return feel(s,{type:'breakup',who:o.who},now);
     },
+    // The landlord gives up this month's rent from her. The page compares the day with the rent month.
+    waive_rent(s,o,now){
+      person(s,o.who).rentWaived=now.day;
+      return [plain(o)];
+    },
     // Her own agreement to the landlord seeing several partners.
     consent(s,o,now){
       const p=person(s,o.who);
@@ -336,8 +348,13 @@ const Relationships=(()=>{
     const aware=partners.every(a=>partners.every(b=>a===b||knows(s,a,'dating:'+b)));
     return {kind:!aware?'secret':partners.every(id=>r.people[id].consent)?'harem':'known',partners};
   }
+  // How close she is to reporting the landlord. Trust is what keeps leverage from turning into this.
+  function risk(s,id){
+    const p=person(s,id);
+    return p.obedience>=60&&p.trust<10?'report':p.obedience>=30&&p.trust<20?'warning':'none';
+  }
   const promises=(s,state='open')=>s.relations.promises.filter(x=>x.state===state);
 
   return {stats,personas,types,needsWith,once,within,initial,load,happen,daily,meet,meets,
-    affection,stat,tie,lastSeen,fact,knows,mood,stage,route,promises};
+    affection,stat,tie,lastSeen,fact,knows,mood,stage,route,risk,promises};
 })();

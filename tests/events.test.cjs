@@ -381,3 +381,77 @@ test('individual routes run side by side and branch to a harem only by everyone�
   assert.deepEqual(plain(R.route(apart)),{kind:'single',partners:['a']});
   for(const id of ['c','d','e'])assert.equal(s.relations.people[id].dating||s.relations.people[id].consent,false);
 });
+test('unpaid rent opens a choice between paying for her, insisting and pushing her to work',()=>{
+  const door=(s,who,extra)=>({...now(s,'door','hall',who),period:W.calendar(s).period,rent:'unpaid',...extra});
+  const base=game();
+  for(let d=0;d<30;d++)sleep(base);
+  assert.equal(W.calendar(base).period,2);
+  for(const who of W.people){
+    const id=who+'_arrears';
+    assert.equal(E.pick(story,base,door(base,who)).id,id);
+    // Not in the first month, not once the rent is in, and not away from her door.
+    assert.equal(E.pick(story,base,door(base,who,{period:1})),null);
+    assert.equal(E.pick(story,base,door(base,who,{rent:'paid'})),null);
+    assert.equal(E.pick(story,base,{...door(base,who),trigger:'talk'}),null);
+    const after={};
+    for(const key of ['cover','insist','job']){
+      const s=plain(base);
+      const {lines}=play(E.begin(E.pick(story,s,door(s,who)),s,door(s,who)),s,[key]);
+      after[key]={...s.relations.people[who],lines};
+      assert.equal(E.pick(story,s,door(s,who)),null);
+      // She is short again no sooner than two months later.
+      assert.equal(E.pick(story,s,door({...s,day:s.day+55},who,{period:3})),null);
+      assert.equal(E.pick(story,s,door({...s,day:s.day+56},who,{period:4})).id,id);
+    }
+    assert.ok(after.cover.trust>after.insist.trust&&after.insist.trust>after.job.trust);
+    assert.ok(after.cover.love>0&&after.job.love===0);
+    assert.deepEqual([after.cover.obedience,after.insist.obedience,after.job.obedience>0],[0,0,true]);
+    assert.deepEqual([after.cover.rentWaived,after.insist.rentWaived,after.job.rentWaived],[base.day,-1,-1]);
+    assert.ok(after.job.lines.some(l=>l.includes('撮影')));
+    assert.equal(new Set([after.cover.lines.at(-1),after.insist.lines.at(-1),after.job.lines.at(-1)]).size,3);
+  }
+});
+test('pushing on leads to a warning and then a report; backing off or trust prevents it',()=>{
+  const rooms={tamaki:'room',ritsu:'ritsu'};
+  for(const who of W.people){
+    const s=game();
+    for(let d=0;d<30;d++)sleep(s);
+    const door=()=>({...now(s,'door','hall',who),period:W.calendar(s).period,rent:'unpaid'});
+    const talk=()=>({...now(s,'talk',rooms[who],who),period:W.calendar(s).period,rent:'unpaid'});
+    assert.equal(E.pick(story,s,talk()),null);
+    play(E.begin(E.pick(story,s,door()),s,door()),s,['job']);
+    const seen=[];
+    for(let week=0;week<40&&!s.relations.flags.reported;week++){
+      for(let d=0;d<7;d++)sleep(s);
+      const def=E.pick(story,s,talk());
+      seen.push(def.id.replace(who+'_',''));
+      play(E.begin(def,s,talk()),s,[def.id.endsWith('warning')?'ignore':'push']);
+    }
+    assert.equal(s.relations.flags.reported,true);
+    assert.equal(seen.at(-1),'report');
+    assert.ok(seen.indexOf('warning')>0&&seen.indexOf('warning')<seen.indexOf('report'));
+    assert.equal(seen[0],'more_work');
+    assert.equal(E.pick(story,s,talk()),null);
+    // Heeding the warning takes the danger away.
+    const sorry=game();
+    Object.assign(sorry.relations.people[who],{obedience:35,trust:5});
+    sorry.day=40;
+    sorry.relations.day=40;
+    const t=()=>({...now(sorry,'talk',rooms[who],who),period:2,rent:'paid'});
+    assert.equal(E.pick(story,sorry,t()).id,who+'_warning');
+    play(E.begin(E.pick(story,sorry,t()),sorry,t()),sorry,['stop']);
+    assert.ok(sorry.relations.people[who].trust>5&&sorry.relations.people[who].obedience<35);
+    // With real trust the same requests never reach a warning.
+    const trusted=game();
+    Object.assign(trusted.relations.people[who],{obedience:5,trust:100});
+    const tt=()=>({...now(trusted,'talk',rooms[who],who),period:2,rent:'paid'});
+    for(let n=0;n<6;n++){
+      trusted.day+=7;
+      trusted.relations.day=trusted.day;
+      assert.equal(E.pick(story,trusted,tt()).id,who+'_more_work');
+      play(E.begin(E.pick(story,trusted,tt()),trusted,tt()),trusted,['push']);
+    }
+    assert.equal(R.risk(trusted,who),'none');
+    assert.equal(trusted.relations.flags.reported,undefined);
+  }
+});

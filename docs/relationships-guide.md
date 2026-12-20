@@ -20,6 +20,13 @@
 2. **律「小さなおねだり」**　平日の 7:11〜12:09 にコンビニで働き始めると律が来店し、勤務後におねだりされます（1 の勤務を終えた 12:00 からでも間に合います）。聞いても断っても、次に律へ話しかけたとき「おねだりの続き」でその選択に触れます。
 3. **三人のお茶**　1 と 2 の続きまで見たあと環に話しかけると、翌日の夜のお茶に誘われます。「行きます」を選ぶと約束になり、「予定・休む」に表示されます。翌日の 20:30〜22:00 に201号室をノックすると三人の会話になります。環はお茶の返事、律はおねだりの結果と、それぞれ自分が知っていることだけを話し、話者ごとに名前と立ち絵が切り替わります。行かなかった場合は翌朝に約束を破った扱いになり（環のほうが強く気にします）、環にまた誘われます。
 
+4. **今月の家賃（滞納）**　2か月目以降、その月の家賃を受け取る前に在宅中の部屋をノックすると、今月は払えないと打ち明けられます。選択は三つ。
+   - 「立て替えます」　信頼と恋愛感情が上がり、その月の家賃は受け取れなくなります（家賃の用件を選ぶとお知らせが出ます）。
+   - 「今月中にお願いします」　信頼が少し下がり、家賃は通常どおり受け取れます。
+   - 「稼げる仕事なら、紹介できます」　下着の撮影の仕事をさせます。服従とストレスが上がり、信頼と恋愛感情が下がります。家賃は受け取れます。
+   同じ住人の滞納は56日以上空けて再発します。
+5. **次の仕事 → 最後のお願い → 通報**　一度仕事をさせると、週に一度、本人の部屋で話しかけたときに「次の仕事」を頼めます。服従が30以上で信頼が20未満になると「最後のお願い」（警告）が優先して起き、謝ってやめれば危険は下がります。警告を見たうえで服従60以上・信頼10未満まで進めると「通報」になり、`relations.flags.reported` が立ちます。信頼が十分にあれば同じ頼みでも警告には至りません。律は環より早く従い、早く通報します。
+
 二人が同じ場所にそろうのはこの会話の中だけで、通勤ルートや歩行は変更していません。
 
 ## イベントを1本追加する
@@ -52,11 +59,11 @@
 }
 ```
 
-- **条件**　時と場所は `trigger` `location` `time` `weekend` `day`。人物は `affection` `trust` `love` `jealousy` `clingy` `stress` `dating` `consent` `mood` `stage` `away`（会っていない日数）。記憶は `memory` / `noMemory`（例 `{type:'served', ago:1}`、`within`、`count`）、`knows` / `unaware`（事実を知っているか）、`promise` / `noPromise`。進行は `seen` / `unseen`、`flags`、`route`、`friendship`。人物の条件は cast 全員に掛かり、特定の一人だけに掛けるときは `per: {tamaki: {...}}`。
+- **条件**　時と場所は `trigger` `location` `time` `weekend` `day` `period` `rent`。人物は `affection` `trust` `love` `obedience` `jealousy` `clingy` `stress` `dating` `consent` `mood` `stage` `risk` `away`（会っていない日数）。記憶は `memory` / `noMemory`（例 `{type:'served', ago:1}`、`within`、`count`）、`knows` / `unaware`（事実を知っているか）、`promise` / `noPromise`。進行は `seen` / `unseen`、`flags`、`route`、`friendship`。人物の条件は cast 全員に掛かり、特定の一人だけに掛けるときは `per: {tamaki: {...}}`。
 - **順番**　`priority` の大きい順、同じなら配列の上から。`repeatable: true` は `cooldown` 日（既定1日）空けて再発します。
 - **台詞**　`{who, text}` で話者を指定。`when` に条件を書くと、その話者について成り立つときだけ表示します。`{player: '大家', text, when}` は条件付きの大家の台詞。`portrait` `alt` `cg` `cgAlt` は台詞ごとに指定できます。
 - **選択肢**　選んだ `key` はイベント id（または台詞の `id`）の名前で事実として残り、その場にいた cast が知っている扱いになります。後のイベントから `knows: {fact: 'イベントid', value: 'key'}` で参照します。
-- **結果**　`effects` の `type` は出来事（`moment` `kindness` `refusal` `honesty` `evasion` `date` `remembered` `comforted` `group` `seen_with` `rumor` など）と、関係の明示的な手続き（`promise` `keep` `break` `fact` `tell` `bond` `date_start` `date_end` `consent`）。`who` を省くと cast 全員に適用します。
+- **結果**　`effects` の `type` は出来事（`moment` `kindness` `refusal` `honesty` `evasion` `date` `remembered` `comforted` `group` `seen_with` `rumor` `covered` `insisted` `pressured` `relented` など）と、関係の明示的な手続き（`promise` `keep` `break` `fact` `tell` `bond` `date_start` `date_end` `consent` `waive_rent`）。`who` を省くと cast 全員に適用します。
 
 書き間違いは `Events.validate(relationshipEvents, {people, files})` が日本語で列挙します。テストは dist にない画像の参照も検出するので、未制作の絵を指したまま公開されません。未知の条件は「成り立たない」扱いになり、誤ってイベントが開くことはありません。
 
@@ -69,6 +76,8 @@
 - **気分と関係**　信頼と恋愛感情は出来事でしか動きません。嫉妬・甘えたい気分・ストレスは日ごとに変化します。日付の処理は一日ずつ追いつくので、まとめて眠っても一晩ずつ進めても同じ結果になります。
 - **記憶**　よく起きる出来事は人物ごとに回数・初回・最後の日を集計（`relations.tally`）。選択や交際などの重要な事実は、日付・関係者・知っている人と一緒に残します（`relations.facts`）。その場にいなかった住人は反応せず、知りません。律のように話好きな性格は翌朝デートの話を友人にしますが、噂（嫉妬が少し動くだけ）にとどまり、事実を知ったことにはなりません。
 - **交際と合意**　好感度では自動成立しません。`date_start`（交際）と `consent`（複数交際への合意）は各人物のイベントから明示的に記録します。`Relationships.route(game)` は `none` / `single` / `secret`（知らない相手がいる）/ `known`（全員知っているが合意前）/ `harem`（全員が知っていて全員が合意）を返します。大家が自分から伝えた場合（`tell`）と、目撃して知った場合とで信頼の動きが変わります。交際・ハーレムの本編イベントは未収録で、仕組みは仮の5人を使ったテストで確認しています。
+- **服従と通報**　服従（`obedience`）は好意ではなく弱みによる数値で、時間では下がりません。通報までの近さは `Relationships.risk(game, id)` が `none` / `warning` / `report` で返し、イベント条件 `risk` で使えます。**通報後のゲームオーバー画面や処分は未実装**で、フラグを立てるところまでです。
+- **家賃との接続**　イベント条件 `period`（何か月目か）と `rent`（その住人の今月分が `unpaid` / `paid`）を追加しました。立て替えは `waive_rent` で記録し、その月だけ受け取りを止めます。借金に利息や期限がないため、立て替えすぎによる破産はまだ起きません。CG は未制作なので参照していません。
 - **性格の調整**　`Relationships.personas` の `gain`（上がりやすさ）、`cool`（気分が一日に冷める量）、`lonelyAfter`（寂しくなるまでの日数）、`on`（出来事ごとの上書き）、`tones`（反応の種類）を変えます。未設定の住人には標準値が使われるので、住人を増やすときは `World.people` に id を足すだけで動きます。
 
 ## 本体から呼んでいる箇所

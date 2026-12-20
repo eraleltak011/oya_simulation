@@ -214,3 +214,42 @@ test('finding out alone costs trust that being told does not',()=>{
   R.daily(found,40);
   assert.equal(found.relations.people.tamaki.jealousy,0);
 });
+test('paying for her builds trust; pushing her builds obedience until she would report it',()=>{
+  const kind=save(), cruel=save();
+  for(const id of W.people){
+    const [thanks]=R.happen(kind,{type:'covered',who:id},at(31));
+    assert.ok(thanks.changes.trust>0&&thanks.changes.love>0&&!thanks.changes.obedience);
+    const [shame]=R.happen(cruel,{type:'pressured',who:id},at(31));
+    assert.ok(shame.changes.obedience>0&&shame.changes.trust<0&&shame.changes.stress>0);
+    assert.equal(R.risk(kind,id),'none');
+    assert.equal(R.risk(cruel,id),'none');
+  }
+  // Ritsu gives in sooner; Tamaki keeps her composure longer.
+  assert.ok(cruel.relations.people.ritsu.obedience>cruel.relations.people.tamaki.obedience);
+  const presses=id=>{
+    const s=save();
+    let n=0;
+    while(R.risk(s,id)!=='report'){R.happen(s,{type:'pressured',who:id},at(31+n));n++;assert.ok(n<30);}
+    return n;
+  };
+  assert.ok(presses('ritsu')<presses('tamaki'));
+  for(let n=0;n<2;n++)R.happen(cruel,{type:'pressured',who:'ritsu'},at(40+n));
+  assert.equal(R.risk(cruel,'ritsu'),'warning');
+  // Backing off helps, and so does trust earned elsewhere.
+  for(let n=0;n<3;n++)R.happen(cruel,{type:'relented',who:'ritsu'},at(50+n));
+  assert.equal(R.risk(cruel,'ritsu'),'none');
+  const trusted=save();
+  trusted.relations.people.ritsu.trust=60;
+  for(let n=0;n<4;n++)R.happen(trusted,{type:'pressured',who:'ritsu'},at(31+n));
+  assert.equal(R.risk(trusted,'ritsu'),'none');
+  // Time alone does not undo it, and saves from before obedience existed load at zero.
+  cruel.day=200;
+  const before=cruel.relations.people.tamaki.obedience;
+  R.daily(cruel);
+  assert.equal(cruel.relations.people.tamaki.obedience,before);
+  const old=plain(cruel.relations);
+  delete old.people.tamaki.obedience;
+  delete old.people.tamaki.rentWaived;
+  const r=R.load(old,W.people,200);
+  assert.deepEqual([r.people.tamaki.obedience,r.people.tamaki.rentWaived],[0,-1]);
+});
