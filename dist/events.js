@@ -94,8 +94,11 @@ const Events=(()=>{
       .map(b=>b.player?[b.player,b.text]:!b.choices?b
         :{...b,choices:b.choices.filter(c=>!c.when||holds(c.when,s,run.ctx,[b.who??run.cast[0]]))});
   }
+  // True when any line of the event, including the lines after a choice, names a face or outfit.
+  const posed=beats=>(beats??[]).some(b=>!Array.isArray(b)&&typeof b==='object'
+    &&(b.face||b.outfit||(b.choices??[]).some(c=>posed(c.scene))));
   function begin(def,s,ctx){
-    const run={def,cast:castOf(def),index:0,committed:false,done:false,answered:new Set(),
+    const run={def,cast:castOf(def),standing:posed(def.scene),index:0,committed:false,done:false,answered:new Set(),
       ctx:{...ctx}};
     run.beats=visible(def.scene??[],s,run);
     return run.beats.length?run:null;
@@ -114,6 +117,17 @@ const Events=(()=>{
       if(!Array.isArray(b))return b.who??run.cast[0];
     }
     return run.cast[0];
+  }
+  // The standing picture for the current line, under dist: standing/<resident>/<face or outfit>.png.
+  // An event that names any face shows standing pictures throughout, so the style never
+  // changes mid-conversation; other events return null and keep the usual portrait.
+  function figure(run){
+    if(!run.standing)return null;
+    for(let i=run.index;i>=0;i--){
+      const b=run.beats[i];
+      if(!Array.isArray(b))return 'standing/'+(b.who??run.cast[0])+'/'+(b.outfit??b.face??'neutral')+'.png';
+    }
+    return 'standing/'+run.cast[0]+'/neutral.png';
   }
   function advance(run){
     if(pending(run)||run.index>=run.beats.length-1)return false;
@@ -223,6 +237,11 @@ const Events=(()=>{
           if(b.who!==undefined&&!cast.includes(b.who))bad(at+' の話者が cast にいません: '+b.who);
           if(b.player!==undefined&&(!isText(b.player)||b.who||b.choices))bad(at+' の player は大家の台詞だけに使います');
           picture(b.portrait,at+'.portrait');
+          for(const k of ['face','outfit']){
+            if(b[k]===undefined)continue;
+            if(!isText(b[k])||b.player)bad(at+'.'+k+' は住人の台詞に名前で書いてください');
+            else picture('standing/'+(b.who??cast[0])+'/'+b[k]+'.png',at+'.'+k);
+          }
           picture(b.cg,at+'.cg');
           if(b.when)conditions(b.when,at+'.when');
           if(b.choices===undefined)return;
@@ -250,5 +269,5 @@ const Events=(()=>{
     return errors;
   }
 
-  return {span,matches,available,pick,begin,beat,pending,affordable,speaker,advance,choose,finish,validate};
+  return {span,matches,available,pick,begin,beat,pending,affordable,speaker,figure,advance,choose,finish,validate};
 })();

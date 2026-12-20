@@ -50,7 +50,7 @@ function sleep(s,minute){
 }
 
 test('the shipped events are valid and use only pictures that exist',()=>{
-  assert.deepEqual(plain(E.validate(story,{people:W.people,files:new Set(readdirSync(dist))})),[]);
+  assert.deepEqual(plain(E.validate(story,{people:W.people,files:new Set(readdirSync(dist,{recursive:true}).map(f=>f.split(path.sep).join('/')))})),[]);
 });
 test('validation reports mistakes in event data',()=>{
   const errors=E.validate([
@@ -546,4 +546,33 @@ test('a sudden expense comes up in her own room once they know each other a litt
     assert.deepEqual(plain(s.relations.people[who]),{...before,lastSeen:s.day});
     assert.equal(s.relations.spent,0);
   }
+});
+test('money scenes use dot’s standing pictures: a face per line and the outfit she agreed to',()=>{
+  const s=month2();
+  s.relations.people.tamaki.trust=100;
+  const run=E.begin(E.pick(story,s,door(s,'tamaki')),s,door(s,'tamaki'));
+  const seen=[];
+  const step=key=>{
+    if(key)assert.ok(E.choose(run,s,E.pending(run).findIndex(c=>c.key===key)),key);
+    while(E.advance(run))seen.push(E.figure(run));
+  };
+  seen.push(E.figure(run));
+  step();
+  step('ask');
+  step('flyers');
+  assert.equal(seen[0],'standing/tamaki/worried.png');
+  assert.equal(seen.at(-1),'standing/tamaki/maid.png');
+  assert.ok(seen.every(f=>f.startsWith('standing/tamaki/')));
+  // While the landlord speaks, her last picture stays; events without faces keep the usual portrait.
+  const cover=E.begin(E.pick(story,s,door(s,'ritsu')),s,door(s,'ritsu'));
+  E.advance(cover);E.advance(cover);E.choose(cover,s,0);E.advance(cover);
+  assert.equal(E.figure(cover),'standing/ritsu/flustered.png');
+  E.advance(cover);
+  assert.ok(Array.isArray(E.beat(cover)));
+  assert.equal(E.figure(cover),'standing/ritsu/flustered.png');
+  const tea=story.find(d=>d.id==='tea_for_three');
+  assert.equal(E.figure(E.begin(tea,s,door(s,'tamaki'))),null);
+  // A face that has not been drawn is reported.
+  const errors=E.validate([{id:'x',cast:['ritsu'],scene:[{text:'…',face:'laughing'}]}],{files:new Set(['standing/ritsu/cold.png'])});
+  assert.ok(errors.some(e=>e.includes('standing/ritsu/laughing.png')));
 });

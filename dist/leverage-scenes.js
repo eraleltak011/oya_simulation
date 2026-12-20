@@ -4,11 +4,12 @@
 // return builds obedience and wears trust down; see Relationships.risk.
 
 // What the landlord can ask for. shame: 1 is fair work, 5 is the most she could be pushed to.
+// outfit: the standing picture she is shown in once she agrees (dist/standing/<resident>/<outfit>.png).
 const leverageRequests=[
-  {id:'chores',label:'共用部の掃除を一週間',shame:1},
-  {id:'flyers',label:'メイド服で商店街のチラシ配り',shame:2},
-  {id:'swimsuit',label:'水着の撮影モデル',shame:3},
-  {id:'lingerie',label:'下着の広告撮影',shame:4},
+  {id:'chores',label:'共用部の掃除を一週間',shame:1,outfit:'apron'},
+  {id:'flyers',label:'メイド服で商店街のチラシ配り',shame:2,outfit:'maid'},
+  {id:'swimsuit',label:'水着の撮影モデル',shame:3,outfit:'swimsuit'},
+  {id:'lingerie',label:'下着の広告撮影',shame:4,outfit:'lace'},
   {id:'anything',label:'一日、何でも言うことを聞く',shame:5}
 ];
 

@@ -107,14 +107,14 @@ const relationshipEvents=[
     conditions:{trigger:['talk','door'],risk:'warning'},
     priority:20,repeatable:true,cooldown:7,
     scene:[
-      '大家さん。少し、いい？　今日は笑わないで聞いてほしいの。',
-      '家賃のことで弱いのは私よ。でも、あなたがしていることには、名前があるの。',
-      {text:'これ以上続くなら、私は相談に行くわ。……脅しじゃなくて、お願いよ。',choices:[
+      {text:'大家さん。少し、いい？　今日は笑わないで聞いてほしいの。',face:'cold'},
+      {text:'家賃のことで弱いのは私よ。でも、あなたがしていることには、名前があるの。',face:'worried'},
+      {text:'これ以上続くなら、私は相談に行くわ。……脅しじゃなくて、お願いよ。',face:'cold',choices:[
         {key:'stop',label:'……すみませんでした。もう二度としません',effects:[{type:'relented'},{type:'honesty'}],scene:[
-          'ええ。その言葉、覚えておくわね。'
+          {text:'ええ。その言葉、覚えておくわね。',face:'cold'}
         ]},
         {key:'ignore',label:'家賃を払えないのは、誰ですか',effects:[{type:'pressured'}],scene:[
-          '……そう。わかったわ。'
+          {text:'……そう。わかったわ。',face:'cold'}
         ]}
       ]}
     ]
@@ -126,14 +126,14 @@ const relationshipEvents=[
     conditions:{trigger:['talk','door'],risk:'warning'},
     priority:20,repeatable:true,cooldown:7,
     scene:[
-      '大家さん。……私さ、最近、大家さんの足音がすると音楽止めてるんだよ。',
-      '家賃払えないのは私が悪い。でも、これ、もう無理。',
-      {text:'次に同じこと言われたら、警察に話す。……言わせないでよ。',choices:[
+      {text:'大家さん。……私さ、最近、大家さんの足音がすると音楽止めてるんだよ。',face:'worried'},
+      {text:'家賃払えないのは私が悪い。でも、これ、もう無理。',face:'worried'},
+      {text:'次に同じこと言われたら、警察に話す。……言わせないでよ。',face:'cold',choices:[
         {key:'stop',label:'……すみませんでした。もう二度としません',effects:[{type:'relented'},{type:'honesty'}],scene:[
-          '……うん。信じるの、これが最後だからね。'
+          {text:'……うん。信じるの、これが最後だからね。',face:'cold'}
         ]},
         {key:'ignore',label:'家賃を払えないのは、誰ですか',effects:[{type:'pressured'}],scene:[
-          '……そっか。'
+          {text:'……そっか。',face:'cold'}
         ]}
       ]}
     ]
@@ -145,8 +145,8 @@ const relationshipEvents=[
     conditions:{trigger:['talk','door'],risk:'report',seen:['tamaki_warning']},
     priority:30,
     scene:[
-      '大家さん。昨日、相談に行ってきたわ。',
-      '言ったでしょう、お願いだって。……さようなら。お茶は、もう淹れないわ。'
+      {text:'大家さん。昨日、相談に行ってきたわ。',face:'cold'},
+      {text:'言ったでしょう、お願いだって。……さようなら。お茶は、もう淹れないわ。',face:'cold'}
     ],
     flags:{reported:true}
   },
@@ -157,8 +157,8 @@ const relationshipEvents=[
     conditions:{trigger:['talk','door'],risk:'report',seen:['ritsu_warning']},
     priority:30,
     scene:[
-      'ごめん、もう話した。警察に。',
-      '大家さんの好きなレコード、取り置きしてたんだけどな。……ばいばい。'
+      {text:'ごめん、もう話した。警察に。',face:'cold'},
+      {text:'大家さんの好きなレコード、取り置きしてたんだけどな。……ばいばい。',face:'cold'}
     ],
     flags:{reported:true}
   }

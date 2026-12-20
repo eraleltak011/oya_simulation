@@ -8,15 +8,23 @@ const Leverage=(()=>{
   // While she is short of money she agrees one step sooner.
   const needs=(shame,desperate)=>Math.max(0,(shame-(desperate?2:1))*step);
   const tier=shame=>shame<=2?'low':shame===3?'mid':'high';
+  // The face each kind of line is spoken with, unless the line names its own.
+  const faces={open:'worried',cover:'flustered',lend:'neutral',leave:'neutral',ask:'worried',again:'worried',
+    low:'neutral',mid:'bashful',high:'bashful',refuse:'cold',relent:'neutral'};
+  // Gives every resident line a face. With an outfit, she is seen wearing it on the last line.
+  function posed(lines,face,outfit){
+    const last=lines.findLastIndex(b=>!Array.isArray(b));
+    return lines.map((b,i)=>Array.isArray(b)?b:{face,...(typeof b==='string'?{text:b}:b),...(outfit&&i===last?{outfit}:null)});
+  }
 
   // Each request appears once she is within one step of agreeing. Asked too early she refuses.
   function requestChoices(who,voice,requests,desperate){
     return requests.flatMap(r=>{
       const agree=needs(r.shame,desperate), shown=Math.max(0,agree-step);
-      const yes={key:r.id,label:r.label,when:{obedience:agree},scene:voice.comply[tier(r.shame)],
+      const yes={key:r.id,label:r.label,when:{obedience:agree},scene:posed(voice.comply[tier(r.shame)],faces[tier(r.shame)],r.outfit),
         effects:[{type:'pressured',shame:r.shame},{type:'fact',kind:'request',id:who+'_did_'+r.id}]};
       const no={key:r.id+'_refused',label:r.label,when:{obedience:{min:shown,max:agree-1}},
-        scene:voice.refuse,effects:[{type:'overreach'}]};
+        scene:posed(voice.refuse,faces.refuse),effects:[{type:'overreach'}]};
       return agree?[yes,no]:[yes];
     });
   }
@@ -28,13 +36,13 @@ const Leverage=(()=>{
     return {
       id,title:trouble.title,cast:[who],priority:5,repeatable:true,cooldown:trouble.cooldown??30,
       conditions:{...trouble.conditions,...(trouble.inRoom?{location:voice.room}:null),flags:{reported:false}},
-      scene:[...lines.open.slice(0,-1),{text:lines.open.at(-1),choices:[
-        {key:'cover',label:'立て替える（返さなくていい）',cost:amount,effects:[{type:'covered'}],scene:lines.cover},
-        {key:'lend',label:'貸す（毎月返してもらう）',cost:amount,effects:[{type:'lend',amount}],scene:lines.lend},
-        {key:'leave',label:leave.label,effects:leave.effects,scene:lines.leave},
-        {key:'ask',label:'代わりに、頼みたいことがある',scene:[{id:id+'_request',text:voice.ask,choices:[
+      scene:[...posed(lines.open.slice(0,-1),faces.open),{text:lines.open.at(-1),face:faces.open,choices:[
+        {key:'cover',label:'立て替える（返さなくていい）',cost:amount,effects:[{type:'covered'}],scene:posed(lines.cover,faces.cover)},
+        {key:'lend',label:'貸す（毎月返してもらう）',cost:amount,effects:[{type:'lend',amount}],scene:posed(lines.lend,faces.lend)},
+        {key:'leave',label:leave.label,effects:leave.effects,scene:posed(lines.leave,faces.leave)},
+        {key:'ask',label:'代わりに、頼みたいことがある',scene:[{id:id+'_request',text:voice.ask,face:faces.ask,choices:[
           ...requestChoices(who,voice,requests,true),
-          {key:'never_mind',label:'……やっぱり、なんでもない',effects:leave.effects,scene:lines.leave}
+          {key:'never_mind',label:'……やっぱり、なんでもない',effects:leave.effects,scene:posed(lines.leave,faces.leave)}
         ]}]}
       ]}]
     };
@@ -44,9 +52,9 @@ const Leverage=(()=>{
     return {
       id:who+'_request',title:'頼みごと',cast:[who],repeatable:true,cooldown:7,
       conditions:{trigger:'talk',location:voice.room,obedience:3,risk:'none',flags:{reported:false}},
-      scene:[{text:voice.again,choices:[
+      scene:[{text:voice.again,face:faces.again,choices:[
         ...requestChoices(who,voice,requests,false),
-        {key:'stop',label:'もう頼みません。すみませんでした',effects:[{type:'relented'}],scene:voice.relent}
+        {key:'stop',label:'もう頼みません。すみませんでした',effects:[{type:'relented'}],scene:posed(voice.relent,faces.relent)}
       ]}]
     };
   }
