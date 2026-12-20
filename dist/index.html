@@ -25,10 +25,20 @@
 #rent-actions{display:flex;justify-content:flex-end;gap:.5rem;flex-wrap:wrap;margin-top:.65rem}
 #rent-actions button{padding:0 .65rem}#rent-receive{background:var(--accent);color:#2b1c24}
 #rent-receive:disabled{opacity:.6}#rent-result:not(:empty){margin-top:.45rem}
-</style><main><header><div><p class="eyebrow" id="place">共用廊下</p><h1 id="title">夕方のアパート</h1></div><div class="top-actions"><span id="outfit" class="badge">白ニット</span><button id="look" type="button" aria-label="頭身を切り替える" aria-pressed="true">ちびドット</button></div></header>
+</style><link rel="stylesheet" href="life.css"><main><header><div><p class="eyebrow" id="place">共用廊下</p><h1 id="title">夕方のアパート</h1></div><div class="top-actions"><span id="outfit" class="badge">白ニット</span><button id="look" type="button" aria-label="頭身を切り替える" aria-pressed="true">ちびドット</button></div></header>
+<section id="life" hidden>
+ <div class="stats"><strong id="time"></strong><span id="wallet"></span><label>体力 <progress id="energy" max="100"></progress> <span id="power"></span></label></div>
+ <nav><button id="travel">商店街へ</button><button id="atlas" hidden>地図</button><button id="agenda">予定・休む</button><button id="bank">借金返済</button></nav>
+ <small id="save-warning" role="alert" hidden></small>
+</section>
 <canvas id="world" width="960" height="688" aria-label="部屋と廊下のマップ"></canvas>
-<div class="controls"><div class="pad" aria-label="移動"><button class="up" data-dir="up" aria-label="奥へ">↑</button><button class="left" data-dir="left" aria-label="左へ">←</button><button class="down" data-dir="down" aria-label="手前へ">↓</button><button class="right" data-dir="right" aria-label="右へ">→</button></div><div><button id="act" disabled>クローゼットへ</button><button id="showposes" class="pose-link">立ち絵を見る</button><button id="visit" class="pose-link" hidden>202号室を訪ねる</button><button id="mode" class="pose-link">着替えデモ</button><button id="rent-book" class="pose-link" hidden>家賃帳</button><button id="zoom" class="pose-link" aria-pressed="false" hidden>マップを拡大</button></div></div>
+<div class="controls"><div class="pad" aria-label="移動"><button class="up" data-dir="up" aria-label="奥へ">↑</button><button class="left" data-dir="left" aria-label="左へ">←</button><button class="down" data-dir="down" aria-label="手前へ">↓</button><button class="right" data-dir="right" aria-label="右へ">→</button></div><div><button id="act" disabled>クローゼットへ</button><button id="shift" class="pose-link" hidden>働く</button><button id="showposes" class="pose-link">立ち絵を見る</button><button id="visit" class="pose-link" hidden>202号室を訪ねる</button><button id="mode" class="pose-link">着替えデモ</button><button id="rent-book" class="pose-link" hidden>家賃帳</button><button id="zoom" class="pose-link" aria-pressed="false" hidden>マップを拡大</button></div></div>
 <p id="hint" class="sub">矢印を長押しして歩く。右上のクローゼット前で着替え。</p><p id="notice" class="sub" role="status"></p></main>
+<dialog id="life-dialog" aria-labelledby="life-title">
+ <p class="eyebrow" id="life-date"></p><h2 id="life-title"></h2>
+ <img id="town-map" src="river.webp" alt="南にアパート、北は左から喫茶店、公園、コンビニ" hidden>
+ <p id="details"></p><div id="options"></div><button id="life-close">戻る</button>
+</dialog>
 <dialog id="closet"><h2>クローゼット</h2><p class="sub">環と律の新しい衣装は、2.5頭身で歩いて試せます。</p><div class="row">
 <button class="pick" data-wear="knit" aria-pressed="true"><canvas width="66" height="100" aria-hidden="true"></canvas><span>環・白ニット</span></button>
 <button class="pick" data-wear="lace" aria-pressed="false"><canvas width="66" height="100" aria-hidden="true"></canvas><span>旧・黒レース<small>比較用</small></span></button>
@@ -37,6 +47,7 @@
 </div><button id="close">部屋に戻る</button></dialog>
 <dialog id="posepanel" class="posing"><h2>白ニットの立ち絵</h2><p class="sub">白ニットのまま、仕草を切り替えられるよ。</p><canvas id="poseart" width="288" height="432" aria-label="立ち絵のプレビュー"></canvas><div class="pose-select"><button data-pose="0" aria-pressed="true">立つ</button><button data-pose="1" aria-pressed="false">微笑む</button><button data-pose="2" aria-pressed="false">手を振る</button><button data-pose="3" aria-pressed="false" disabled>腰に手</button><button data-pose="4" aria-pressed="false" disabled>振り向く</button><button data-pose="5" aria-pressed="false" disabled>髪に触れる</button></div><button id="poseclose">部屋に戻る</button></dialog>
 <dialog id="call202" class="talkbox" aria-labelledby="ritsu-name">
+ <img id="illustration" alt="" hidden>
  <div class="talk-body"><div class="talk-art"><img id="talk-portrait" src="ritsu-portrait.png" alt=""></div><div class="talk-copy">
   <p id="talk-kicker" class="talk-kicker">202号室</p><h2 id="ritsu-name">律（仮）</h2><p id="ritsu-line" aria-live="polite"></p>
  </div></div>
@@ -49,15 +60,18 @@
  <div id="rent-actions"><button id="rent-close">閉じる</button><button id="rent-receive" hidden>受け取って記帳</button></div>
 </dialog>
 <script src="rent.js"></script>
+<script src="world.js"></script>
+<script src="street.js"></script>
+<script src="scenes.js"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s),cv=$('#world'),c=cv.getContext('2d'),panel=$('#closet'),posepanel=$('#posepanel'),act=$('#act');
 const call202=$('#call202'),visit=$('#visit'),enter202=$('#enter202');
 const rentDialog=$('#rent-dialog'),rentBook=$('#rent-book'),rentTopic=$('#rent-topic');
-const modalOpen=()=>panel.open||posepanel.open||call202.open||rentDialog.open;
+const modalOpen=()=>$('#life-dialog').open||panel.open||posepanel.open||call202.open||rentDialog.open;
 const images={};
 const VW=480,VH=344,WALK_SPEED=114,STEP_INTERVAL=11.8,NPC_SPEED=76;
-const size={hall:[480,344],room:[672,480],entry:[480,344],ritsu:[480,344]};
+const size={street:Street.size,hall:[480,344],room:[672,480],entry:[480,344],ritsu:[480,344]};
 const apartment=new URLSearchParams(location.search).get('mode')!=='wardrobe';
 const camera={x:0,y:0,ready:false};
 let mapZoom=1,trial=null;
@@ -86,7 +100,7 @@ function cameraTick(dt){
  camera.x+=(x-camera.x)*gain;camera.y+=(y-camera.y)*gain;
  camera.ready=true;
 }
-const paths={bordeauxWalk:'tamaki-bordeaux-walk-fine.webp?v=style1',ritsuBlackWalk:'ritsu-black-walk-fine.webp?v=style1',hall:'apartment-hall.png',landlord:'landlord-walk.png?v=style1',landlordHeads:'landlord-heads.webp',ritsu:'room-202.png',ritsuSprite:'ritsu-walk.png?v=style1',room:'room-spacious.png',entry:'entry-pixel.png',roomRegular:'room-regular.png',entryRegular:'entry-regular.png',chibiVert:'chibi-vert.png',chibiFront:'chibi-front-v3.png',chibiKnit:'chibi-knit-walk.png?v=style1',chibiHoriz:'chibi-horiz.png',chibiLace:'chibi-lace.png',chibiLaceWalk:'chibi-lacewalk.png',chibiLaceFront:'lace-detail-front.png',chibiLaceSide:'lace-detail-side.png',chibiLaceBack:'lace-detail-back.png',pose:'pose-sheet.png',poseExtra:'pose-evening.png',front:'front.png',side:'side.png',back:'back.png',lace:'lace.png',lacewalk:'lacewalk.png'};
+const paths={river:'river.webp',bordeauxWalk:'tamaki-bordeaux-walk-fine.webp?v=style1',ritsuBlackWalk:'ritsu-black-walk-fine.webp?v=style1',hall:'apartment-hall.png',landlord:'landlord-walk.png?v=style1',landlordHeads:'landlord-heads.webp',ritsu:'room-202.png',ritsuSprite:'ritsu-walk.png?v=style1',room:'room-spacious.png',entry:'entry-pixel.png',roomRegular:'room-regular.png',entryRegular:'entry-regular.png',chibiVert:'chibi-vert.png',chibiFront:'chibi-front-v3.png',chibiKnit:'chibi-knit-walk.png?v=style1',chibiHoriz:'chibi-horiz.png',chibiLace:'chibi-lace.png',chibiLaceWalk:'chibi-lacewalk.png',chibiLaceFront:'lace-detail-front.png',chibiLaceSide:'lace-detail-side.png',chibiLaceBack:'lace-detail-back.png',pose:'pose-sheet.png',poseExtra:'pose-evening.png',front:'front.png',side:'side.png',back:'back.png',lace:'lace.png',lacewalk:'lacewalk.png'};
 const pendingImages=new Map();
 function requestImage(k){
  if(images[k])return Promise.resolve(images[k]);
@@ -142,6 +156,7 @@ const names={knit:'白ニット',lace:'旧・黒レース',bordeaux:'環・ボ�
 function refresh(){ $('#outfit').textContent=trial?names[trial.wear]:apartment?'新米大家':names[wear]; for(const b of document.querySelectorAll('.pick'))b.setAttribute('aria-pressed',String(b.dataset.wear===wear));}
 function clear(){keys.clear();presses.clear();tap=null;document.querySelectorAll('[data-dir]').forEach(b=>b.classList.remove('active'));}
 const layout={
+ street:Street.layout,
  hall:{floor:[21,168,459,301],exit:null,spawn:[73,246],
    spots:[['knock201','201号室をノック','201号室。環さんの部屋。',133,165,190,220],
           ['knock202','202号室をノック','202号室。律の部屋。',304,165,363,220],
@@ -161,34 +176,43 @@ const layout={
 
 };
 const inPassage=y=>{const e=layout[room].exit;return !!e&&y>=e.min&&y<=e.max;};
-const notes={noticeboard:'「資源ごみは水曜」。下に、まだ何も書かれていない大家からのお知らせ欄がある。',records:'レコードは棚の端だけ空いている。今かけている一枚の場所らしい。',desk:'ペンの横に、まだ何も書いていない便箋がある。',tea:'窓の光が、カップの縁をオレンジ色に染めている。',window:'向かいの屋根まで、夕日が届いている。',mirror:'姿見に、ベッドの赤い掛け布団が映っている。',kettle:'やかんはまだ少し温かい。',door:'ドアのすりガラスに、夕方の光が残っている。'};
+const notes={books:'百円均一の棚に、律が探していた音楽雑誌がある。',post:'最終集荷は午後五時。環さんの机の便箋を思い出した。',noticeboard:'「資源ごみは水曜」。下に、まだ何も書かれていない大家からのお知らせ欄がある。',records:'レコードは棚の端だけ空いている。今かけている一枚の場所らしい。',desk:'ペンの横に、まだ何も書いていない便箋がある。',tea:'窓の光が、カップの縁をオレンジ色に染めている。',window:'向かいの屋根まで、夕日が届いている。',mirror:'姿見に、ベッドの赤い掛け布団が映っている。',kettle:'やかんはまだ少し温かい。',door:'ドアのすりガラスに、夕方の光が残っている。'};
 function spot(){
  if(trial)return null;
  const {exit,spots}=layout[room], destination=room==='room'?'entry':'room';
  if(exit&&images[destination]&&Math.abs(p.x-exit.x)<27&&inPassage(p.y))
    return ['go',exit.label,room==='room'?'右の通路から台所と玄関へ。':'左の通路から居間に戻れる。'];
+ if(apartment&&(room==='street'||room==='hall')){
+   const id=World.people.find(id=>present(id)&&Math.hypot(p.x-actors[id].x,p.y-actors[id].y)<50);
+   if(id)return [id,RentLedger.rooms[residents[id].number].name+'と話す','近くの住人に声をかけられる。'];
+ }
  if(apartment&&room==='room'){
    if(p.x>=249&&p.x<=405&&p.y>=380)return ['from201','共用廊下へ戻る','入ってきた出入口。'];
    if(Math.hypot(p.x-tamaki.x,p.y-tamaki.y)<56)return ['tamaki','環さんと話す','環さんが窓のそばにいる。'];
  }
  const fixed=spots.find(([, , , l,t,r,b])=>p.x>=l&&p.x<=r&&p.y>=t&&p.y<=b);
- if(fixed&&!(apartment&&fixed[0]==='closet'))return fixed;
+ if(fixed&&!(apartment&&fixed[0]==='closet')&&fixed[0]!=='records')return fixed;
  if(room==='ritsu'&&images.ritsuSprite&&Math.hypot(p.x-ritsu.x,p.y-ritsu.y)<55)
    return ['ritsu','律と話す',ritsu.x>300?'律がレコード棚のそばにいる。':'律が窓辺にいる。'];
- return null;
+ return fixed?.[0]==='records'?fixed:null;
 }
 function moveRoom(){
  const destination=room==='room'?'entry':'room';
  if(!images[destination])return;
  goTo(destination);
 }
-const placeNames={hall:'アパートの共用廊下',room:apartment?'201号室・環の部屋':'居間と寝室',entry:apartment?'201号室・台所と玄関':'台所と玄関',ritsu:'202号室・律の部屋'};
+const placeNames={street:'夕凪商店街',hall:'アパートの共用廊下',room:apartment?'201号室・環の部屋':'居間と寝室',entry:apartment?'201号室・台所と玄関':'台所と玄関',ritsu:'202号室・律の部屋'};
 $('#place').textContent=placeNames[room];
 function goTo(destination,spawn=layout[destination].spawn,dir=p.dir){
  if(!images[destination])return;
  clear();room=destination;[p.x,p.y]=spawn;p.dir=dir;
+ if(apartment){
+   mapZoom=room==='street' ? 0.55 : 1;
+   $('#atlas').hidden=room!=='street';
+ }
+ if(apartment)$('#travel').textContent=room==='street'?'アパートへ':'商店街へ';
  p.phase=0;p.speed=0;p.moving=false;fade=.18;loc='';camera.ready=false;
- if(apartment&&room==='room')tamaki.dir='down';
+ if(apartment&&room==='room')Object.assign(tamaki,{x:277,y:279,dir:'down',phase:0,moving:false});
  if(room==='ritsu')Object.assign(ritsu,{x:275,y:170,dir:'down',phase:0,moving:false,target:null,visited:false});
  $('#place').textContent=placeNames[room];
  $('#notice').textContent='';
@@ -204,8 +228,7 @@ const residents={
 };
 let conversation=null;
 const next202=$('#next202'),close202=$('#close202'),outfitTalk=$('#outfit-talk'),tryOutfit=$('#try-outfit');
-// The demo has one fixed in-game month. Keep receipt identity separate from clothes.
-const rentPeriod=1;
+let rentPeriod=1;
 const rentTalk={tamaki:'そうだったわね。今月分、封筒に入れてあるわ。',ritsu:'あ、家賃ね。忘れないうちに渡しとこ。'};
 const yen=new Intl.NumberFormat('ja-JP');
 let rentView=null;
@@ -216,7 +239,7 @@ function refreshRent(){
  if(!rentView)return;
  const {who}=rentView,entries=$('#rent-entries'),receive=$('#rent-receive');
  const ledger=RentLedger.month(ledgerStorage(),rentPeriod);
- $('#rent-period').textContent=rentPeriod+'か月目 ・ 試遊用';
+ $('#rent-period').textContent=rentPeriod+'か月目 ・ '+World.calendar(game).label;
  entries.replaceChildren();
  entries.hidden=!!who;
  receive.hidden=!who;
@@ -260,6 +283,7 @@ $('#rent-receive').onclick=()=>{
  const unit=residents[rentView.who].number;
  const result=RentLedger.collect(ledgerStorage(),rentPeriod,unit);
  refreshRent();
+ syncRent();
  if(result.newReceipt){
   const line=unit+'号室の家賃 '+yen.format(result.amount)+'円を記帳した。';
   $('#rent-result').textContent=line;$('#notice').textContent=line;$('#rent-close').focus();
@@ -276,11 +300,19 @@ const outfitScenes={
  tamaki:{wear:'bordeaux',lines:['ボルドー、私に似合うかしら。……ふふ、そんなに真剣に考えなくてもいいわよ。','試着してみようかな。あとで、似合ってるか教えてね。']},
  ritsu:{wear:'ritsuBlack',lines:['迷った末に、やっぱり黒。私、毎回この結論に戻ってくるんだよね。','じゃ、試着してくる。「黒だね」以外の感想、募集中。']}
 };
-function sceneLines(who,kind){return kind==='outfit'?outfitScenes[who].lines:residents[who].lines[kind];}
+function sceneLines(who,kind){
+ if(kind==='outfit')return outfitScenes[who].lines;
+ return streetScenes[who][kind]??residents[who].lines[kind];
+}
 function finishFirstHello(who,kind){
- if(who==='ritsu'&&kind==='hello'){ritsu.visited=true;ritsu.target=330;}
+ if(apartment&&kind!=='door'&&kind!=='outfit'&&kind!=='shift'&&World.meet(game,who)){
+   saveWorld();
+   $('#notice').textContent=RentLedger.rooms[residents[who].number].name+'との親しさ ＋1';
+ }
+ if(who==='ritsu'&&kind==='hello'&&room==='ritsu'){ritsu.visited=true;ritsu.target=330;}
 }
 function startTrial(who){
+ $('#life').hidden=true;
  trial={wear:outfitScenes[who].wear,p:{...p},camera:{...camera},zoom:mapZoom};
  clear();p.speed=0;p.phase=0;p.moving=false;p.dir='down';
  modeButton.textContent='大家の視点に戻る';zoom.hidden=false;
@@ -289,7 +321,7 @@ function startTrial(who){
 }
 function endTrial(){
  const saved=trial;if(!saved)return;
- trial=null;clear();
+ trial=null;clear();$('#life').hidden=false;
  Object.assign(p,saved.p,{speed:0,moving:false});Object.assign(camera,saved.camera);mapZoom=saved.zoom;
  zoom.hidden=true;zoom.setAttribute('aria-pressed',String(mapZoom>1));zoom.textContent=mapZoom>1?'拡大を戻す':'マップを拡大';
  modeButton.textContent='着替えデモ';$('#place').textContent=placeNames[room];
@@ -300,13 +332,16 @@ const facing=(a,x,y)=>Math.abs(x-a.x)>Math.abs(y-a.y)?(x<a.x?'left':'right'):(y<
 function updateTalk(){
  const {who,kind,index}=conversation,r=residents[who],lines=sceneLines(who,kind),last=index===lines.length-1;
  const portrait=$('#talk-portrait');
- if(portrait.getAttribute('src')!==r.portrait)portrait.src=r.portrait;
- portrait.alt=r.alt;
  const beat=lines[index],player=Array.isArray(beat);
+ const art=beat.portrait??r.portrait,cg=$('#illustration');
+ if(portrait.getAttribute('src')!==art)portrait.src=art;
+ portrait.alt=beat.alt??r.alt;
+ cg.hidden=!beat.cg;
+ if(beat.cg){cg.src=beat.cg;cg.alt=beat.cgAlt??'';}
  call202.dataset.speaker=player?'player':'resident';
  $('#ritsu-name').textContent=player?beat[0]:r.label;
- $('#ritsu-line').textContent='「'+(player?beat[1]:beat)+'」';
- $('#talk-kicker').textContent=r.number+'号室'+(kind==='door'?'・呼び鈴':'')+(lines.length>1?'　'+(index+1)+' / '+lines.length:'');
+ $('#ritsu-line').textContent='「'+(player?beat[1]:beat.text??beat)+'」';
+ $('#talk-kicker').textContent=(kind==='shift'?'勤務中':room==='street'?'夕凪商店街':r.number+'号室')+(kind==='door'?'・呼び鈴':'')+(lines.length>1?'　'+(index+1)+' / '+lines.length:'');
  enter202.hidden=kind!=='door'||!last;
  rentTopic.hidden=!(apartment&&room==='hall'&&kind==='door'&&last);
  enter202.disabled=!images[r.room]||!images[r.sprite];
@@ -319,11 +354,21 @@ function updateTalk(){
 }
 function talkResident(who,atDoor){
  clear();
+ if(apartment&&atDoor&&schedule[who].room!==residents[who].room){
+   const status=schedule[who].label;
+   $('#notice').textContent=status==='就寝中'?'もう寝ているようだ。明日の朝にしよう。':'留守のようだ。予定を見ると「'+status+'」。';
+   return;
+ }
  if(!atDoor){
    const actor=who==='ritsu'?ritsu:tamaki;
    actor.dir=facing(actor,p.x,p.y);p.dir=facing(p,actor.x,actor.y);
  }
- conversation={who,kind:atDoor?'door':who==='ritsu'&&ritsu.visited?'later':'hello',index:0};
+ let kind='hello';
+ if(atDoor)kind='door';
+ else if(room==='street')kind='street';
+ else if(room==='hall')kind=schedule[who].label==='帰宅'?'return':'hall';
+ else if(who==='ritsu'?ritsu.visited:game.bonds[who].points>0)kind='later';
+ conversation={who,kind,index:0};
  updateTalk();call202.showModal();(!next202.hidden?next202:!enter202.disabled?enter202:close202).focus();
 }
 rentTopic.onclick=()=>{
@@ -365,6 +410,13 @@ enter202.onclick=()=>{
 };
 function interact(){
  if(modalOpen())return;const s=spot();if(!s)return;clear();
+ if(s[0]==='home'){goTo('hall');return;}
+ if(s[0]==='park'){
+   game.energy=Math.min(100,game.energy+10);
+   advanceTime(30,'川を眺めながらひと休みした。');
+   return;
+ }
+ if(Object.hasOwn(World.jobs,s[0])){showJob(World.jobs[s[0]]);return;}
  if(s[0]==='go'){moveRoom();return;}
  if(s[0]==='visit'||s[0]==='knock202'){talkResident('ritsu',true);return;}
  if(s[0]==='knock201'){talkResident('tamaki',true);return;}
@@ -425,6 +477,7 @@ const solids=[
 const ritsuSolids=[[26,115,113,177],[114,117,144,137],[285,115,375,137],[369,119,418,149],[420,119,456,199]];
 const entrySolids=[[48,108,255,141],[83,172,210,236],[392,158,450,202],[392,230,447,264]];
 function occupied(x,y){
+ if(room==='street')return !Street.walkable(x,y);
  const [l,t,r,b]=layout[room].floor,{exit}=layout[room];
  const west=!trial&&room==='entry'&&inPassage(y)?exit.x-3:l;
  const east=!trial&&room==='room'&&inPassage(y)?exit.x+3:r;
@@ -479,7 +532,7 @@ for(const b of document.querySelectorAll('[data-dir]')){
  for(const k of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(k,e=>{
    const start=presses.get(e.pointerId);
    if(k==='pointerup'&&start&&!modalOpen()){
-      const remaining=13-Math.hypot(p.x-start.x,p.y-start.y);
+      const remaining=(room==='street'?24:13)-Math.hypot(p.x-start.x,p.y-start.y);
       if(remaining>0)tap={d:start.d,remaining};
    }
    if(k==='pointercancel')tap=null;
@@ -570,7 +623,7 @@ function tickRitsu(dt){
 }
 function drawResident(actor,sprite){
  const pic=images[sprite];if(!pic)return;
- const x=Math.round(actor.x),y=actor.y;
+ const x=Math.round(actor.x),y=Math.round(actor.y);
  const col=actor.moving?Math.floor(actor.phase)%4:1;
  c.fillStyle='#30223799';c.beginPath();c.ellipse(x,y+1,12,3,0,0,Math.PI*2);c.fill();
  c.drawImage(pic,col*144,spriteRows[actor.dir]*216,144,216,x-48,y-128,96,144);
@@ -604,34 +657,48 @@ function frame(t){let dt=Math.min(.05,(t-last)/1000||0);last=t;let held=[...keys
  if(next&&images[room]){
    const [dx,dy]=points[next];
    if(next!==p.dir||!p.moving)p.phase=0;
-   p.dir=next;p.speed=Math.min(WALK_SPEED,Math.max(65,p.speed)+dt*820);
+   p.dir=next;p.speed=Math.min(room==='street'?215:WALK_SPEED,Math.max(65,p.speed)+dt*820);
    const n=held?p.speed*dt:Math.min(WALK_SPEED*dt,tap?.remaining??0);
    if(!occupied(p.x+dx*n,p.y))p.x+=dx*n;
    if(!occupied(p.x,p.y+dy*n))p.y+=dy*n;
  }else p.speed=0;
- let moved=Math.hypot(oldX-p.x,oldY-p.y);p.moving=moved>0;if(p.moving)p.phase+=moved/STEP_INTERVAL;if(tap&&!held){tap.remaining-=moved;if(moved===0||tap.remaining<.1)tap=null;}
+ let moved=Math.hypot(oldX-p.x,oldY-p.y);p.moving=moved>0;if(p.moving)p.phase+=moved/(room==='street'?23:STEP_INTERVAL);if(tap&&!held){tap.remaining-=moved;if(moved===0||tap.remaining<.1)tap=null;}
  const exit=layout[room].exit;
  if(!trial&&inPassage(p.y)&&((room==='room'&&next==='right'&&p.x>=exit.x)||(room==='entry'&&next==='left'&&p.x<=exit.x)))moveRoom();
+ if(apartment)tickLife(dt);
  tickRitsu(dt);
  fade=Math.max(0,fade-dt);flash=Math.max(0,flash-dt);
- let s=spot(),where=trial?'衣装プレビュー中。終わったら「大家の視点に戻る」。':s?.[2]??(room==='hall'?'左は環さんの201号室、右は律の202号室。ドアの近くでノック。':room==='ritsu'?'律の部屋。奥にレコード棚、手前の出入口から玄関に戻れる。':room==='entry'?(p.x>300?'玄関。左の通路から居間へ。':'台所。奥にコンロ、右手に玄関。'):apartment?'201号室。環さんに近づくと話せる。手前の出入口から廊下へ。':(p.x>=336?'寝室。奥にクローゼット、右の通路に台所。':'居間。右の通路から寝室へ。'));
+ let s=spot(),where=trial?'衣装プレビュー中。終わったら「大家の視点に戻る」。':s?.[2]??(room==='street'?'北西に喫茶店、北東にコンビニ。地図からも移動できる。':room==='hall'?'左は環さんの201号室、右は律の202号室。ドアの近くでノック。':room==='ritsu'?'律の部屋。奥にレコード棚、手前の出入口から玄関に戻れる。':room==='entry'?(p.x>300?'玄関。左の通路から居間へ。':'台所。奥にコンロ、右手に玄関。'):apartment?'201号室。環さんに近づくと話せる。手前の出入口から廊下へ。':(p.x>=336?'寝室。奥にクローゼット、右の通路に台所。':'居間。右の通路から寝室へ。'));
  visit.hidden=apartment||room!=='entry'||s?.[0]==='visit';
  rentBook.hidden=!apartment||room!=='hall'||!!trial;
- if(where!==loc){$('#hint').textContent=where;loc=where;act.disabled=!s;act.textContent=trial?'衣装プレビュー中':s?.[1]??'近くを調べる';}
+ const shop=room==='street'&&Street.shops.find(([, , , l,t,r,b])=>p.x>=l&&p.x<=r&&p.y>=t&&p.y<=b);
+ const shift=$('#shift');
+ shift.hidden=!shop||shop[0]===s?.[0];
+ if(!shift.hidden&&shift.dataset.job!==shop[0]){
+   shift.dataset.job=shop[0];
+   shift.textContent=shop[1];
+ }
+ if(where+s?.[0]!==loc){$('#hint').textContent=where;loc=where+s?.[0];act.disabled=!s;act.textContent=trial?'衣装プレビュー中':s?.[1]??'近くを調べる';}
  cameraTick(dt);
  c.setTransform(backing.x,0,0,backing.y,0,0);c.imageSmoothingEnabled=false;
  if(images[room]){
   c.save();c.clearRect(0,0,VW,VH);c.scale(mapZoom,mapZoom);c.translate(-Math.round(camera.x),-Math.round(camera.y));
   drawRoomArt();
   if(room==='hall')drawHallPlates();else drawPassage();
-  const npc=trial?null:room==='ritsu'?[ritsu,'ritsuSprite']:room==='room'&&apartment?[tamaki,'chibiKnit']:null;
-  if(npc&&p.y>=npc[0].y)drawResident(...npc);
+  const npcs=trial?[]:World.people.filter(present).sort((a,b)=>actors[a].y-actors[b].y);
+  for(const id of npcs)if(actors[id].y<=p.y)drawResident(actors[id],residents[id].sprite);
   drawSprite();
-  if(npc&&p.y<npc[0].y)drawResident(...npc);
+  for(const id of npcs)if(actors[id].y>p.y)drawResident(actors[id],residents[id].sprite);
+  if(apartment&&room!=='street'&&!trial){
+   const light=World.light(game.minute);
+   if(light!=='sunset')rect(0,0,...size[room],light==='night'?'#17174352':'#fffbd416');
+  }
   coverForeground();c.restore();
  }else{rect(0,0,VW,VH,'#392e38');c.fillStyle='#f6e5ce';c.font='16px system-ui';c.textAlign='center';c.fillText('部屋を読み込み中…',VW/2,VH/2);}
  if(fade>0)rect(0,0,VW,VH,'rgba(37,20,30,'+(fade*2.3)+')');
  requestAnimationFrame(frame);
 }
-refresh();requestAnimationFrame(frame);
+</script>
+<script src="life.js"></script>
+<script>refresh();requestAnimationFrame(frame);
 </script></html>

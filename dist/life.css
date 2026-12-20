@@ -1,0 +1,24 @@
+#life:not([hidden]){display:grid;gap:8px}
+#life .stats,#life nav{display:flex;gap:6px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.stats{font-variant-numeric:tabular-nums;font-size:.89rem}
+#time{font-size:1.12rem;color:var(--accent)}
+#life button{flex:1;white-space:nowrap;padding:0 5px;min-height:39px;font-size:.88rem}
+#energy{width:48px;accent-color:#98cdad;vertical-align:middle}
+#life-dialog{width:min(94vw,435px);max-height:90dvh;overflow:auto}
+#life-dialog h2{margin-bottom:10px}
+#life-dialog p{line-height:1.65;font-size:.94rem;white-space:pre-line}
+#options{display:grid;gap:7px;margin:12px 0}
+#options button{padding:8px}#options button:disabled{opacity:.65}
+#life-close{width:100%;background:var(--accent);color:#2b1c24}
+#illustration{width:100%;max-height:45dvh;object-fit:contain}
+#save-warning{color:#ffbbaa}
+@media(max-height:620px) and (orientation:landscape){
+ #life{grid-column:1/-1}main:has(#life:not([hidden])) canvas#world{max-height:calc(100dvh - 175px);width:auto}
+ main:has(#life:not([hidden])) .sub{grid-row:auto;grid-column:1/-1}
+}
+@media(max-width:405px){
+ .stats{font-size:.78rem}#time{font-size:.89rem}
+ #life button{font-size:.78rem}
+ .controls{gap:7px}
+}
+#town-map{width:100%;border-radius:6px;margin:4px auto}

@@ -1,0 +1,104 @@
+'use strict';
+const World = (() => {
+  const key = 'evening-room.world.v1';
+  const people = ['tamaki', 'ritsu'];
+  const jobs = {
+    cafe: {name:'喫茶店', open:8, close:18, pay:5200, cost:35},
+    mart: {name:'コンビニ', open:7, close:24, pay:4800, cost:30}
+  };
+  const start = 7*60+55;
+  const initial = () => ({
+    day:0, minute:start, energy:100, debt:3000000, paid:0, wages:0,
+    bonds:Object.fromEntries(people.map(id=>[id,{points:0,last:-1}]))
+  });
+  function valid(s) {
+    const within = (n,min,max) => Number.isSafeInteger(n) && n>=min && n<=max;
+    return s && within(s.day,0,1000000) && within(s.minute,start,1439)
+      && within(s.energy,0,100) && within(s.debt,0,3000000)
+      && within(s.paid,0,3000000-s.debt) && within(s.wages,0,Number.MAX_SAFE_INTEGER)
+      && people.every(id=>within(s.bonds?.[id]?.points,0,100) && within(s.bonds[id].last,-1,s.day));
+  }
+  // April 1 is a Monday. Always use UTC so DST and device time cannot change a save.
+  function calendar(s) {
+    const date = new Date(Date.UTC(2024,3,1+s.day));
+    const month = date.getUTCMonth()+1;
+    return {period:(date.getUTCFullYear()-2024)*12+month-3,
+      label:month+'月'+date.getUTCDate()+'日（'+'日月火水木金土'[date.getUTCDay()]+'）'};
+  }
+  const clock = m => [Math.floor(m/60),m%60].map(n=>String(n).padStart(2,'0')).join(':');
+  const light = m => m<16*60?'day':m<19*60?'sunset':'night';
+  const balance = (s,rent) => 30000+s.wages+rent-(3000000-s.debt);
+  const due = s => Math.max(0,Math.min(s.debt,100000-s.paid));
+  function repay(s,rent,amount) {
+    if(!Number.isSafeInteger(amount)||amount<=0||amount>Math.min(balance(s,rent),s.debt))return false;
+    s.debt-=amount;
+    s.paid+=amount;
+    return true;
+  }
+  function sleep(s) {
+    const old = calendar(s).period;
+    s.day++;
+    s.minute=start;
+    s.energy=100;
+    if(calendar(s).period!==old)s.paid=0;
+  }
+  function advance(s,minutes) {
+    if(!Number.isInteger(minutes)||minutes<=0)return;
+    if(s.minute+minutes>=1440)sleep(s);
+    else s.minute+=minutes;
+  }
+  function unavailable(s,job) {
+    if(s.minute<job.open*60 || s.minute+240>job.close*60)return '受付時間外';
+    if(s.energy<job.cost)return '体力不足';
+    return '';
+  }
+  function customer(s,job) {
+    const id=job===jobs.cafe?'tamaki':'ritsu';
+    const stops=route(s,id);
+    return stops.some(([start,place],i)=>place==='street'&&start<s.minute+240&&stops[i+1][0]>s.minute)?id:null;
+  }
+  function work(s,job) {
+    if(unavailable(s,job))return false;
+    const id=customer(s,job);
+    if(id)meet(s,id);
+    s.wages+=job.pay;
+    s.energy-=job.cost;
+    advance(s,240);
+    return true;
+  }
+  function meet(s,id) {
+    const b=s.bonds[id];
+    if(b.last===s.day||b.points>=100)return false;
+    b.last=s.day;
+    b.points++;
+    return true;
+  }
+  // Each stop lasts until the next one. Only the visible legs need coordinates.
+  function route(s,id) {
+    const tea=id==='tamaki', weekend=s.day%7>=5;
+    const leave=(tea?(weekend?10:8):(weekend?12:11))*60;
+    const back=(tea?(weekend?16:18):(weekend?19:20))*60;
+    const home=tea?'room':'ritsu', door=tea?161:333;
+    const place=tea?'喫茶店前':'コンビニ前';
+    return [
+      [0,home,'在宅'],
+      [leave,'hall','出発',[door,205],[28,246]],
+      [leave+10,'street',place],
+      [leave+70,null,weekend?'外出中':'勤務中'],
+      [back-40,'street',place,null,null,true],
+      [back,'hall','帰宅',[28,246],[door,205]],
+      [back+10,home,'在宅'],
+      [tea?1320:1410,null,'就寝中']
+    ];
+  }
+  function at(s,id) {
+    const stops=route(s,id);
+    const i=stops.findLastIndex(([t])=>t<=s.minute);
+    const [time,room,label,from,to,returning=false]=stops[i];
+    const next=stops[i+1]?.[0]??1440;
+    // Walk for ten minutes at the beginning or end of a longer shop visit.
+    const walkStart=returning?next-10:time;
+    return {room,label,next,from,to,walkStart,returning};
+  }
+  return {key,people,jobs,initial,valid,calendar,clock,light,balance,due,repay,sleep,advance,work,customer,unavailable,meet,route,at};
+})();

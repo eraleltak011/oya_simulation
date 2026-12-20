@@ -1,0 +1,195 @@
+'use strict';
+const actors={tamaki,ritsu};
+const lifeDialog=$('#life-dialog');
+const game=World.initial();
+const money=n=>yen.format(n)+'円';
+const dateTime=()=>World.calendar(game).label+' '+World.clock(game.minute);
+const schedule={};
+const streets={};
+let rentTotal=0, fraction=0, stale=false, lastSave=null;
+const present=id=>apartment?schedule[id].room===room:id==='ritsu'&&room==='ritsu';
+
+function warn(message){
+  $('#save-warning').textContent=message;
+  $('#save-warning').hidden=false;
+}
+function loadWorld(){
+  try{
+    lastSave=localStorage.getItem(World.key);
+    if(lastSave===null)return;
+    const saved=JSON.parse(lastSave);
+    if(!World.valid(saved))throw Error();
+    Object.assign(game,saved);
+  }catch{
+    stale=true;
+    warn('セーブを読み込めません。元のデータを残し、保存せずに遊びます。');
+  }
+}
+function saveWorld(){
+  if(stale)return;
+  try{
+    if(localStorage.getItem(World.key)!==lastSave){
+      stale=true;
+      warn('別のタブで進みました。このタブは保存を停止しました。再読み込みしてください。');
+      return;
+    }
+    const json=JSON.stringify(game);
+    localStorage.setItem(World.key,json);
+    lastSave=json;
+    $('#save-warning').hidden=true;
+  }catch{warn('自動保存できません。ブラウザの保存設定・空き容量を確認してください。');}
+}
+function renderStats(){
+  $('#time').textContent=dateTime();
+  $('#wallet').textContent=money(World.balance(game,rentTotal));
+  $('#energy').value=game.energy;
+  $('#power').textContent=game.energy;
+}
+// Receipts remain the single source of rent income, including pre-update saves.
+function syncRent(){
+  rentTotal=0;
+  const storage=ledgerStorage();
+  for(let m=1;m<=rentPeriod;m++)rentTotal+=RentLedger.month(storage,m).total;
+  renderStats();
+}
+function syncWorld(){
+  const month=World.calendar(game).period;
+  if(month!==rentPeriod){rentPeriod=month;syncRent();}
+  const light=World.light(game.minute);
+  if(images.river)images.street=streets[light]??=Street.bake(images.river,light);
+  $('#travel').disabled=!images.street;
+  for(const id of World.people){
+    const stop=schedule[id]=World.at(game,id);
+    if((room===residents[id].room||(id==='tamaki'&&room==='entry'))&&stop.room!==residents[id].room){
+      goTo('hall',residents[id].hall,'down');
+      $('#notice').textContent=stop.label==='就寝中'?'そろそろ寝る時間だ。部屋を出た。':'出かける時間だ。廊下に出て見送ろう。';
+    }
+  }
+  renderStats();
+}
+function advanceTime(minutes,notice=''){
+  const day=game.day;
+  World.advance(game,minutes);
+  finishAction(day,notice);
+}
+function finishAction(day,notice){
+  const month=rentPeriod;
+  fraction=0;
+  if(game.day!==day){
+    goTo('hall');
+    notice+=' 朝になった。体力が回復した。';
+    if(World.calendar(game).period!==month)notice+=' 新しい月の家賃を集めよう。';
+  }
+  if(notice)$('#notice').textContent=notice;
+  syncWorld();
+  saveWorld();
+}
+function tickLife(dt){
+  if(trial||modalOpen()||document.hidden||!images[room])return;
+  fraction+=dt;
+  if(fraction>=1){
+    const excess=fraction-1;
+    advanceTime(1);
+    fraction=excess;
+  }
+  for(const id of World.people){
+    const {from,to,walkStart}=schedule[id];
+    if(!present(id)||(!from&&room!=='street'))continue;
+    const t=clamp((game.minute+fraction-walkStart)/10,0,1);
+    const actor=actors[id];
+    actor.moving=t>0&&t<1;
+    if(room==='street'){
+      Object.assign(actor,Street.position(id,schedule[id].returning,t));
+      actor.phase=t*40;
+    }else{
+      actor.x=from[0]+(to[0]-from[0])*t;
+      actor.y=from[1]+(to[1]-from[1])*t;
+      actor.dir=to[0]>from[0]?'right':'left';
+      actor.phase=Math.abs(actor.x-from[0])/9;
+    }
+    if(!actor.moving)actor.dir='down';
+  }
+}
+function openMenu(title,details,options){
+  clear();
+  $('#town-map').hidden=true;
+  $('#life-date').textContent=dateTime()+' ・ '+money(World.balance(game,rentTotal));
+  $('#life-title').textContent=title;
+  $('#details').textContent=details;
+  $('#options').replaceChildren(...options.map(([label,action,disabled])=>{
+    const b=document.createElement('button');
+    b.textContent=label;
+    b.disabled=!!disabled;
+    b.onclick=()=>{lifeDialog.close();action();};
+    return b;
+  }));
+  lifeDialog.showModal();
+}
+$('#life-close').onclick=()=>lifeDialog.close();
+$('#travel').onclick=()=>{
+  if(trial)return;
+  goTo(room==='street'?'hall':'street');
+};
+$('#atlas').onclick=()=>{
+  const places=[['喫茶こはく',383,440],['川辺公園',844,334],['まちマート',1290,440],['アパート前',845,898]];
+  openMenu('夕凪商店街','行き先を選ぶと移動します。',places.map(([name,x,y])=>[name,()=>goTo('street',[x,y],'up')]));
+  $('#town-map').hidden=false;
+};
+$('#agenda').onclick=()=>{
+  const lines=World.people.map(id=>{
+    const stops=World.route(game,id);
+    return RentLedger.rooms[residents[id].number].name+'　'+schedule[id].label+'　親しさ '+game.bonds[id].points+
+      '\n'+World.clock(stops[1][0])+' 出発　'+World.clock(stops[5][0])+' 帰宅';
+  });
+  const next=Math.min(...World.people.map(id=>schedule[id].next));
+  openMenu('今日の予定',lines.join('\n\n')+
+    '\n\n1秒で1分進みます。会話・メニュー中は停止。24時に帰宅して翌朝になります。',[
+    ['次の予定まで待つ ・ '+World.clock(next),()=>advanceTime(next-game.minute),next===1440],
+    ['1時間待つ',()=>advanceTime(60)],
+    ['帰宅して翌朝まで眠る',()=>advanceTime(1440-game.minute)]
+  ]);
+};
+$('#shift').onclick=()=>showJob(World.jobs[$('#shift').dataset.job]);
+function showJob(job){
+  const reason=World.unavailable(game,job);
+  openMenu(job.name+'のバイト','受付 '+World.clock(job.open*60)+' 〜 '+World.clock((job.close-4)*60)+
+    '\n4時間 ・ 体力 −'+job.cost+' ・ 日給 '+money(job.pay),[
+    [reason||World.clock(game.minute+240)+' まで働く',()=>{
+      const day=game.day, who=World.customer(game,job);
+      if(!World.work(game,job))return;
+      finishAction(day,job.name+'で働いた。＋'+money(job.pay));
+      if(who){
+        conversation={who,kind:'shift',index:0};
+        updateTalk();
+        call202.showModal();
+      }
+    },reason]
+  ]);
+}
+$('#bank').onclick=()=>{
+  const max=Math.min(World.balance(game,rentTotal),game.debt);
+  const amounts=[...new Set([10000,World.due(game),max])].filter(n=>n>0&&n<=max).sort((a,b)=>a-b);
+  openMenu('借金残高 '+money(game.debt),game.debt?
+    '今月の返済額 '+money(game.paid)+'\n月の目標まであと '+money(World.due(game))+
+    '\n目標は月10万円。未達でも罰則はありません。':'完済しました！ これからも大家の暮らしは続きます。',
+    amounts.map(n=>[money(n)+' 返済する',()=>{
+      if(World.repay(game,rentTotal,n)){
+        saveWorld();renderStats();
+        $('#notice').textContent=game.debt?money(n)+'返済した。残り '+money(game.debt):'借金を完済した！';
+      }
+    }]));
+};
+if(apartment){
+  loadWorld();
+  requestImage('river').then(image=>{if(image)syncWorld();else warn('街の画像を読み込めません。再読み込みしてください。');});
+  rentPeriod=World.calendar(game).period;
+  syncRent();
+  syncWorld();
+  $('#life').hidden=false;
+  window.addEventListener('storage',e=>{
+    if(e.key===null||e.key.startsWith(RentLedger.prefix)){
+      if(lifeDialog.open)lifeDialog.close();
+      syncRent();
+    }
+  });
+}
