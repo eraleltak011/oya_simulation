@@ -18,6 +18,8 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(Quiet, directory=str(root))) 
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
     page.goto(f'http://127.0.0.1:{server.server_port}/')
+    if page.is_visible('#intro'):
+        page.click('#intro-skip')
     page.wait_for_function("teaMotion && bedMotion")
     page.evaluate("game.minute=1091;syncWorld();Object.assign(p,{x:161,y:205});interact()")
     page.click('#next202')

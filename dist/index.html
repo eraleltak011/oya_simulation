@@ -25,7 +25,7 @@
 #rent-actions{display:flex;justify-content:flex-end;gap:.5rem;flex-wrap:wrap;margin-top:.65rem}
 #rent-actions button{padding:0 .65rem}#rent-receive{background:var(--accent);color:#2b1c24}
 #rent-receive:disabled{opacity:.6}#rent-result:not(:empty){margin-top:.45rem}
-</style><link rel="stylesheet" href="life.css"><link rel="stylesheet" href="phone.css"><main><header><div><p class="eyebrow" id="place">共用廊下</p><h1 id="title">夕方のアパート</h1></div><div class="top-actions"><button id="phone-open" hidden aria-haspopup="dialog"><svg width="14" height="20" viewBox="0 0 14 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1" y="1" width="12" height="18" rx="3"/><path d="M5 4h4m-4 12h4"/></svg>スマホ<span id="phone-badge" hidden></span></button><span id="outfit" class="badge">白ニット</span><button id="look" type="button" aria-label="頭身を切り替える" aria-pressed="true">ちびドット</button></div></header>
+</style><link rel="stylesheet" href="life.css"><link rel="stylesheet" href="phone.css"><link rel="stylesheet" href="intro.css"><main><header><div><p class="eyebrow" id="place">共用廊下</p><h1 id="title">夕方のアパート</h1></div><div class="top-actions"><button id="phone-open" hidden aria-haspopup="dialog"><svg width="14" height="20" viewBox="0 0 14 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1" y="1" width="12" height="18" rx="3"/><path d="M5 4h4m-4 12h4"/></svg>スマホ<span id="phone-badge" hidden></span></button><span id="outfit" class="badge">白ニット</span><button id="look" type="button" aria-label="頭身を切り替える" aria-pressed="true">ちびドット</button></div></header>
 <section id="life" hidden>
  <div class="stats"><strong id="time"></strong><span id="wallet"></span><label>体力 <progress id="energy" max="100"></progress> <span id="power"></span></label></div>
  <nav><button id="travel">商店街へ</button><button id="manage" hidden>大家の仕事</button><button id="atlas" hidden>地図</button><button id="agenda">予定・休む</button><button id="bank">借金返済</button></nav>
@@ -34,6 +34,15 @@
 <canvas id="world" width="960" height="688" aria-label="部屋と廊下のマップ"></canvas>
 <div class="controls"><div class="pad" aria-label="移動"><button class="up" data-dir="up" aria-label="奥へ">↑</button><button class="left" data-dir="left" aria-label="左へ">←</button><button class="down" data-dir="down" aria-label="手前へ">↓</button><button class="right" data-dir="right" aria-label="右へ">→</button></div><div><button id="act" disabled>クローゼットへ</button><button id="stand" class="pose-link" hidden>席を立つ</button><button id="shift" class="pose-link" hidden>働く</button><button id="showposes" class="pose-link">立ち絵を見る</button><button id="visit" class="pose-link" hidden>202号室を訪ねる</button><button id="mode" class="pose-link">着替えデモ</button><button id="rent-book" class="pose-link" hidden>家賃帳</button><button id="zoom" class="pose-link" aria-pressed="false" hidden>マップを拡大</button></div></div>
 <p id="hint" class="sub">矢印を長押しして歩く。右上のクローゼット前で着替え。</p><p id="notice" class="sub" role="status"></p></main>
+<dialog id="intro" aria-labelledby="intro-title" aria-describedby="intro-body">
+ <div class="intro-art"><img src="apartment-hall.png" alt=""></div>
+ <div class="intro-card">
+  <p id="intro-label" class="intro-label"></p>
+  <div class="intro-head"><img id="intro-character" alt="" hidden><h2 id="intro-title"></h2></div>
+  <p id="intro-body"></p>
+  <div class="intro-actions"><button id="intro-skip" type="button">スキップ</button><button id="intro-next" type="button">はじめる</button></div>
+ </div>
+</dialog>
 <dialog id="phone" aria-labelledby="phone-title">
  <div class="phone-bar">
   <button id="phone-back" aria-label="スマホのホームへ">‹</button>
@@ -104,6 +113,7 @@
 <script src="relationships.js"></script>
 <script src="events.js"></script>
 <script src="relationship-scenes.js"></script>
+<script src="daily-scenes.js"></script>
 <script src="leverage.js"></script>
 <script src="leverage-scenes.js"></script>
 <script>
@@ -111,7 +121,7 @@
 const $=s=>document.querySelector(s),cv=$('#world'),c=cv.getContext('2d'),panel=$('#closet'),posepanel=$('#posepanel'),act=$('#act');
 const call202=$('#call202'),visit=$('#visit'),enter202=$('#enter202');
 const rentDialog=$('#rent-dialog'),rentBook=$('#rent-book'),rentTopic=$('#rent-topic');
-const modalOpen=()=>$('#phone').open||$('#studio').open||$('#life-dialog').open||panel.open||posepanel.open||call202.open||rentDialog.open||!!$('#debug')?.open;
+const modalOpen=()=>$('#intro').open||$('#phone').open||$('#studio').open||$('#life-dialog').open||panel.open||posepanel.open||call202.open||rentDialog.open||!!$('#debug')?.open;
 const images={};
 const VW=480,VH=344,WALK_SPEED=114,STEP_INTERVAL=11.8,NPC_SPEED=76;
 const size={street:Street.size,hall:[480,344],room:[672,480],entry:[480,344],ritsu:[480,344]};
@@ -856,5 +866,6 @@ function frame(t){let dt=Math.min(.05,(t-last)/1000||0);last=t;let held=[...keys
 <script src="studio-ui.js"></script>
 <script src="relationship-ui.js"></script>
 <script src="debug.js"></script>
+<script src="intro.js"></script>
 <script>refresh();requestAnimationFrame(frame);
 </script></html>

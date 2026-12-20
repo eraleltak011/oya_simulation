@@ -13,6 +13,8 @@ def check(page, url):
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.set_default_timeout(5000)
     page.goto(url)
+    if page.is_visible('#intro'):
+        page.click('#intro-skip')
     click = page.click
 
     def contact(who):

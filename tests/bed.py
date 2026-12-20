@@ -8,6 +8,8 @@ with ThreadingHTTPServer(("127.0.0.1",0),partial(SimpleHTTPRequestHandler,direct
  browser=pw.chromium.launch(executable_path=which("chromium"))
  page=browser.new_page(viewport={"width":390,"height":820})
  page.goto(f"http://127.0.0.1:{server.server_port}/")
+ if page.is_visible('#intro'):
+     page.click('#intro-skip')
  page.evaluate("game.minute=1211;syncWorld();Object.assign(p,{x:333,y:205});interact()")
  page.click("#next202")
  page.click("#enter202")
