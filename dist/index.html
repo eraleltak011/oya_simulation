@@ -111,7 +111,7 @@
 const $=s=>document.querySelector(s),cv=$('#world'),c=cv.getContext('2d'),panel=$('#closet'),posepanel=$('#posepanel'),act=$('#act');
 const call202=$('#call202'),visit=$('#visit'),enter202=$('#enter202');
 const rentDialog=$('#rent-dialog'),rentBook=$('#rent-book'),rentTopic=$('#rent-topic');
-const modalOpen=()=>$('#phone').open||$('#studio').open||$('#life-dialog').open||panel.open||posepanel.open||call202.open||rentDialog.open;
+const modalOpen=()=>$('#phone').open||$('#studio').open||$('#life-dialog').open||panel.open||posepanel.open||call202.open||rentDialog.open||!!$('#debug')?.open;
 const images={};
 const VW=480,VH=344,WALK_SPEED=114,STEP_INTERVAL=11.8,NPC_SPEED=76;
 const size={street:Street.size,hall:[480,344],room:[672,480],entry:[480,344],ritsu:[480,344]};
@@ -855,5 +855,6 @@ function frame(t){let dt=Math.min(.05,(t-last)/1000||0);last=t;let held=[...keys
 <script src="phone-ui.js"></script>
 <script src="studio-ui.js"></script>
 <script src="relationship-ui.js"></script>
+<script src="debug.js"></script>
 <script>refresh();requestAnimationFrame(frame);
 </script></html>

@@ -27,7 +27,9 @@ function showChoices(event){
   }));
   return !!choices;
 }
-function reportEvent(reactions){
+function reportEvent(reactions,choice){
+  // The debug screen plays events on a copy of the game and only wants to hear the result.
+  if(conversation.state){conversation.onResult?.(reactions,choice);return;}
   const name=id=>RentLedger.rooms[residents[id].number].name;
   const lines=reactions.filter(r=>r.type==='closer').map(r=>name(r.who)+'との親しさ ＋1');
   for(const r of reactions)if(r.type==='promise')lines.push('約束した。'+World.calendar({day:r.due}).label+' '+r.what);
@@ -38,14 +40,15 @@ function reportEvent(reactions){
 }
 function chooseEvent(event,i){
   if(conversation?.event!==event||!call202.open)return;
-  const reactions=Events.choose(event,game,i);
+  const choice=Events.pending(event)?.[i];
+  const reactions=Events.choose(event,conversation.state??game,i);
   if(!reactions)return;
-  reportEvent(reactions);
+  reportEvent(reactions,choice);
   if(Events.advance(event))conversation.index=event.index;
   updateTalk();
   (next202.hidden?talkChoices.querySelector('button:not(:disabled)')??close202:next202).focus();
 }
 function finishEvent(){
-  const reactions=Events.finish(conversation.event,game);
+  const reactions=Events.finish(conversation.event,conversation.state??game);
   if(reactions)reportEvent(reactions);
 }
