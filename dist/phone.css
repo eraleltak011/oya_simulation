@@ -1,0 +1,44 @@
+#phone-open:not([hidden]){display:flex;align-items:center;gap:5px;background:#463541;color:#ffdaae;min-height:40px;position:relative}
+#phone-badge,.phone-count{border-radius:20px;background:#ff998a;color:#371d27;min-width:20px;height:20px;line-height:20px;padding:0 5px;text-align:center;font-size:12px;font-weight:bold}
+#phone-badge{position:absolute;right:-8px;top:-9px}
+#phone{width:min(394px,95vw);padding:0;border:2px solid #98757b;border-radius:24px;overflow:auto;max-height:94dvh;background:#29242f;color:var(--ink)}
+#phone [hidden]{display:none}
+#phone:not([hidden])[open]{display:flex;flex-direction:column}
+#phone::backdrop{background:#120d19c9}
+.phone-bar{display:flex;align-items:center;flex-shrink:0;padding:7px 10px;border-bottom:1px solid #ffffff19;gap:5px}
+.phone-bar button{background:none;border:0;min-width:40px;font:26px system-ui;color:#ebc8af;padding:0 7px}
+#phone-title{display:flex;align-items:center;gap:9px;padding-left:6px;font-size:18px;flex:1;margin:0}
+#phone-title small{font:12px system-ui;color:#dfbfb5}
+.phone-wall{padding:18px 20px 36px;background:linear-gradient(100deg,#2c182dd6,transparent 95%),linear-gradient(transparent 66%,#29242f),url('river.webp') center 26%/cover;color:#fff3dd;text-shadow:0 1px 4px #341f25}
+#phone-clock{display:block;font:500 46px/1.16 system-ui;letter-spacing:.02em}
+#phone-day{font-size:14px}
+.phone-apps{display:grid;grid-template-columns:repeat(4,1fr);margin:-19px 14px 15px}
+.phone-apps button{display:grid;justify-items:center;gap:6px;background:none;border:0;font-size:.8rem;font-weight:500;padding:0}
+.phone-apps svg{width:46px;height:46px;padding:10px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;color:#382537;background:#f9c494;border-radius:15px;box-shadow:0 3px 8px #180c2066}
+.phone-apps button:nth-child(2) svg{background:#9ed6c7}
+.phone-apps button:nth-child(3) svg{background:#efaba8}
+.phone-apps button:nth-child(4) svg{background:#b8b7dd}
+#phone-home h3{font-size:.9rem;margin:16px 20px 8px;color:var(--muted)}
+#phone-contacts{margin:0 13px;border-radius:15px;overflow:hidden;background:#3b323e}
+.phone-contact{width:100%;display:grid;grid-template-columns:48px minmax(0,1fr) auto;grid-template-rows:1fr 1fr;gap:2px 11px;align-items:center;text-align:left;background:transparent;border:0;border-radius:0;padding:13px;font-weight:400}
+.phone-contact+.phone-contact{border-top:1px solid #ffffff14}
+.phone-contact span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#ddc8c3;font-size:.82rem}
+.phone-face{grid-row:span 2;width:48px;height:48px;object-fit:cover;object-position:top;background:#c2a29b;border-radius:50%}
+#phone-title .phone-face{width:34px;height:34px}
+#phone time{font-size:.73rem;color:#c6afb3;justify-self:end}
+.phone-count{justify-self:end}
+.phone-help{font-size:.8rem;color:var(--muted);margin:15px 20px 20px;line-height:1.6}
+#phone-chat{display:flex;flex-direction:column;height:min(572px,calc(94dvh - 65px));min-height:330px}
+#phone-log{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:4px 14px 15px;background:linear-gradient(160deg,#473442,#282530)}
+.phone-date{text-align:center;font-size:.74rem;color:var(--muted);margin:11px auto}
+.phone-line{display:flex;gap:5px;align-items:end;margin-top:10px}
+.phone-line.mine{flex-direction:row-reverse}
+.phone-line span{max-width:81%;font-size:.93rem;line-height:1.55;border-radius:4px 16px 16px 16px;background:#f5e4d3;color:#392836;padding:9px 13px;overflow-wrap:anywhere}
+.phone-line.mine span{background:#aedbce;border-radius:16px 4px 16px 16px}
+#phone-replies{padding:11px 14px 14px;display:flex;gap:6px;flex-direction:column;border-top:1px solid #ffffff14;max-height:55%;overflow:auto}
+#phone-replies button{font-size:.86rem;min-height:40px;padding:7px 8px;color:#ffddbc;font-weight:500}
+#phone-replies .phone-primary{background:#ffc78e;color:#301f2c;font-weight:700}
+#phone-replies p{margin:3px 0;text-align:center}
+#phone .phone-plan{font-size:.81rem;color:#a9e3d1}
+.phone-caption{color:var(--muted);font-size:.74rem}
+@media(max-width:360px){#phone-open svg{display:none}#phone-open{font-size:.75rem}#phone-title{gap:5px}}

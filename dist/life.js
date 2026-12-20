@@ -54,7 +54,16 @@ function syncRent(){
   for(let m=1;m<=rentPeriod;m++)rentTotal+=RentLedger.month(storage,m).total;
   renderStats();
 }
+function refreshPhoneBadge(){
+  const count=Phone.ids.reduce((n,id)=>n+Phone.unread(game.phone[id]),0);
+  const badge=$('#phone-badge');
+  badge.hidden=count===0;
+  badge.textContent=count;
+  $('#phone-open').setAttribute('aria-label',count?'スマホ 未読'+count+'件':'スマホ');
+}
 function syncWorld(){
+  Phone.sync(game);
+  refreshPhoneBadge();
   const month=World.calendar(game).period;
   if(month!==rentPeriod){rentPeriod=month;syncRent();}
   const light=World.light(game.minute);
@@ -184,6 +193,7 @@ $('#bank').onclick=()=>{
 };
 if(apartment){
   loadWorld();
+  if(!Phone.valid(game.phone))game.phone=Phone.initial(game);
   requestImage('river').then(image=>{if(image)syncWorld();else warn('街の画像を読み込めません。再読み込みしてください。');});
   rentPeriod=World.calendar(game).period;
   syncRent();

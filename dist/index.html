@@ -25,7 +25,7 @@
 #rent-actions{display:flex;justify-content:flex-end;gap:.5rem;flex-wrap:wrap;margin-top:.65rem}
 #rent-actions button{padding:0 .65rem}#rent-receive{background:var(--accent);color:#2b1c24}
 #rent-receive:disabled{opacity:.6}#rent-result:not(:empty){margin-top:.45rem}
-</style><link rel="stylesheet" href="life.css"><main><header><div><p class="eyebrow" id="place">共用廊下</p><h1 id="title">夕方のアパート</h1></div><div class="top-actions"><span id="outfit" class="badge">白ニット</span><button id="look" type="button" aria-label="頭身を切り替える" aria-pressed="true">ちびドット</button></div></header>
+</style><link rel="stylesheet" href="life.css"><link rel="stylesheet" href="phone.css"><main><header><div><p class="eyebrow" id="place">共用廊下</p><h1 id="title">夕方のアパート</h1></div><div class="top-actions"><button id="phone-open" hidden aria-haspopup="dialog"><svg width="14" height="20" viewBox="0 0 14 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1" y="1" width="12" height="18" rx="3"/><path d="M5 4h4m-4 12h4"/></svg>スマホ<span id="phone-badge" hidden></span></button><span id="outfit" class="badge">白ニット</span><button id="look" type="button" aria-label="頭身を切り替える" aria-pressed="true">ちびドット</button></div></header>
 <section id="life" hidden>
  <div class="stats"><strong id="time"></strong><span id="wallet"></span><label>体力 <progress id="energy" max="100"></progress> <span id="power"></span></label></div>
  <nav><button id="travel">商店街へ</button><button id="manage" hidden>大家の仕事</button><button id="atlas" hidden>地図</button><button id="agenda">予定・休む</button><button id="bank">借金返済</button></nav>
@@ -34,6 +34,29 @@
 <canvas id="world" width="960" height="688" aria-label="部屋と廊下のマップ"></canvas>
 <div class="controls"><div class="pad" aria-label="移動"><button class="up" data-dir="up" aria-label="奥へ">↑</button><button class="left" data-dir="left" aria-label="左へ">←</button><button class="down" data-dir="down" aria-label="手前へ">↓</button><button class="right" data-dir="right" aria-label="右へ">→</button></div><div><button id="act" disabled>クローゼットへ</button><button id="shift" class="pose-link" hidden>働く</button><button id="showposes" class="pose-link">立ち絵を見る</button><button id="visit" class="pose-link" hidden>202号室を訪ねる</button><button id="mode" class="pose-link">着替えデモ</button><button id="rent-book" class="pose-link" hidden>家賃帳</button><button id="zoom" class="pose-link" aria-pressed="false" hidden>マップを拡大</button></div></div>
 <p id="hint" class="sub">矢印を長押しして歩く。右上のクローゼット前で着替え。</p><p id="notice" class="sub" role="status"></p></main>
+<dialog id="phone" aria-labelledby="phone-title">
+ <div class="phone-bar">
+  <button id="phone-back" aria-label="スマホのホームへ">‹</button>
+  <h2 id="phone-title">スマホ</h2>
+  <button id="phone-close" aria-label="スマホを閉じる">×</button>
+ </div>
+ <div id="phone-home">
+  <div class="phone-wall"><div id="phone-day"></div><strong id="phone-clock"></strong></div>
+  <div class="phone-apps">
+   <button data-app="agenda"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v5m10-5v5M3 11h18M7 15h3m4 0h3"/></svg>予定</button>
+   <button data-app="rent"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 3v18m4-13h5m-5 4h5"/></svg>家賃帳</button>
+   <button data-app="bank"><svg viewBox="0 0 24 24"><path d="M5 4l7 9 7-9M5 12h14M5 16h14m-7-4v9"/></svg>返済</button>
+   <button data-app="map"><svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>地図</button>
+  </div>
+  <h3>メッセージ</h3>
+  <div id="phone-contacts"></div>
+  <p class="phone-help">相手を選んで連絡できます。スマホを開いている間は時計が止まります。</p>
+ </div>
+ <div id="phone-chat" hidden>
+  <div id="phone-log" role="log" aria-label="メッセージ履歴"></div>
+  <div id="phone-replies"></div>
+ </div>
+</dialog>
 <dialog id="studio" aria-labelledby="studio-title">
  <div class="studio-head"><h2 id="studio-title">101号室</h2><button id="studio-close" aria-label="閉じる">×</button></div>
  <p id="studio-stats"></p>
@@ -71,6 +94,7 @@
 <script src="rent.js"></script>
 <script src="studio.js"></script>
 <script src="world.js"></script>
+<script src="phone.js"></script>
 <script src="street.js"></script>
 <script src="scenes.js"></script>
 <script>
@@ -78,7 +102,7 @@
 const $=s=>document.querySelector(s),cv=$('#world'),c=cv.getContext('2d'),panel=$('#closet'),posepanel=$('#posepanel'),act=$('#act');
 const call202=$('#call202'),visit=$('#visit'),enter202=$('#enter202');
 const rentDialog=$('#rent-dialog'),rentBook=$('#rent-book'),rentTopic=$('#rent-topic');
-const modalOpen=()=>$('#studio').open||$('#life-dialog').open||panel.open||posepanel.open||call202.open||rentDialog.open;
+const modalOpen=()=>$('#phone').open||$('#studio').open||$('#life-dialog').open||panel.open||posepanel.open||call202.open||rentDialog.open;
 const images={};
 const VW=480,VH=344,WALK_SPEED=114,STEP_INTERVAL=11.8,NPC_SPEED=76;
 const size={street:Street.size,hall:[480,344],room:[672,480],entry:[480,344],ritsu:[480,344]};
@@ -163,7 +187,7 @@ function refreshLook(){document.body.dataset.look=apartment||retro?'chibi':'regu
 look.onclick=()=>{retro=!retro;try{localStorage.setItem('evening-room-look',retro?'retro':'regular')}catch{}refreshLook();preview();clear();};
 refreshLook();
 const names={knit:'白ニット',lace:'旧・黒レース',bordeaux:'環・ボルドー',ritsuBlack:'律・ブラック'};
-function refresh(){ $('#outfit').textContent=trial?names[trial.wear]:apartment?'新米大家':names[wear]; for(const b of document.querySelectorAll('.pick'))b.setAttribute('aria-pressed',String(b.dataset.wear===wear));}
+function refresh(){ $('#phone-open').hidden=!apartment||!!trial;$('#outfit').hidden=apartment&&!trial;$('#outfit').textContent=trial?names[trial.wear]:apartment?'新米大家':names[wear]; for(const b of document.querySelectorAll('.pick'))b.setAttribute('aria-pressed',String(b.dataset.wear===wear));}
 function clear(){keys.clear();presses.clear();tap=null;document.querySelectorAll('[data-dir]').forEach(b=>b.classList.remove('active'));}
 const layout={
  street:Street.layout,
@@ -315,6 +339,7 @@ function sceneLines(who,kind){
  return streetScenes[who][kind]??residents[who].lines[kind];
 }
 function finishFirstHello(who,kind){
+ if(kind==='appointment'&&Phone.complete(game,who)){refreshPhoneBadge();saveWorld();}
  if(apartment&&kind!=='door'&&kind!=='outfit'&&kind!=='shift'&&World.meet(game,who)){
    saveWorld();
    $('#notice').textContent=RentLedger.rooms[residents[who].number].name+'との親しさ ＋1';
@@ -386,7 +411,7 @@ function talkResident(who,atDoor){
  }
  let kind='hello';
  if(atDoor)kind='door';
- else if(room==='street')kind='street';
+ else if(room==='street')kind=Phone.here(game,who)?'appointment':'street';
  else if(room==='hall')kind=schedule[who].label==='帰宅'?'return':'hall';
  else if(who==='ritsu'?ritsu.visited:game.bonds[who].points>0)kind='later';
  conversation={who,kind,index:0};
@@ -723,6 +748,7 @@ function frame(t){let dt=Math.min(.05,(t-last)/1000||0);last=t;let held=[...keys
 }
 </script>
 <script src="life.js"></script>
+<script src="phone-ui.js"></script>
 <script src="studio-ui.js"></script>
 <script>refresh();requestAnimationFrame(frame);
 </script></html>
