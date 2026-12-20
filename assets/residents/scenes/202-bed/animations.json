@@ -20,10 +20,10 @@
     {
       "id": "ritsu-record",
       "file": "ritsu-record.webp",
-      "frameWidth": 144,
-      "frameHeight": 236,
+      "frameWidth": 176,
+      "frameHeight": 272,
       "scale": [1, 2],
-      "anchor": [72, 212],
+      "anchor": [88, 248],
       "position": [401, 180],
       "direction": "right",
       "z": 44,
