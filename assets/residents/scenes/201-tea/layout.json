@@ -1,0 +1,195 @@
+{
+  "version": 1,
+  "roomSize": [
+    672,
+    480
+  ],
+  "coordinateSpace": "room logical pixels, origin top-left",
+  "status": "static-seat-kit",
+  "layers": [
+    {
+      "file": "background.webp",
+      "z": 0,
+      "when": "always",
+      "sourceSize": [
+        1344,
+        960
+      ],
+      "scale": [
+        1,
+        2
+      ],
+      "topLeft": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "sofa-base.webp",
+      "z": 10,
+      "when": "always",
+      "sourceSize": [
+        312,
+        152
+      ],
+      "scale": [
+        1,
+        2
+      ],
+      "topLeft": [
+        95,
+        197
+      ],
+      "solid": [
+        102,
+        233,
+        141,
+        39
+      ]
+    },
+    {
+      "file": "tamaki-seat.webp",
+      "z": 20,
+      "when": "tamaki-seated",
+      "sourceSize": [
+        82,
+        212
+      ],
+      "scale": [
+        1,
+        2
+      ],
+      "anchor": [
+        41,
+        128
+      ],
+      "position": [
+        146.5,
+        232
+      ],
+      "frames": [
+        0
+      ],
+      "durationMs": [
+        0
+      ],
+      "loop": false
+    },
+    {
+      "file": "landlord-seat.webp",
+      "z": 21,
+      "when": "landlord-seated",
+      "sourceSize": [
+        80,
+        205
+      ],
+      "scale": [
+        1,
+        2
+      ],
+      "anchor": [
+        40,
+        127
+      ],
+      "position": [
+        197,
+        234.5
+      ],
+      "frames": [
+        0
+      ],
+      "durationMs": [
+        0
+      ],
+      "loop": false
+    },
+    {
+      "file": "sofa-arms-front.webp",
+      "z": 30,
+      "when": "always",
+      "sourceSize": [
+        312,
+        152
+      ],
+      "scale": [
+        1,
+        2
+      ],
+      "topLeft": [
+        95,
+        197
+      ]
+    },
+    {
+      "file": "tea-table.webp",
+      "z": 40,
+      "when": "always",
+      "sourceSize": [
+        260,
+        178
+      ],
+      "scale": [
+        1,
+        2
+      ],
+      "topLeft": [
+        107,
+        282
+      ],
+      "solid": [
+        131,
+        332,
+        81,
+        12
+      ]
+    },
+    {
+      "file": "teacup.webp",
+      "z": 41,
+      "when": "tamaki-cup-on-table",
+      "sourceSize": [
+        26,
+        22
+      ],
+      "scale": [
+        1,
+        2
+      ],
+      "topLeft": [
+        142,
+        308
+      ]
+    },
+    {
+      "file": "teacup.webp",
+      "z": 42,
+      "when": "always",
+      "sourceSize": [
+        26,
+        22
+      ],
+      "scale": [
+        1,
+        2
+      ],
+      "topLeft": [
+        190,
+        308
+      ]
+    }
+  ],
+  "previewStates": {
+    "empty": [
+      "tamaki-cup-on-table"
+    ],
+    "solo": [
+      "tamaki-seated",
+      "tamaki-cup-on-table"
+    ],
+    "pair": [
+      "tamaki-seated",
+      "landlord-seated",
+      "tamaki-cup-on-table"
+    ]
+  }
+}
