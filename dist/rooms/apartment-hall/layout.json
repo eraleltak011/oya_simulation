@@ -1,0 +1,447 @@
+{
+  "version": 1,
+  "coordinateSpace": {
+    "width": 480,
+    "height": 344,
+    "artScale": 2,
+    "origin": "top-left",
+    "points": "logical pixels; actor points are at the feet"
+  },
+  "inGame": false,
+  "drawOrder": [
+    "background",
+    "door-201",
+    "door-202",
+    "plate-201",
+    "plate-202",
+    "noticeboard",
+    "mailboxes",
+    "plant-201",
+    "mat-202",
+    "sunset-shadow",
+    "sunset-light",
+    "door-201-glow",
+    "door-202-glow",
+    "actors",
+    "rail-stairs",
+    "rail-front"
+  ],
+  "blend": "source-over",
+  "brightnessPresets": {
+    "day": {
+      "hide": [
+        "sunset-shadow",
+        "sunset-light",
+        "door-201-glow",
+        "door-202-glow"
+      ]
+    },
+    "evening": {
+      "hide": []
+    },
+    "night": {
+      "hide": [
+        "sunset-shadow",
+        "sunset-light"
+      ],
+      "note": "Apply project night tint; door glows can be enabled independently. No fixed night tint is baked in."
+    }
+  },
+  "anchors": {
+    "door201": {
+      "threshold": [
+        160,
+        164
+      ],
+      "stand": [
+        160,
+        200
+      ]
+    },
+    "door202": {
+      "threshold": [
+        335,
+        164
+      ],
+      "stand": [
+        335,
+        200
+      ]
+    },
+    "stairs": {
+      "landing": [
+        76,
+        224
+      ],
+      "mouth": [
+        47,
+        283
+      ],
+      "down": [
+        24,
+        324
+      ]
+    },
+    "noticeboard": [
+      249,
+      166
+    ],
+    "mailboxes": [
+      55,
+      171
+    ]
+  },
+  "walkableHints": [
+    {
+      "id": "hall",
+      "polygon": [
+        [
+          8,
+          173
+        ],
+        [
+          471,
+          173
+        ],
+        [
+          471,
+          288
+        ],
+        [
+          68,
+          288
+        ],
+        [
+          62,
+          283
+        ],
+        [
+          8,
+          283
+        ]
+      ]
+    },
+    {
+      "id": "stairs",
+      "polygon": [
+        [
+          4,
+          280
+        ],
+        [
+          64,
+          280
+        ],
+        [
+          64,
+          298
+        ],
+        [
+          40,
+          336
+        ],
+        [
+          4,
+          336
+        ]
+      ]
+    }
+  ],
+  "frontOcclusion": [
+    {
+      "id": "rail-front",
+      "orientation": "hall / long front rail",
+      "logicalBounds": [
+        96,
+        238,
+        480,
+        297
+      ],
+      "note": "Draw after actors who are inside the hall when silhouette overlaps the rail bitmap. Do not use this rectangle as collision; transparent gaps between bars remain visible."
+    },
+    {
+      "id": "rail-stairs",
+      "orientation": "stairs / lower-left diagonal handrail",
+      "logicalBounds": [
+        0,
+        231,
+        99,
+        344
+      ],
+      "note": "Draw after actors on the steps / landing behind the diagonal rail, with the bitmap alpha, not a solid rectangular mask."
+    }
+  ],
+  "actorExample": {
+    "sourceFrame": [
+      144,
+      216
+    ],
+    "drawSize": [
+      96,
+      144
+    ],
+    "footAnchor": [
+      48,
+      128
+    ]
+  },
+  "layers": [
+    {
+      "id": "background",
+      "stage": "base",
+      "src": "layers/background.webp",
+      "origin": [
+        0,
+        0
+      ],
+      "drawSize": [
+        480,
+        344
+      ],
+      "pixelSize": [
+        960,
+        688
+      ]
+    },
+    {
+      "id": "door-201",
+      "stage": "mid",
+      "src": "layers/door-201.webp",
+      "origin": [
+        123,
+        48
+      ],
+      "drawSize": [
+        77,
+        118
+      ],
+      "pixelSize": [
+        154,
+        236
+      ]
+    },
+    {
+      "id": "door-202",
+      "stage": "mid",
+      "src": "layers/door-202.webp",
+      "origin": [
+        296,
+        48
+      ],
+      "drawSize": [
+        77,
+        118
+      ],
+      "pixelSize": [
+        154,
+        236
+      ]
+    },
+    {
+      "id": "plate-201",
+      "stage": "mid",
+      "src": "layers/plate-201.webp",
+      "origin": [
+        146,
+        33
+      ],
+      "drawSize": [
+        30,
+        15
+      ],
+      "pixelSize": [
+        60,
+        30
+      ]
+    },
+    {
+      "id": "plate-202",
+      "stage": "mid",
+      "src": "layers/plate-202.webp",
+      "origin": [
+        319,
+        33
+      ],
+      "drawSize": [
+        30,
+        15
+      ],
+      "pixelSize": [
+        60,
+        30
+      ]
+    },
+    {
+      "id": "noticeboard",
+      "stage": "mid",
+      "src": "layers/noticeboard.webp",
+      "origin": [
+        222,
+        107
+      ],
+      "drawSize": [
+        55,
+        37
+      ],
+      "pixelSize": [
+        110,
+        74
+      ]
+    },
+    {
+      "id": "mailboxes",
+      "stage": "mid",
+      "src": "layers/mailboxes.webp",
+      "origin": [
+        26,
+        84
+      ],
+      "drawSize": [
+        57,
+        50
+      ],
+      "pixelSize": [
+        114,
+        100
+      ]
+    },
+    {
+      "id": "plant-201",
+      "stage": "mid",
+      "src": "layers/plant-201.webp",
+      "origin": [
+        92,
+        113
+      ],
+      "drawSize": [
+        35,
+        57
+      ],
+      "pixelSize": [
+        70,
+        114
+      ]
+    },
+    {
+      "id": "mat-202",
+      "stage": "mid",
+      "src": "layers/mat-202.webp",
+      "origin": [
+        306,
+        164
+      ],
+      "drawSize": [
+        59,
+        17
+      ],
+      "pixelSize": [
+        118,
+        34
+      ]
+    },
+    {
+      "id": "rail-front",
+      "stage": "front",
+      "src": "layers/rail-front.webp",
+      "origin": [
+        96,
+        238
+      ],
+      "drawSize": [
+        384,
+        59
+      ],
+      "pixelSize": [
+        768,
+        118
+      ]
+    },
+    {
+      "id": "rail-stairs",
+      "stage": "front",
+      "src": "layers/rail-stairs.webp",
+      "origin": [
+        0,
+        231
+      ],
+      "drawSize": [
+        99,
+        113
+      ],
+      "pixelSize": [
+        198,
+        226
+      ]
+    },
+    {
+      "id": "sunset-shadow",
+      "stage": "light-before-actors",
+      "src": "layers/sunset-shadow.webp",
+      "origin": [
+        0,
+        167
+      ],
+      "drawSize": [
+        365,
+        64
+      ],
+      "pixelSize": [
+        730,
+        128
+      ]
+    },
+    {
+      "id": "sunset-light",
+      "stage": "light-before-actors",
+      "src": "layers/sunset-light.webp",
+      "origin": [
+        0,
+        38
+      ],
+      "drawSize": [
+        480,
+        200
+      ],
+      "pixelSize": [
+        960,
+        400
+      ]
+    },
+    {
+      "id": "door-201-glow",
+      "stage": "light-before-actors",
+      "src": "layers/door-201-glow.webp",
+      "origin": [
+        139,
+        65
+      ],
+      "drawSize": [
+        47,
+        25
+      ],
+      "pixelSize": [
+        94,
+        50
+      ],
+      "follow": "door-201"
+    },
+    {
+      "id": "door-202-glow",
+      "stage": "light-before-actors",
+      "src": "layers/door-202-glow.webp",
+      "origin": [
+        311,
+        65
+      ],
+      "drawSize": [
+        47,
+        25
+      ],
+      "pixelSize": [
+        94,
+        50
+      ],
+      "follow": "door-202"
+    }
+  ]
+}
