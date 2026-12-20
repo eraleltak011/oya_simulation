@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "inGame": false,
+  "direction": "down",
+  "frameSize": [288, 432],
+  "logicalFrameSize": [144, 216],
+  "anchor": [144, 384],
+  "logicalAnchor": [72, 192],
+  "animations": [
+    {
+      "id": "tamaki.bow",
+      "file": "tamaki/actions/bow-front.webp",
+      "caption": "環：小さく会釈",
+      "frames": [0, 1, 2, 3],
+      "durationsMs": [100, 120, 220, 140],
+      "loop": false,
+      "afterPlayback": "idle",
+      "useFor": ["玄関で出迎える", "礼を言う", "別れ際"]
+    },
+    {
+      "id": "ritsu.fold-arms",
+      "file": "ritsu/actions/fold-arms-front.webp",
+      "caption": "律：腕を組んで目をそらす",
+      "frames": [0, 1, 2, 3],
+      "durationsMs": [100, 140, 200, 320],
+      "loop": false,
+      "afterPlayback": "hold-last",
+      "useFor": ["すねる", "返事をためらう", "軽口を言う前"]
+    }
+  ]
+}
