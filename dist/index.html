@@ -48,8 +48,8 @@
 <dialog id="posepanel" class="posing"><h2>白ニットの立ち絵</h2><p class="sub">白ニットのまま、仕草を切り替えられるよ。</p><canvas id="poseart" width="288" height="432" aria-label="立ち絵のプレビュー"></canvas><div class="pose-select"><button data-pose="0" aria-pressed="true">立つ</button><button data-pose="1" aria-pressed="false">微笑む</button><button data-pose="2" aria-pressed="false">手を振る</button><button data-pose="3" aria-pressed="false" disabled>腰に手</button><button data-pose="4" aria-pressed="false" disabled>振り向く</button><button data-pose="5" aria-pressed="false" disabled>髪に触れる</button></div><button id="poseclose">部屋に戻る</button></dialog>
 <dialog id="call202" class="talkbox" aria-labelledby="ritsu-name">
  <img id="illustration" alt="" hidden>
- <div class="talk-body"><div class="talk-art"><img id="talk-portrait" src="ritsu-portrait.png" alt=""></div><div class="talk-copy">
-  <p id="talk-kicker" class="talk-kicker">202号室</p><h2 id="ritsu-name">律（仮）</h2><p id="ritsu-line" aria-live="polite"></p>
+ <div class="talk-body"><div class="talk-art"><img id="talk-portrait" alt=""></div><div class="talk-copy">
+  <p id="talk-kicker" class="talk-kicker"></p><h2 id="ritsu-name"></h2><p id="ritsu-line" aria-live="polite"></p>
  </div></div>
  <div class="talk-actions"><button id="close202">閉じる</button><button id="next202" class="primary">次へ</button><button id="enter202" class="primary" hidden>おじゃまする</button><button id="rent-topic" hidden>家賃の用件</button><button id="outfit-talk" hidden>衣装の話をする</button><button id="try-outfit" class="primary" hidden>この衣装を試す</button></div>
 </dialog>
@@ -329,15 +329,26 @@ function endTrial(){
 }
 
 const facing=(a,x,y)=>Math.abs(x-a.x)>Math.abs(y-a.y)?(x<a.x?'left':'right'):(y<a.y?'up':'down');
+// An img can keep painting its previous bitmap while a new src loads.
+function setTalkImage(id,src,alt){
+ const previous=document.getElementById(id);
+ if(!src){previous.hidden=true;return;}
+ if(previous.getAttribute('src')===src){
+   previous.alt=alt;
+   previous.hidden=false;
+   return;
+ }
+ const image=new Image();
+ image.id=id;
+ image.alt=alt;
+ image.src=src;
+ previous.replaceWith(image);
+}
 function updateTalk(){
  const {who,kind,index}=conversation,r=residents[who],lines=sceneLines(who,kind),last=index===lines.length-1;
- const portrait=$('#talk-portrait');
  const beat=lines[index],player=Array.isArray(beat);
- const art=beat.portrait??r.portrait,cg=$('#illustration');
- if(portrait.getAttribute('src')!==art)portrait.src=art;
- portrait.alt=beat.alt??r.alt;
- cg.hidden=!beat.cg;
- if(beat.cg){cg.src=beat.cg;cg.alt=beat.cgAlt??'';}
+ setTalkImage('talk-portrait',beat.portrait??r.portrait,beat.alt??r.alt);
+ setTalkImage('illustration',beat.cg,beat.cgAlt??'');
  call202.dataset.speaker=player?'player':'resident';
  $('#ritsu-name').textContent=player?beat[0]:r.label;
  $('#ritsu-line').textContent='「'+(player?beat[1]:beat.text??beat)+'」';
