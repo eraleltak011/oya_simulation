@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "extendsLayout": "layout.json",
+  "roomSize": [
+    672,
+    480
+  ],
+  "variants": [
+    {
+      "id": "room-decor",
+      "description": "Optional standalone decorations. None of the baked or default furniture is replaced.",
+      "layers": [
+        {
+          "file": "potted-plant.webp",
+          "topLeft": [
+            49,
+            202
+          ],
+          "z": 13,
+          "solid": [
+            53,
+            239,
+            22,
+            12
+          ],
+          "sourceSize": [
+            63,
+            95
+          ],
+          "scale": [
+            1,
+            2
+          ]
+        },
+        {
+          "file": "dresser.webp",
+          "topLeft": [
+            540,
+            174
+          ],
+          "z": 14,
+          "solid": [
+            544,
+            224,
+            60,
+            22
+          ],
+          "sourceSize": [
+            91,
+            154
+          ],
+          "scale": [
+            1,
+            2
+          ]
+        }
+      ]
+    }
+  ]
+}

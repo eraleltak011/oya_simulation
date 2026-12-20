@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "roomLayout": "layout.json",
+  "animations": [
+    {
+      "id": "tamaki-sip",
+      "file": "tamaki-sip.webp",
+      "frameWidth": 136,
+      "frameHeight": 248,
+      "scale": [1, 2],
+      "anchor": [68, 146],
+      "position": [146.5, 232],
+      "direction": "down",
+      "z": 20,
+      "replacesLayer": "tamaki-seat.webp",
+      "hideWhenActive": ["tamaki-cup-on-table"],
+      "frames": [0, 1, 2, 3, 4, 5],
+      "durationsMs": [200, 160, 160, 430, 190, 420],
+      "loop": false,
+      "afterPlayback": "idle"
+    },
+    {
+      "id": "tamaki-cross",
+      "file": "tamaki-cross.webp",
+      "frameWidth": 136,
+      "frameHeight": 248,
+      "scale": [1, 2],
+      "anchor": [68, 146],
+      "position": [146.5, 232],
+      "direction": "down",
+      "z": 20,
+      "replacesLayer": "tamaki-seat.webp",
+      "hideWhenActive": [],
+      "frames": [0, 1, 2, 3],
+      "durationsMs": [130, 150, 200, 460],
+      "loop": false,
+      "afterPlayback": "hold-last"
+    }
+  ]
+}
