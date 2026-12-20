@@ -1,0 +1,196 @@
+{
+  "version": 1,
+  "direction": "down",
+  "framesPerAsset": 1,
+  "inGame": false,
+  "resolutions": {
+    "pixel2x": {
+      "width": 288,
+      "height": 432,
+      "anchor": [
+        144,
+        384
+      ],
+      "logicalSize": [
+        144,
+        216
+      ]
+    },
+    "legacyLace": {
+      "width": 256,
+      "height": 384,
+      "anchor": [
+        128,
+        368
+      ]
+    }
+  },
+  "assets": [
+    {
+      "character": "tamaki",
+      "id": "worried",
+      "type": "expression",
+      "label": "困り顔・目を伏せる",
+      "path": "tamaki/dialogue/pixel/worried.png",
+      "format": "pixel2x"
+    },
+    {
+      "character": "tamaki",
+      "id": "flustered",
+      "type": "expression",
+      "label": "照れ・驚き",
+      "path": "tamaki/dialogue/pixel/flustered.png",
+      "format": "pixel2x"
+    },
+    {
+      "character": "tamaki",
+      "id": "bashful",
+      "type": "expression",
+      "label": "恥じらい・うつむく",
+      "path": "tamaki/dialogue/pixel/bashful.png",
+      "format": "pixel2x"
+    },
+    {
+      "character": "tamaki",
+      "id": "cold",
+      "type": "expression",
+      "label": "冷静・笑っていない",
+      "path": "tamaki/dialogue/pixel/cold.png",
+      "format": "pixel2x"
+    },
+    {
+      "character": "tamaki",
+      "id": "jealous",
+      "type": "expression",
+      "label": "笑顔のまま目が笑っていない",
+      "path": "tamaki/dialogue/pixel/jealous.png",
+      "format": "pixel2x"
+    },
+    {
+      "character": "tamaki",
+      "id": "neutral",
+      "type": "expression",
+      "label": "通常顔",
+      "path": "tamaki/dialogue/pixel/neutral.png",
+      "format": "pixel2x"
+    },
+    {
+      "character": "tamaki",
+      "id": "swimsuit",
+      "type": "outfit",
+      "path": "tamaki/outfits/pixel/swimsuit.png",
+      "format": "pixel2x"
+    },
+    {
+      "character": "tamaki",
+      "id": "maid",
+      "type": "outfit",
+      "path": "tamaki/outfits/pixel/maid.png",
+      "format": "pixel2x"
+    },
+    {
+      "character": "tamaki",
+      "id": "apron",
+      "type": "outfit",
+      "path": "tamaki/outfits/pixel/apron.png",
+      "format": "pixel2x"
+    },
+    {
+      "character": "tamaki",
+      "id": "lace",
+      "type": "outfit",
+      "path": "tamaki/outfits/pixel/lace.png",
+      "format": "pixel2x"
+    },
+    {
+      "character": "tamaki",
+      "id": "lace-shy",
+      "type": "outfit-compat",
+      "path": "tamaki/outfits/compat/lace-shy.png",
+      "format": "legacyLace"
+    },
+    {
+      "character": "ritsu",
+      "id": "worried",
+      "type": "expression",
+      "label": "困り顔・目を伏せる",
+      "path": "ritsu/dialogue/pixel/worried.png",
+      "format": "pixel2x"
+    },
+    {
+      "character": "ritsu",
+      "id": "flustered",
+      "type": "expression",
+      "label": "照れ・驚き",
+      "path": "ritsu/dialogue/pixel/flustered.png",
+      "format": "pixel2x"
+    },
+    {
+      "character": "ritsu",
+      "id": "bashful",
+      "type": "expression",
+      "label": "恥じらい・うつむく",
+      "path": "ritsu/dialogue/pixel/bashful.png",
+      "format": "pixel2x"
+    },
+    {
+      "character": "ritsu",
+      "id": "cold",
+      "type": "expression",
+      "label": "冷静・笑っていない",
+      "path": "ritsu/dialogue/pixel/cold.png",
+      "format": "pixel2x"
+    },
+    {
+      "character": "ritsu",
+      "id": "jealous",
+      "type": "expression",
+      "label": "すねる",
+      "path": "ritsu/dialogue/pixel/jealous.png",
+      "format": "pixel2x"
+    },
+    {
+      "character": "ritsu",
+      "id": "neutral",
+      "type": "expression",
+      "label": "通常顔",
+      "path": "ritsu/dialogue/pixel/neutral.png",
+      "format": "pixel2x"
+    },
+    {
+      "character": "ritsu",
+      "id": "swimsuit",
+      "type": "outfit",
+      "path": "ritsu/outfits/pixel/swimsuit.png",
+      "format": "pixel2x"
+    },
+    {
+      "character": "ritsu",
+      "id": "maid",
+      "type": "outfit",
+      "path": "ritsu/outfits/pixel/maid.png",
+      "format": "pixel2x"
+    },
+    {
+      "character": "ritsu",
+      "id": "apron",
+      "type": "outfit",
+      "path": "ritsu/outfits/pixel/apron.png",
+      "format": "pixel2x"
+    },
+    {
+      "character": "ritsu",
+      "id": "lace",
+      "type": "outfit",
+      "path": "ritsu/outfits/pixel/lace.png",
+      "format": "pixel2x"
+    },
+    {
+      "character": "ritsu",
+      "id": "lace",
+      "type": "outfit-compat",
+      "path": "ritsu/outfits/compat/lace.png",
+      "format": "legacyLace"
+    }
+  ]
+}
