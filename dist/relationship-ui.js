@@ -1,0 +1,45 @@
+'use strict';
+// Connects the talk dialog to Events. The rules live in relationships.js and events.js.
+const talkChoices=$('#talk-choices');
+// Returns a conversation for the event that applies now, or null to use the usual lines.
+function eventTalk(trigger,who,location,now=game){
+  if(!apartment||trial)return null;
+  const ctx={day:now.day,minute:now.minute,trigger,location,who};
+  const def=Events.pick(relationshipEvents,game,ctx);
+  const event=def&&Events.begin(def,game,ctx);
+  return event?{who:event.cast[0],kind:'event',index:0,event}:null;
+}
+// Shows the choices of the current line. Returns true while an answer is needed.
+function showChoices(event){
+  const choices=event?Events.pending(event):null;
+  talkChoices.hidden=!choices;
+  talkChoices.replaceChildren(...(choices??[]).map((choice,i)=>{
+    const button=document.createElement('button');
+    button.type='button';
+    button.textContent=choice.label;
+    button.onclick=()=>chooseEvent(event,i);
+    return button;
+  }));
+  return !!choices;
+}
+function reportEvent(reactions){
+  const name=id=>RentLedger.rooms[residents[id].number].name;
+  const lines=reactions.filter(r=>r.type==='closer').map(r=>name(r.who)+'との親しさ ＋1');
+  for(const r of reactions)if(r.type==='promise')lines.push('約束した。'+World.calendar({day:r.due}).label+' '+r.what);
+  saveWorld();
+  renderStats();
+  if(lines.length)$('#notice').textContent=lines.join('　');
+}
+function chooseEvent(event,i){
+  if(conversation?.event!==event||!call202.open)return;
+  const reactions=Events.choose(event,game,i);
+  if(!reactions)return;
+  reportEvent(reactions);
+  if(Events.advance(event))conversation.index=event.index;
+  updateTalk();
+  next202.focus();
+}
+function finishEvent(){
+  const reactions=Events.finish(conversation.event,game);
+  if(reactions)reportEvent(reactions);
+}

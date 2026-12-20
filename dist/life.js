@@ -2,6 +2,7 @@
 const actors={tamaki,ritsu};
 const lifeDialog=$('#life-dialog');
 const game=World.initial();
+game.relations=Relationships.initial(World.people);
 const money=n=>yen.format(n)+'円';
 const dateTime=()=>World.calendar(game).label+' '+World.clock(game.minute);
 const schedule={};
@@ -20,6 +21,9 @@ function loadWorld(){
     const saved=JSON.parse(lastSave);
     if(!World.valid(saved))throw Error();
     Object.assign(game,saved);
+    // Saves from before relationships existed get a fresh record starting today.
+    game.relations=Relationships.load(saved.relations,World.people,game.day);
+    Relationships.daily(game);
   }catch{
     stale=true;
     warn('セーブを読み込めません。元のデータを残し、保存せずに遊びます。');
@@ -91,6 +95,7 @@ function finishAction(day,notice){
     notice+=' 朝になった。体力が回復した。';
     if(Studio.due(game))notice+=' 101号室の利用料を受け取れます。';
     if(World.calendar(game).period!==month)notice+=' 新しい月の家賃を集めよう。';
+    if(Relationships.daily(game).some(r=>r.type==='promise_broken'))notice+=' 昨日の約束を守れなかった。';
   }
   if(notice)$('#notice').textContent=notice;
   syncWorld();
@@ -154,6 +159,8 @@ $('#agenda').onclick=()=>{
       '\n'+World.clock(stops[1][0])+' 出発　'+World.clock(stops[5][0])+' 帰宅';
   });
   const next=Math.min(...World.people.map(id=>schedule[id].next));
+  for(const promise of Relationships.promises(game))
+    lines.push('約束　'+World.calendar({day:promise.due}).label+'\n'+promise.what);
   openMenu('今日の予定',lines.join('\n\n')+
     '\n\n1秒で1分進みます。会話・メニュー中は停止。24時に帰宅して翌朝になります。',[
     ['次の予定まで待つ ・ '+World.clock(next),()=>advanceTime(next-game.minute),next===1440],
@@ -168,10 +175,14 @@ function showJob(job){
     '\n4時間 ・ 体力 −'+job.cost+' ・ 日給 '+money(job.pay),[
     [reason||World.clock(game.minute+240)+' まで働く',()=>{
       const day=game.day, who=World.customer(game,job);
+      // The visit belongs to the day and time the shift began, even if it ends after midnight.
+      const began={day,minute:game.minute};
       if(!World.work(game,job))return;
+      if(who)Relationships.happen(game,{type:'served',who},began);
       finishAction(day,job.name+'で働いた。＋'+money(job.pay));
       if(who){
-        conversation={who,kind:'shift',index:0};
+        const place=Object.keys(World.jobs).find(id=>World.jobs[id]===job);
+        conversation=eventTalk('shift',who,place,began)??{who,kind:'shift',index:0};
         updateTalk();
         call202.showModal();
       }
