@@ -36,7 +36,7 @@ const Leverage=(()=>{
     return {
       id,title:trouble.title,cast:[who],priority:5,repeatable:true,cooldown:trouble.cooldown??30,
       conditions:{...trouble.conditions,...(trouble.inRoom?{location:voice.room}:null),flags:{reported:false}},
-      scene:[...posed(lines.open.slice(0,-1),faces.open),{text:lines.open.at(-1),face:faces.open,choices:[
+      scene:[...posed(lines.open.slice(0,-1),faces.open),{...(typeof lines.open.at(-1)==='string'?{text:lines.open.at(-1)}:lines.open.at(-1)),face:faces.open,choices:[
         {key:'cover',label:'立て替える（返さなくていい）',cost:amount,effects:[{type:'covered'}],scene:posed(lines.cover,faces.cover)},
         {key:'lend',label:'貸す（毎月返してもらう）',cost:amount,effects:[{type:'lend',amount}],scene:posed(lines.lend,faces.lend)},
         {key:'leave',label:leave.label,effects:leave.effects,scene:posed(lines.leave,faces.leave)},

@@ -14,7 +14,7 @@ for(const who of ['tamaki','ritsu'])for(const face of ['neutral','bashful','flus
   const file='standing/'+who+'/'+face+'.png';
   if(existsSync(path.join(__dirname,'../dist',file)))files.add(file);
 }
-for(const cg of ['tamaki-balcony-flower','tamaki-towel-door','tamaki-towel-face','tamaki-bedroom-tease','tamaki-bedroom-face'])
+for(const cg of ['tamaki-balcony-flower','tamaki-towel-door','tamaki-towel-face','tamaki-bedroom-tease','tamaki-bedroom-face','tamaki-door-wave','tamaki-cabinet-hinge','tamaki-sofa-feet'])
  if(existsSync(path.join(__dirname,'../dist/events/'+cg+'.webp')))files.add('events/'+cg+'.webp');
 function fresh(){
  const s=W.initial();s.day=1;s.minute=1100;s.relations=R.initial(W.people);return s;
@@ -33,7 +33,7 @@ function play(event,s,ctx,choice){
 }
 test('daily stories validate and include existing standing art',()=>{
  assert.deepEqual(plain(E.validate(scenes,{people:W.people,files})),[]);
- assert.equal(scenes.length,9);
+ assert.equal(scenes.length,12);
 });
 for(const [who,place,first,second] of [
  ['tamaki','room','tamaki_window_postcard','tamaki_postcard_followup'],
@@ -98,5 +98,37 @@ for(const choice of [0,1])test('bedroom tease needs a crush and the towel visit 
  assert.ok(E.matches(d,s,ctx));
  play(d,s,ctx,choice);
  assert.equal(s.relations.seen[d.id].count,1);
+ assert.equal(E.matches(d,s,ctx),false);
+});
+
+test('door wave greets a familiar landlord once, by day',()=>{
+ const s=fresh(), d=scenes.find(x=>x.id==='tamaki_door_wave');
+ const ctx={day:2,minute:15*60,trigger:'door',location:'hall',who:'tamaki'};
+ assert.equal(E.matches(d,s,ctx),false);
+ s.bonds={tamaki:{points:3,last:1}};
+ assert.equal(E.matches(d,s,{...ctx,minute:20*60}),false);
+ assert.ok(E.matches(d,s,ctx));
+ play(d,s,ctx,0);
+ assert.equal(E.matches(d,s,ctx),false);
+});
+for(const choice of [0,1])test('cabinet hinge follows the postcard in 201, choice '+choice,()=>{
+ const s=fresh(), d=scenes.find(x=>x.id==='tamaki_cabinet_hinge');
+ const ctx={day:2,minute:15*60,trigger:'talk',location:'room',who:'tamaki'};
+ assert.equal(E.matches(d,s,ctx),false);
+ s.relations.seen.tamaki_window_postcard={count:1,last:1};
+ assert.ok(E.matches(d,s,ctx));
+ const before=s.relations.people.tamaki.trust;
+ play(d,s,ctx,choice);
+ assert.ok(s.relations.people.tamaki.trust>before);
+ assert.equal(E.matches(d,s,ctx),false);
+});
+for(const choice of [0,1])test('sofa feet needs closeness and an evening in 201, choice '+choice,()=>{
+ const s=fresh(), d=scenes.find(x=>x.id==='tamaki_sofa_feet');
+ const ctx={day:4,minute:20*60,trigger:'talk',location:'room',who:'tamaki'};
+ assert.equal(E.matches(d,s,ctx),false);
+ s.bonds={tamaki:{points:40,last:3}};
+ assert.equal(E.matches(d,s,{...ctx,minute:10*60}),false);
+ assert.ok(E.matches(d,s,ctx));
+ play(d,s,ctx,choice);
  assert.equal(E.matches(d,s,ctx),false);
 });

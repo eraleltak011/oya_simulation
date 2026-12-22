@@ -94,6 +94,62 @@ const dailyScenes=[
     effects:[{type:'moment'}]
   },
   {
+    // She has started opening the door before the bell. Daylight hours only (mornings and weekend afternoons, when she is home); the evening bell stays free for the bath visit.
+    id:'tamaki_door_wave', title:'呼び鈴の前に', cast:['tamaki'],
+    conditions:{trigger:'door',location:'hall',day:{min:2},time:'06:00-18:59',affection:{min:3}}, priority:-3,
+    scene:[
+      {text:'あら、大家さん。……ふふ、足音でわかったわ。',cg:'events/tamaki-door-wave.webp',cgAlt:'201号室の扉を開けて、片手を小さく振る環'},
+      ['大家','足音で、ですか。'],
+      {text:'ええ。この階段、あなただけ二段目で少し止まるのよ。気づいていなかった？',cg:'events/tamaki-door-wave.webp',cgAlt:'201号室の扉を開けて、片手を小さく振る環'},
+      ['大家','……全然。'],
+      {text:'だから最近は、呼び鈴が鳴る前に手が動いてしまって。……内緒よ。こういうのは、気づかれないうちが楽しいんだから。',cg:'events/tamaki-door-wave.webp',cgAlt:'201号室の扉を開けて、片手を小さく振る環'}
+    ],
+    effects:[{type:'moment'}]
+  },
+  {
+    id:'tamaki_cabinet_hinge', title:'戸棚の蝶番', cast:['tamaki'],
+    conditions:{trigger:'talk',location:'room',day:{min:2},seen:['tamaki_window_postcard']}, priority:-1,
+    scene:[
+      {text:'大家さん、ちょうどよかった。ここ、見てくださる？　戸棚の扉が、少しおじぎをするの。',cg:'events/tamaki-cabinet-hinge.webp',cgAlt:'戸棚の扉を押さえて、ゆるんだ蝶番を指さす環'},
+      ['大家','蝶番のねじがゆるんでいますね。'],
+      {text:'やっぱり。古い家具だから、だましだまし使っていたのだけれど。……どうしたらいいかしら。',cg:'events/tamaki-cabinet-hinge.webp',cgAlt:'戸棚の扉を押さえて、ゆるんだ蝶番を指さす環',choices:[
+        {key:'fix',label:'いま直します。ドライバーを取ってきます',effects:[{type:'kindness'}],scene:[
+          {text:'あら、頼もしい。……そんなに近くで見られると、戸棚の中まで片づけておけばよかったわ。',cg:'events/tamaki-cabinet-hinge.webp',cgAlt:'戸棚の扉を押さえて、ゆるんだ蝶番を指さす環'},
+          ['大家','見ていません。ねじだけです。'],
+          {text:'ふふ。はい、まっすぐになった。お礼に、とっておきの缶を開けましょう。この戸棚の、いちばん奥のお茶よ。',cg:'events/tamaki-cabinet-hinge.webp',cgAlt:'戸棚の扉を押さえて、ゆるんだ蝶番を指さす環'}
+        ]},
+        {key:'pro',label:'傷めたくないので、業者を手配します',effects:[{type:'honesty'}],scene:[
+          {text:'まあ、大事にしてくれるのね。この戸棚、ずいぶん長く使っているものなの。',cg:'events/tamaki-cabinet-hinge.webp',cgAlt:'戸棚の扉を押さえて、ゆるんだ蝶番を指さす環'},
+          ['大家','それなら、なおさら慣れた人に任せましょう。'],
+          {text:'ええ、お願い。……自分でやると言わないところ、正直でいいわ。',cg:'events/tamaki-cabinet-hinge.webp',cgAlt:'戸棚の扉を押さえて、ゆるんだ蝶番を指さす環'}
+        ]}
+      ]}
+    ]
+  },
+  {
+    // Close tier: touch she asks for herself. Sits between the everyday events and the bedroom one.
+    id:'tamaki_sofa_feet', title:'歩き疲れた夜', cast:['tamaki'],
+    conditions:{trigger:'talk',location:'room',time:'18:00-23:30',stage:['close','crush','dating']}, priority:2,
+    scene:[
+      {text:'今日は一日歩きどおしだったの。……ねえ大家さん、そこに座ったついでに、足を貸してくれない？'},
+      ['大家','貸す、というのは。'],
+      {text:'こういうこと。……あら、嫌なら蹴ったりしないから、逃げてもいいのよ。',cg:'events/tamaki-sofa-feet.webp',cgAlt:'ソファにもたれて足をあずけ、微笑む環'},
+      ['大家','……このあたりですか。'],
+      {text:'ん……そこ。上手ね。誰に教わったのか、聞いてもいい？',cg:'events/tamaki-sofa-feet.webp',cgAlt:'ソファにもたれて足をあずけ、微笑む環',choices:[
+        {key:'only_you',label:'「初めてです。痛かったら言ってください」',effects:[{type:'moment'}],scene:[
+          {text:'初めてでこれなら、私は運がいいわ。……もう少しだけ、上のほうも。',cg:'events/tamaki-sofa-feet.webp',cgAlt:'ソファにもたれて足をあずけ、微笑む環'},
+          ['大家','……環さん、からかっていますね。'],
+          {text:'半分だけ。もう半分は、本当に気持ちいいの。……手、止めないで。',cg:'events/tamaki-sofa-feet.webp',cgAlt:'ソファにもたれて足をあずけ、微笑む環'}
+        ]},
+        {key:'tickle',label:'黙って足の裏をくすぐる',effects:[{type:'kindness'}],scene:[
+          {text:'ちょ、っと……！　だめ、そこは反則。',cg:'events/tamaki-sofa-feet.webp',cgAlt:'ソファにもたれて足をあずけ、微笑む環'},
+          ['大家','弱点があるんですね。'],
+          {text:'……覚えていなさい。今の顔を見たのは、あなただけなんだから。',cg:'events/tamaki-sofa-feet.webp',cgAlt:'ソファにもたれて足をあずけ、微笑む環'}
+        ]}
+      ]}
+    ]
+  },
+  {
     id:'tamaki_postcard_followup', title:'宛名のない一枚', cast:['tamaki'],
     conditions:{trigger:'talk',location:['room','hall'],seen:['tamaki_window_postcard'],day:{min:2}},
     priority:-1,
