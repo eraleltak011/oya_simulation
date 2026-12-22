@@ -32,5 +32,7 @@ if(apartment&&lastSave===null&&!stale){
  next.onclick=()=>{if(index===pages.length-1){finish();return;}index++;render();next.focus();};
  skip.onclick=finish;
  intro.addEventListener('cancel',event=>{event.preventDefault();finish();});
- render();intro.showModal();next.focus();
+ const begin=()=>{render();intro.showModal();next.focus();};
+ // The title screen starts the opening when the player picks はじめから.
+ if(typeof StartMenu==='object'&&StartMenu)StartMenu.onNew(begin);else begin();
 }

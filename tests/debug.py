@@ -7,15 +7,23 @@ from threading import Thread
 
 from playwright.sync_api import sync_playwright
 
+def enter(page):
+    """Leave the title screen: continue a save, or start a new game."""
+    if page.locator('#start-menu').count() and page.is_visible('#start-menu'):
+        page.click('#start-continue' if page.is_visible('#start-continue') else '#start-new')
+
 SAVE = "JSON.stringify(game) + localStorage.getItem(World.key)"
 
 
 def check(page, url):
     page.goto(url)
+    enter(page)
     page.wait_for_function("images.hall")
     assert page.locator("#debug-open").count() == 0
     page.goto(url + "?debug=1")
+    enter(page)
     page.goto(url)
+    enter(page)
     page.wait_for_function("images.hall")
     if page.is_visible("#intro"):
         page.click("#intro-skip")
@@ -41,6 +49,7 @@ def check(page, url):
     page.click("#debug-close")
     assert page.evaluate(SAVE) == before
     page.goto(url + "?debug=0")
+    enter(page)
     page.wait_for_function("images.hall")
     assert page.locator("#debug-open").count() == 0
 

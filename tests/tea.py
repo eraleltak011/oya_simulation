@@ -9,6 +9,11 @@ from threading import Thread
 
 from playwright.sync_api import sync_playwright
 
+def enter(page):
+    """Leave the title screen: continue a save, or start a new game."""
+    if page.locator('#start-menu').count() and page.is_visible('#start-menu'):
+        page.click('#start-continue' if page.is_visible('#start-continue') else '#start-new')
+
 
 class QuietHandler(SimpleHTTPRequestHandler):
     def log_message(self, *args):
@@ -29,6 +34,7 @@ def check(page, url):
 
     def visit():
         page.goto(url)
+        enter(page)
         if page.is_visible('#intro'):
             page.click('#intro-skip')
         ev("game.minute=1091;syncWorld();Object.assign(p,{x:161,y:205});interact()")

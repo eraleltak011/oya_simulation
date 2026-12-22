@@ -6,6 +6,11 @@ from shutil import which
 from threading import Thread
 from playwright.sync_api import sync_playwright
 
+def enter(page):
+    """Leave the title screen: continue a save, or start a new game."""
+    if page.locator('#start-menu').count() and page.is_visible('#start-menu'):
+        page.click('#start-continue' if page.is_visible('#start-continue') else '#start-new')
+
 class Quiet(SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
@@ -18,6 +23,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=str(root))) as 
     errors=[]
     page.on('pageerror', lambda error: errors.append(str(error)))
     page.goto(f'http://127.0.0.1:{server.server_port}/')
+    enter(page)
     page.click('#intro-skip')
     page.wait_for_function('images.hall')
     controls_top = page.locator('.pad').bounding_box()['y']

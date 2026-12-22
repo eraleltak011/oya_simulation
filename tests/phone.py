@@ -7,12 +7,18 @@ from threading import Thread
 
 from playwright.sync_api import sync_playwright
 
+def enter(page):
+    """Leave the title screen: continue a save, or start a new game."""
+    if page.locator('#start-menu').count() and page.is_visible('#start-menu'):
+        page.click('#start-continue' if page.is_visible('#start-continue') else '#start-new')
+
 
 def check(page, url):
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.set_default_timeout(5000)
     page.goto(url)
+    enter(page)
     if page.is_visible('#intro'):
         page.click('#intro-skip')
     click = page.click
@@ -35,6 +41,7 @@ def check(page, url):
     click('[data-topic="invite"]')
     click("#phone-close")
     page.reload()
+    enter(page)
     contact("tamaki")
     click(".phone-primary")
     click(".phone-primary")

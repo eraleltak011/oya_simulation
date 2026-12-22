@@ -7,6 +7,11 @@ from shutil import which
 from threading import Thread
 from playwright.sync_api import sync_playwright
 
+def enter(page):
+    """Leave the title screen: continue a save, or start a new game."""
+    if page.locator('#start-menu').count() and page.is_visible('#start-menu'):
+        page.click('#start-continue' if page.is_visible('#start-continue') else '#start-new')
+
 class Quiet(SimpleHTTPRequestHandler):
     def log_message(self,*args):
         pass
@@ -20,6 +25,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=str(root))) as 
     errors=[]
     page.on('pageerror',lambda error: errors.append(str(error)))
     page.goto(url)
+    enter(page)
     page.click('#intro-skip')
     page.wait_for_function('hallKit && images.street && teaKit && bedKit')
     page.evaluate("game.minute=1091;syncWorld();Object.assign(p,{x:160,y:200});")
@@ -52,6 +58,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=str(root))) as 
     fallback=browser.new_page(viewport={'width':390,'height':820})
     fallback.route('**/apartment-hall/layers/rail-front.webp',lambda route:route.abort())
     fallback.goto(url)
+    enter(fallback)
     fallback.click('#intro-skip')
     fallback.wait_for_function('images.hall && images.street')
     fallback.wait_for_timeout(1200)

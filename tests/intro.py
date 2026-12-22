@@ -6,6 +6,11 @@ from shutil import which
 from threading import Thread
 from playwright.sync_api import sync_playwright
 
+def enter(page):
+    """Leave the title screen: continue a save, or start a new game."""
+    if page.locator('#start-menu').count() and page.is_visible('#start-menu'):
+        page.click('#start-continue' if page.is_visible('#start-continue') else '#start-new')
+
 class Quiet(SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
@@ -19,6 +24,7 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(Quiet, directory=str(root))) 
     page.on('pageerror', lambda error: errors.append(str(error)))
     url = f'http://127.0.0.1:{server.server_port}/'
     page.goto(url)
+    enter(page)
     assert page.is_visible('#intro')
     assert page.inner_text('#intro-title') == '夕方のアパート'
     minute = page.evaluate('game.minute')
@@ -38,17 +44,22 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(Quiet, directory=str(root))) 
     assert not page.is_visible('#intro')
     assert page.evaluate("JSON.parse(localStorage.getItem(World.key)).minute") == minute
     page.reload()
+    enter(page)
     assert not page.is_visible('#intro')
     page.evaluate('localStorage.clear()')
     page.reload()
+    enter(page)
     page.click('#intro-skip')
     page.reload()
+    enter(page)
     assert not page.is_visible('#intro')
     page.evaluate("localStorage.setItem(World.key,JSON.stringify({...World.initial(),day:5,minute:720}))")
     page.reload()
+    enter(page)
     assert not page.is_visible('#intro')
     assert page.evaluate('game.day===5 && game.minute>=720')
     page.goto(url+'?debug=1')
+    enter(page)
     assert not page.is_visible('#intro')
     page.click('#debug-open')
     assert page.is_visible('#debug')

@@ -6,6 +6,11 @@ from shutil import which
 from threading import Thread
 from playwright.sync_api import sync_playwright
 
+def enter(page):
+    """Leave the title screen: continue a save, or start a new game."""
+    if page.locator('#start-menu').count() and page.is_visible('#start-menu'):
+        page.click('#start-continue' if page.is_visible('#start-continue') else '#start-new')
+
 class Quiet(SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
@@ -19,6 +24,7 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(Quiet, directory=str(root))) 
     page.on('pageerror', lambda error: errors.append(str(error)))
     url = f'http://127.0.0.1:{server.server_port}/'
     page.goto(url)
+    enter(page)
     if page.locator('#intro').count() and page.is_visible('#intro'):
         page.click('#intro-skip')
     page.wait_for_function("teaKit && images.room")
@@ -37,11 +43,13 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(Quiet, directory=str(root))) 
         page.click('#next202')
     assert page.evaluate("game.relations.seen.tamaki_window_postcard.count===1")
     page.reload()
+    enter(page)
     assert page.evaluate("game.relations.seen.tamaki_window_postcard.count===1")
     page.evaluate("game.day=2;game.minute=1091;syncWorld();talkResident('tamaki',false)")
     assert page.evaluate("conversation.event.def.id==='tamaki_postcard_followup'")
     page.click('#close202')
     page.goto(url+'?debug=1')
+    enter(page)
     page.click('#debug-open')
     rows = page.locator('#debug-events li')
     assert rows.filter(has_text='tamaki_window_postcard').count() == 1

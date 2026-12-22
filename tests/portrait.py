@@ -7,11 +7,17 @@ from threading import Thread
 
 from playwright.sync_api import sync_playwright
 
+def enter(page):
+    """Leave the title screen: continue a save, or start a new game."""
+    if page.locator('#start-menu').count() and page.is_visible('#start-menu'):
+        page.click('#start-continue' if page.is_visible('#start-continue') else '#start-new')
+
 
 def check(page, url):
     pending = []
     page.route("**/tamaki-portrait.png", lambda route: pending.append(route))
     page.goto(url)
+    enter(page)
     if page.is_visible('#intro'):
         page.click('#intro-skip')
     page.evaluate("talkResident('ritsu', true)")

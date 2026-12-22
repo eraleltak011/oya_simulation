@@ -25,7 +25,7 @@
 #rent-actions{display:flex;justify-content:flex-end;gap:.5rem;flex-wrap:wrap;margin-top:.65rem}
 #rent-actions button{padding:0 .65rem}#rent-receive{background:var(--accent);color:#2b1c24}
 #rent-receive:disabled{opacity:.6}#rent-result:not(:empty){margin-top:.45rem}
-</style><link rel="stylesheet" href="life.css"><link rel="stylesheet" href="phone.css"><link rel="stylesheet" href="intro.css"><link rel="stylesheet" href="hall-door.css"><main><header><div><p class="eyebrow" id="place">共用廊下</p><h1 id="title">夕方のアパート</h1></div><div class="top-actions"><button id="phone-open" hidden aria-haspopup="dialog"><svg width="14" height="20" viewBox="0 0 14 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1" y="1" width="12" height="18" rx="3"/><path d="M5 4h4m-4 12h4"/></svg>スマホ<span id="phone-badge" hidden></span></button><span id="outfit" class="badge">白ニット</span><button id="look" type="button" aria-label="頭身を切り替える" aria-pressed="true">ちびドット</button></div></header>
+</style><link rel="stylesheet" href="life.css"><link rel="stylesheet" href="phone.css"><link rel="stylesheet" href="intro.css"><link rel="stylesheet" href="start-menu.css"><link rel="stylesheet" href="hall-door.css"><main><header><div><p class="eyebrow" id="place">共用廊下</p><h1 id="title">夕方のアパート</h1></div><div class="top-actions"><button id="phone-open" hidden aria-haspopup="dialog"><svg width="14" height="20" viewBox="0 0 14 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1" y="1" width="12" height="18" rx="3"/><path d="M5 4h4m-4 12h4"/></svg>スマホ<span id="phone-badge" hidden></span></button><span id="outfit" class="badge">白ニット</span><button id="look" type="button" aria-label="頭身を切り替える" aria-pressed="true">ちびドット</button></div></header>
 <section id="life" hidden>
  <div class="stats"><strong id="time"></strong><span id="wallet"></span><label>体力 <progress id="energy" max="100"></progress> <span id="power"></span></label></div>
  <nav><button id="travel">商店街へ</button><button id="manage" hidden>大家の仕事</button><button id="atlas" hidden>地図</button><button id="agenda">予定・休む</button><button id="bank">借金返済</button></nav>
@@ -125,7 +125,7 @@
 const $=s=>document.querySelector(s),cv=$('#world'),c=cv.getContext('2d'),panel=$('#closet'),posepanel=$('#posepanel'),act=$('#act');
 const call202=$('#call202'),visit=$('#visit'),enter202=$('#enter202');
 const rentDialog=$('#rent-dialog'),rentBook=$('#rent-book'),rentTopic=$('#rent-topic');
-const modalOpen=()=>$('#intro').open||$('#phone').open||$('#studio').open||$('#life-dialog').open||panel.open||posepanel.open||call202.open||rentDialog.open||!!$('#debug')?.open;
+const modalOpen=()=>$('#intro').open||!!$('#start-menu')?.open||$('#phone').open||$('#studio').open||$('#life-dialog').open||panel.open||posepanel.open||call202.open||rentDialog.open||!!$('#debug')?.open;
 const images={};
 const VW=480,VH=344,WALK_SPEED=114,STEP_INTERVAL=11.8,NPC_SPEED=76;
 const size={street:Street.size,hall:[480,344],room:[672,480],entry:[480,344],ritsu:[480,344]};
@@ -932,6 +932,7 @@ function frame(t){
 <script src="studio-ui.js"></script>
 <script src="relationship-ui.js"></script>
 <script src="debug.js"></script>
+<script src="start-menu.js"></script>
 <script src="intro.js"></script>
 <script>refresh();requestAnimationFrame(frame);
 </script></html>

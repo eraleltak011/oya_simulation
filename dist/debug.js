@@ -1,6 +1,6 @@
 'use strict';
-// Developer screen for reading scripts and checking pictures. It never touches the save:
-// events play on a copy of the game. To show the デバッグ button, set DEBUG_MODE to true,
+// Developer screen for reading scripts and checking pictures. Events play on a copy of the
+// game and never touch the save; only the two セーブ buttons at the top do, after asking. To show the デバッグ button, set DEBUG_MODE to true,
 // or open the page once with ?debug=1 on the device (?debug=0 turns it off again).
 const DEBUG_MODE=false;
 (()=>{
@@ -52,6 +52,7 @@ const DEBUG_MODE=false;
   const panel=make('dialog',{id:'debug'});
   panel.innerHTML=`<header><h2>デバッグ</h2><button id="debug-close">閉じる</button></header>
 <p class="sub">ここで再生したイベントや数値の変更は、セーブに影響しません。</p>
+<h3>セーブ</h3><p><button id="debug-title">スタートメニューへ</button> <button id="debug-newgame">セーブを消して最初から</button></p>
 <h3>仮の状態</h3><div id="debug-state"></div>
 <p><button id="debug-reset">セーブの状態に戻す</button></p>
 <h3>イベント</h3><ul id="debug-events"></ul>
@@ -175,6 +176,10 @@ const DEBUG_MODE=false;
   };
   part('debug-reset').onclick=reset;
   part('debug-close').onclick=()=>panel.close();
+  part('debug-title').onclick=()=>{panel.close();StartMenu.open();};
+  part('debug-newgame').onclick=()=>{
+    if(confirm('セーブデータを消して、最初から始めます。元に戻せません。よろしいですか？'))StartMenu.restart('new');
+  };
 
   // Every standing picture, and a walk through them in the real talk dialog.
   part('debug-faces').replaceChildren(...World.people.map(id=>{
