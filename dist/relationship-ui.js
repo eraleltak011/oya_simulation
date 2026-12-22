@@ -12,6 +12,22 @@ function eventTalk(trigger,who,location,now=game){
   const event=def&&Events.begin(def,game,ctx);
   return event?{who:event.cast[0],kind:'event',index:0,event}:null;
 }
+// A resident who is at home may stop the landlord as he leaves for the night.
+// Returns true when a scene started; the night then passes once the dialog closes.
+function leaveTalk(){
+  if(!apartment||trial)return false;
+  for(const who of World.people){
+    if(schedule[who].room!==residents[who].room)continue;
+    const talk=eventTalk('leave',who,room);
+    if(!talk)continue;
+    conversation=talk;
+    updateTalk();
+    call202.addEventListener('close',()=>advanceTime(1440-game.minute),{once:true});
+    call202.showModal();
+    return true;
+  }
+  return false;
+}
 // Shows the choices of the current line. Returns true while an answer is needed.
 function showChoices(event){
   const choices=event?Events.pending(event):null;

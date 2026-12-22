@@ -15,13 +15,13 @@ const DEBUG_MODE=false;
   if(!on||!apartment)return;
 
   const R=Relationships;
-  const statNames={affection:'親しさ',trust:'信頼',love:'恋愛',obedience:'服従',jealousy:'嫉妬',clingy:'甘え',stress:'ストレス'};
+  const statNames={affection:'親しさ',trust:'信頼',love:'恋愛',obedience:'服従',sway:'彼女の主導',jealousy:'嫉妬',clingy:'甘え',stress:'ストレス'};
   const standing={neutral:'通常',worried:'困り顔',flustered:'照れ・驚き',bashful:'恥じらい',cold:'冷静',jealous:'嫉妬',
     apron:'エプロン',maid:'メイド服',swimsuit:'水着',lace:'下着'};
   const outfits=['apron','maid','swimsuit','lace'];
   const happenings={closer:'親しくなった',moment:'距離が縮まった',kindness:'頼みを聞いた',refusal:'断った',honesty:'正直に話した',
     evasion:'ごまかした',covered:'立て替えた',lent:'貸した',insisted:'自分で払わせた',pressured:'頼みを聞かせた',
-    overreach:'断られた',relented:'やめて謝った',promise:'約束した',promise_kept:'約束を守った',group:'みんなで過ごした',
+    overreach:'断られた',relented:'やめて謝った',led:'彼女に乗せられた',resisted:'彼女の誘いをかわした',promise:'約束した',promise_kept:'約束を守った',group:'みんなで過ごした',
     date:'デートした',dating:'交際を始めた',consented:'合意した',disclosed:'打ち明けた'};
   const name=id=>id==='landlord'?'大家':RentLedger.rooms[residents[id].number].name;
   const make=(tag,props,...children)=>{

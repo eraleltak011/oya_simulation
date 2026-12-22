@@ -167,7 +167,7 @@ $('#agenda').onclick=()=>{
     '\n\n1秒で1分進みます。会話・メニュー中は停止。24時に帰宅して翌朝になります。',[
     ['次の予定まで待つ ・ '+World.clock(next),()=>advanceTime(next-game.minute),next===1440],
     ['1時間待つ',()=>advanceTime(60)],
-    ['帰宅して翌朝まで眠る',()=>advanceTime(1440-game.minute)]
+    ['帰宅して翌朝まで眠る',()=>{if(!leaveTalk())advanceTime(1440-game.minute);}]
   ]);
 };
 $('#shift').onclick=()=>showJob(World.jobs[$('#shift').dataset.job]);

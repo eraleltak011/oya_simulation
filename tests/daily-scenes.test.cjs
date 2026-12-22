@@ -33,7 +33,7 @@ function play(event,s,ctx,choice){
 }
 test('daily stories validate and include existing standing art',()=>{
  assert.deepEqual(plain(E.validate(scenes,{people:W.people,files})),[]);
- assert.equal(scenes.length,12);
+ assert.equal(scenes.length,13);
 });
 for(const [who,place,first,second] of [
  ['tamaki','room','tamaki_window_postcard','tamaki_postcard_followup'],
@@ -131,4 +131,28 @@ for(const choice of [0,1])test('sofa feet needs closeness and an evening in 201,
  assert.ok(E.matches(d,s,ctx));
  play(d,s,ctx,choice);
  assert.equal(E.matches(d,s,ctx),false);
+});
+test('she stops him on his way home, and following her builds her lead',()=>{
+ const d=scenes.find(x=>x.id==='tamaki_stay_tonight');
+ const ctx={day:3,minute:20*60,trigger:'leave',location:'hall',who:'tamaki'};
+ const ready=()=>{const s=fresh();s.bonds={tamaki:{points:5,last:2}};return s;};
+ assert.equal(E.matches(d,fresh(),ctx),false);
+ assert.equal(E.matches(d,ready(),{...ctx,trigger:'talk'}),false);
+ assert.equal(E.matches(d,ready(),{...ctx,minute:22*60+30}),false);
+ assert.equal(E.matches(d,ready(),{...ctx,location:'street'}),false);
+ const follow=ready(), decline=ready();
+ assert.equal(R.lead(follow,'tamaki'),'even');
+ play(d,follow,ctx,0);
+ play(d,decline,ctx,1);
+ assert.ok(follow.relations.people.tamaki.sway>=10);
+ assert.equal(R.lead(follow,'tamaki'),'hers');
+ assert.equal(decline.relations.people.tamaki.sway,0);
+ assert.equal(E.matches(d,follow,ctx),false);
+ // Pushing her tips the balance the other way; a save from before the stat existed loads at zero.
+ follow.relations.people.tamaki.obedience=40;
+ assert.equal(R.lead(follow,'tamaki'),'his');
+ const old=JSON.parse(JSON.stringify(follow.relations));
+ delete old.people.tamaki.sway;
+ assert.equal(R.load(old,W.people,3).people.tamaki.sway,0);
+ assert.ok(E.matches({id:'x',cast:['tamaki'],conditions:{lead:'his'},scene:['…']},follow,ctx));
 });

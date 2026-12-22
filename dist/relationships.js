@@ -5,7 +5,8 @@
 const Relationships=(()=>{
   // Trust and love are the lasting relationship. Moods fade or build with the days.
   // Obedience is leverage, not fondness: it rises when she is pushed into something.
-  const lasting=['trust','love'], moods=['jealousy','clingy','stress'], stats=[...lasting,'obedience',...moods];
+  // Sway is its mirror: how far she has the landlord following her lead.
+  const lasting=['trust','love'], moods=['jealousy','clingy','stress'], stats=[...lasting,'obedience','sway',...moods];
   const clamp=(n,min=0,max=100)=>Math.max(min,Math.min(max,Math.round(Number.isFinite(n)?n:min)));
   // A bare number is a minimum; {min,max} is an inclusive range.
   const within=(n,r)=>typeof r==='number'?n>=r:n>=(r.min??-Infinity)&&n<=(r.max??Infinity);
@@ -40,9 +41,11 @@ const Relationships=(()=>{
     // to 5; these numbers are for shame 4.
     pressured:{obedience:12,trust:-8,love:-3,stress:12},
     overreach:{trust:-6,stress:8},                    // he asked for more than she would do
-    relented:{obedience:-6,trust:4,stress:-8}         // the landlord backed off and apologised
+    relented:{obedience:-6,trust:4,stress:-8},        // the landlord backed off and apologised
+    led:{sway:10,love:2,stress:-4,clingy:-8},         // she took the lead and he went along
+    resisted:{sway:-4,trust:1}                        // he did not let her lead him
   };
-  const warm=new Set(['served','moment','kindness','honesty','date','remembered','comforted','group','promise_kept','dating','consented','covered','lent','relented']);
+  const warm=new Set(['served','moment','kindness','honesty','date','remembered','comforted','group','promise_kept','dating','consented','covered','lent','relented','led']);
   const needsWith=new Set(['seen_with','rumor','disclosed','discovered']);
 
   // gain: how readily a stat rises. cool: how much a mood fades per day.
@@ -52,7 +55,7 @@ const Relationships=(()=>{
   const personas={
     // Composed and practised. Promises come first; jealousy stays behind a smile and fades slowly.
     tamaki:{
-      gain:{trust:1.2,love:.8,jealousy:.6,clingy:.6,obedience:.7},
+      gain:{trust:1.2,love:.8,jealousy:.6,clingy:.6,obedience:.7,sway:1.3},
       cool:{jealousy:2,stress:5},
       lonelyAfter:4,
       on:{promise_kept:{trust:7},promise_broken:{trust:-14,stress:10},
@@ -82,7 +85,7 @@ const Relationships=(()=>{
 
   // A resident repays a loan by this much every 30 days.
   const instalment=20000;
-  const fresh=()=>({trust:10,love:0,obedience:0,jealousy:0,clingy:0,stress:0,dating:false,since:-1,consent:false,lastSeen:-1,owed:0,owedSince:-1});
+  const fresh=()=>({trust:10,love:0,obedience:0,sway:0,jealousy:0,clingy:0,stress:0,dating:false,since:-1,consent:false,lastSeen:-1,owed:0,owedSince:-1});
   function initial(ids,today=0){
     // spent and income are the landlord's money given to or repaid by residents; World.balance counts them.
     const r={v:1,day:today,spent:0,income:0,people:{},ties:{},tally:{},facts:{},promises:[],seen:{},flags:{}};
@@ -374,8 +377,13 @@ const Relationships=(()=>{
     const p=person(s,id);
     return p.obedience>=60&&p.trust<10?'report':p.obedience>=30&&p.trust<20?'warning':'none';
   }
+  // Who sets the pace between them: 'his' (he pushes her), 'hers' (she leads him) or 'even'.
+  function lead(s,id){
+    const p=person(s,id), d=p.obedience-p.sway;
+    return d>=10?'his':d<=-10?'hers':'even';
+  }
   const promises=(s,state='open')=>s.relations.promises.filter(x=>x.state===state);
 
   return {stats,personas,types,needsWith,once,within,initial,load,happen,daily,meet,meets,
-    affection,stat,tie,lastSeen,fact,knows,mood,stage,route,risk,promises};
+    affection,stat,tie,lastSeen,fact,knows,mood,stage,route,risk,lead,promises};
 })();

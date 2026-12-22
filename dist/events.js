@@ -62,6 +62,7 @@ const Events=(()=>{
     mood:{ok:isWords,test:(v,s,who)=>list(v).includes(R.mood(s,who))},
     stage:{ok:isWords,test:(v,s,who)=>list(v).includes(R.stage(s,who))},
     risk:{ok:isWords,test:(v,s,who)=>list(v).includes(R.risk(s,who))},
+    lead:{ok:isWords,test:(v,s,who)=>list(v).includes(R.lead(s,who))},
     memory:{ok:isMemory,test:(v,s,who,ctx)=>remembers(v,s,who,ctx)},
     noMemory:{ok:isMemory,test:(v,s,who,ctx)=>!remembers(v,s,who,ctx)},
     knows:{ok:isFacts,test:(v,s,who)=>list(v).every(f=>isText(f)?R.knows(s,who,f):R.knows(s,who,f.fact,f.value))},
