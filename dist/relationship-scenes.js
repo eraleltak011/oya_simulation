@@ -10,16 +10,16 @@ const relationshipEvents=[
     conditions:{trigger:'talk',memory:{type:'served',ago:1}},
     scene:[
       {text:'昨日のお茶、ごちそうさま。……ねえ、ひとつ訊いてもいい？',act:'teacup'},
-      {text:'私のだけ、少し濃く淹れたでしょう。あれは、わざと？',choices:[
+      {text:'私のだけ、ちょっと濃く淹れたでしょ。あれ、わざと？',choices:[
         {key:'on_purpose',label:'環さんの好みかと思って',effects:[{type:'moment'}],scene:[
-          'あら。私、濃いのが好きだなんて言ったかしら。',
+          'あら。私、濃いのが好きだなんて言ったっけ。',
           ['大家','いつも窓際で、冷めるまでゆっくり飲んでいるので'],
-          '……よく見てるのね。じゃあ次は、冷める前に飲み終わる理由も用意しておいて。'
+          '……よく見てるのね。じゃあ次は、冷める前に飲み終わる理由も用意しといて。'
         ]},
         {key:'nervous',label:'緊張して、手元が狂いました',effects:[{type:'honesty'}],scene:[
           'ふふ、正直。誰に緊張したのかは、訊かないでおいてあげる。',
           ['大家','……助かります'],
-          '次は私が淹れるわ。お手本、ちゃんと見ていてね。'
+          '次は私が淹れるわ。お手本、ちゃんと見ててね。'
         ]}
       ]}
     ]
@@ -62,13 +62,13 @@ const relationshipEvents=[
     conditions:{trigger:'talk',seen:['tamaki_yesterdays_tea','ritsu_favor_echo'],unseen:['tea_for_three'],noPromise:'tea_for_three'},
     repeatable:true,
     scene:[
-      '律ちゃんがね、大家さんのレジに並ぶのが最近の楽しみなんですって。',
-      {text:'明日の夜、うちでお茶にしない？　律ちゃんにも声をかけておくわ。八時半に、201号室で。',choices:[
+      '律ちゃんがね、大家さんのレジに並ぶのが最近の楽しみなんだって。',
+      {text:'明日の夜、うちでお茶にしない？　律ちゃんにも声かけとくわ。八時半に、201号室で。',choices:[
         {key:'promise',label:'行きます。約束です',
           effects:[{type:'promise',id:'tea_for_three',cast:['tamaki','ritsu'],in:1,by:'her',what:'20:30〜22:00　201号室をノックして三人でお茶'}],
-          scene:['ええ、約束。……私、先に決めた約束は大事にするほうなの。覚えておいてね。']},
+          scene:['うん、約束。……私、先に決めた約束は大事にするほうなの。覚えといてね。']},
         {key:'later',label:'明日は少し難しいです',
-          scene:['そう。じゃあ、また誘うわね。断られるのには慣れていないから、次は来て。']}
+          scene:['そう。じゃあ、また誘うわね。断られるの、慣れてないのよ。次は来て。']}
       ]}
     ]
   },
@@ -79,9 +79,9 @@ const relationshipEvents=[
     conditions:{trigger:'door',location:'hall',time:'20:30-22:00',promise:'tea_for_three'},
     priority:10,
     scene:[
-      {who:'tamaki',text:'いらっしゃい。約束どおりね。……どうぞ、今日は三つ淹れてあるの。'},
+      {who:'tamaki',text:'いらっしゃい。約束どおりね。……入って。今日は三つ淹れてあるの。'},
       {who:'ritsu',text:'大家さん、こっち。環さんちのソファ、座ると立てなくなるやつだよ。'},
-      {who:'tamaki',text:'この人ね、私のお茶だけ濃く淹れるのよ。好みを当てたつもりなんですって。',when:{knows:{fact:'tamaki_yesterdays_tea',value:'on_purpose'}}},
+      {who:'tamaki',text:'この人ね、私のお茶だけ濃く淹れるのよ。好みを当てたつもりなんだって。',when:{knows:{fact:'tamaki_yesterdays_tea',value:'on_purpose'}}},
       {who:'tamaki',text:'この人ね、私の前だと緊張してお茶が濃くなるの。自分で白状したのよ。',when:{knows:{fact:'tamaki_yesterdays_tea',value:'nervous'}}},
       {who:'ritsu',text:'え、なにそれ。私、聞いてない。',when:{unaware:'tamaki_yesterdays_tea'}},
       {who:'ritsu',text:'私のほうはね、からあげ。頼んだら一番大きいの選んでくれた。',when:{knows:{fact:'ritsu_small_favor',value:'yes'}}},
@@ -89,7 +89,7 @@ const relationshipEvents=[
       {who:'tamaki',text:'あら。それは初耳。',when:{unaware:'ritsu_small_favor'}},
       ['大家','……二人とも、本人の前で答え合わせしないでください'],
       {who:'ritsu',text:'じゃあ次は、どっちのお願いを先に聞くかだね。'},
-      {who:'tamaki',text:'ふふ。それは大家さんに決めてもらいましょう。……今日は、お茶が冷める前にね。'}
+      {who:'tamaki',text:'ふふ。それは大家さんに決めてもらいましょ。……今日は、お茶が冷める前にね。'}
     ],
     effects:[
       {type:'keep',id:'tea_for_three'},
@@ -107,7 +107,7 @@ const relationshipEvents=[
     conditions:{trigger:['talk','door'],risk:'warning'},
     priority:20,repeatable:true,cooldown:7,
     scene:[
-      {text:'大家さん。少し、いい？　今日は笑わないで聞いてほしいの。',face:'cold'},
+      {text:'大家さん。ちょっと、いい？　今日は笑わないで聞いてほしいの。',face:'cold'},
       {text:'家賃のことで弱いのは私よ。でも、あなたがしていることには、名前があるの。',face:'worried'},
       {text:'これ以上続くなら、私は相談に行くわ。……脅しじゃなくて、お願いよ。',face:'cold',choices:[
         {key:'stop',label:'……すみませんでした。もう二度としません',effects:[{type:'relented'},{type:'honesty'}],scene:[
