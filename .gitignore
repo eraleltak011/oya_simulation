@@ -3,3 +3,5 @@
 .env.*
 .openai/
 node_modules/
+# Scenes and pictures kept on this machine only (see docs/local-scenes.md)
+dist/local/

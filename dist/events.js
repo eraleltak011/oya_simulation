@@ -89,11 +89,33 @@ const Events=(()=>{
   const available=(defs,s,ctx)=>defs.filter(def=>matches(def,s,ctx)).sort((a,b)=>(b.priority??0)-(a.priority??0));
   const pick=(defs,s,ctx)=>available(defs,s,ctx)[0]??null;
 
+  // Extra lines kept outside the game, keyed by the `cut` name of the line they follow.
+  // A scene that fades out names a cut there; with nothing registered it plays as written.
+  let inserts={};
+  const isBeat=b=>isText(b)||(Array.isArray(b)?b.length===2&&b.every(isText):!!b&&isText(b.text)&&!b.choices);
+  function extend(extra){
+    inserts={};
+    for(const [cut,beats] of Object.entries(extra??{}))
+      if(/^[a-z0-9_]+$/.test(cut)&&Array.isArray(beats))inserts[cut]=beats.filter(isBeat).map(b=>isText(b)?{text:b}:b);
+    return Object.keys(inserts);
+  }
   // Lines and choices whose `when` does not hold for the speaker are left out.
   function visible(beats,s,run){
     return beats.filter(b=>!b.when||holds(b.when,s,run.ctx,[b.who??run.cast[0]]))
       .map(b=>b.player?[b.player,b.text]:!b.choices?b
-        :{...b,choices:b.choices.filter(c=>!c.when||holds(c.when,s,run.ctx,[b.who??run.cast[0]]))});
+        :{...b,choices:b.choices.filter(c=>!c.when||holds(c.when,s,run.ctx,[b.who??run.cast[0]]))})
+      .flatMap(b=>!Array.isArray(b)&&b.cut&&Object.hasOwn(inserts,b.cut)?[b,...inserts[b.cut]]:[b]);
+  }
+  // Every cut named in the definitions, with the event it belongs to.
+  function cuts(defs){
+    const found=[];
+    const walk=(beats,id)=>{for(const b of beats??[]){
+      if(Array.isArray(b)||typeof b!=='object'||!b)continue;
+      if(b.cut)found.push({cut:b.cut,event:id,ready:Object.hasOwn(inserts,b.cut)});
+      for(const c of b.choices??[])walk(c.scene,id);
+    }};
+    for(const def of defs)walk(def.scene,def.id);
+    return found;
   }
   // True when any line of the event, including the lines after a choice, names a face or outfit.
   const posed=beats=>(beats??[]).some(b=>!Array.isArray(b)&&typeof b==='object'
@@ -193,7 +215,7 @@ const Events=(()=>{
   // Returns a list of problems in the definitions. Pass `files` (a Set of paths
   // under dist) to also reject pictures that have not been made yet.
   function validate(defs,{people=Object.keys(R.personas),files=null}={}){
-    const errors=[], ids=new Set();
+    const errors=[], ids=new Set(), cutNames=new Set();
     const all=new Set(defs.map(def=>def?.id));
     defs.forEach((def,i)=>{
       const bad=message=>errors.push((isText(def?.id)?def.id:'#'+i)+': '+message);
@@ -257,6 +279,12 @@ const Events=(()=>{
             else picture('actions/'+(b.who??cast[0])+'/'+b.act+'.webp',at+'.act');
           }
           picture(b.cg,at+'.cg');
+          if(b.cut!==undefined){
+            if(!isText(b.cut)||!/^[a-z0-9_]+$/.test(b.cut))bad(at+'.cut は英小文字・数字・_ の名前で書いてください');
+            else if(cutNames.has(b.cut))bad(at+'.cut の名前が重複しています: '+b.cut);
+            else cutNames.add(b.cut);
+            if(b.choices)bad(at+' の cut は選択肢のない台詞に付けます');
+          }
           if(b.when)conditions(b.when,at+'.when');
           if(b.choices===undefined)return;
           if(!Array.isArray(b.choices)||b.choices.length<2){bad(at+' の choices は二つ以上必要です');return;}
@@ -283,5 +311,5 @@ const Events=(()=>{
     return errors;
   }
 
-  return {span,matches,available,pick,begin,beat,pending,affordable,speaker,figure,act,advance,choose,finish,validate};
+  return {span,matches,available,pick,begin,beat,pending,affordable,speaker,figure,act,advance,choose,finish,validate,extend,cuts};
 })();

@@ -66,7 +66,7 @@ const dailyScenes=[
           {text:'ふふ、私だってどきどきしてるのよ。ほら、こっち向いて。逃げる人には、続き、あげないんだから。',portrait:'events/tamaki-bedroom-face.webp',alt:'寝室で微笑む環',cg:'events/tamaki-bedroom-tease.webp',cgAlt:'寝室でインナーをたくし上げ、黒いレースの下着を見せる環'}
         ]}
       ]},
-      {text:'続きは、灯りを消してから。……今夜は、帰さないわよ。',portrait:'events/tamaki-bedroom-face.webp',alt:'寝室で微笑む環',cg:'events/tamaki-bedroom-tease.webp',cgAlt:'寝室でインナーをたくし上げ、黒いレースの下着を見せる環'},
+      {text:'続きは、灯りを消してから。……今夜は、帰さないわよ。',cut:'tamaki_bedroom_tease',portrait:'events/tamaki-bedroom-face.webp',alt:'寝室で微笑む環',cg:'events/tamaki-bedroom-tease.webp',cgAlt:'寝室でインナーをたくし上げ、黒いレースの下着を見せる環'},
       ['大家','（灯りが落ちる。——そこから先は、二人だけの話だ。）']
     ]
   },

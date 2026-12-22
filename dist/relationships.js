@@ -43,9 +43,10 @@ const Relationships=(()=>{
     overreach:{trust:-6,stress:8},                    // he asked for more than she would do
     relented:{obedience:-6,trust:4,stress:-8},        // the landlord backed off and apologised
     led:{sway:10,love:2,stress:-4,clingy:-8},         // she took the lead and he went along
-    resisted:{sway:-4,trust:1}                        // he did not let her lead him
+    resisted:{sway:-4,trust:1},                       // he did not let her lead him
+    yielded:{obedience:6,trust:6,stress:-10}          // she followed his word because she chose to
   };
-  const warm=new Set(['served','moment','kindness','honesty','date','remembered','comforted','group','promise_kept','dating','consented','covered','lent','relented','led']);
+  const warm=new Set(['served','moment','kindness','honesty','date','remembered','comforted','group','promise_kept','dating','consented','covered','lent','relented','led','yielded']);
   const needsWith=new Set(['seen_with','rumor','disclosed','discovered']);
 
   // gain: how readily a stat rises. cool: how much a mood fades per day.

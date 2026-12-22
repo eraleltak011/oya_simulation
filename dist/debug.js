@@ -21,7 +21,7 @@ const DEBUG_MODE=false;
   const outfits=['apron','maid','swimsuit','lace'];
   const happenings={closer:'親しくなった',moment:'距離が縮まった',kindness:'頼みを聞いた',refusal:'断った',honesty:'正直に話した',
     evasion:'ごまかした',covered:'立て替えた',lent:'貸した',insisted:'自分で払わせた',pressured:'頼みを聞かせた',
-    overreach:'断られた',relented:'やめて謝った',led:'彼女に乗せられた',resisted:'彼女の誘いをかわした',promise:'約束した',promise_kept:'約束を守った',group:'みんなで過ごした',
+    overreach:'断られた',relented:'やめて謝った',led:'彼女に乗せられた',yielded:'自分から従った',resisted:'彼女の誘いをかわした',promise:'約束した',promise_kept:'約束を守った',group:'みんなで過ごした',
     date:'デートした',dating:'交際を始めた',consented:'合意した',disclosed:'打ち明けた'};
   const name=id=>id==='landlord'?'大家':RentLedger.rooms[residents[id].number].name;
   const make=(tag,props,...children)=>{
@@ -56,6 +56,7 @@ const DEBUG_MODE=false;
 <h3>仮の状態</h3><div id="debug-state"></div>
 <p><button id="debug-reset">セーブの状態に戻す</button></p>
 <h3>イベント</h3><ul id="debug-events"></ul>
+<h3>差し込み口</h3><p class="sub" id="debug-local"></p><ul id="debug-cuts"></ul>
 <h3>結果の記録</h3><pre id="debug-log">（イベントを再生すると、選択と数値の変化がここに出ます）</pre>
 <h3>台本</h3><p><button id="debug-all">全イベントの台本</button> <button id="debug-copy">コピー</button></p><pre id="debug-script">（イベントの「台本」を押すと表示します）</pre>
 <h3>立ち絵</h3><p id="debug-faces"></p><div id="debug-figures"></div>`;
@@ -158,6 +159,7 @@ const DEBUG_MODE=false;
   });
 
   function renderEvents(){
+    renderCuts();
     part('debug-events').replaceChildren(...relationshipEvents.map(def=>{
       const seen=state.relations.seen[def.id]?.count??0;
       const start=make('button',{textContent:'再生'}), text=make('button',{textContent:'台本'});
@@ -176,6 +178,14 @@ const DEBUG_MODE=false;
   };
   part('debug-reset').onclick=reset;
   part('debug-close').onclick=()=>panel.close();
+  // Where a scene fades out, and whether this device has extra lines to continue it.
+  function renderCuts(){
+    part('debug-local').textContent=LocalScenes.on()
+      ?'ローカルの追加場面：読み込み '+LocalScenes.loaded().length+' 件（dist/local/scenes.js）'
+      :'ローカルの追加場面：オフ（?local=1 で開くと dist/local/scenes.js を探します）';
+    part('debug-cuts').replaceChildren(...Events.cuts(relationshipEvents).map(c=>
+      make('li',{className:'sub'},c.cut+'　'+(c.ready?'追加あり':'暗転のみ')+'　（'+c.event+'）')));
+  }
   part('debug-title').onclick=()=>{panel.close();StartMenu.open();};
   part('debug-newgame').onclick=()=>{
     if(confirm('セーブデータを消して、最初から始めます。元に戻せません。よろしいですか？'))StartMenu.restart('new');

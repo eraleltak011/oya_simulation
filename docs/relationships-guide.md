@@ -119,6 +119,8 @@
 
 **彼女のほうから来る場面**　`trigger:'leave'` は、大家が「予定・休む」で「帰宅して翌朝まで眠る」を選んだときに発火します。本人が部屋にいて起きているときだけで、大家が商店街にいるときは `location` が合わず起きません。場面を閉じると、そのまま翌朝になります。最初の一本は `tamaki_stay_tonight`（`dist/daily-scenes.js`）です。
 
+**3つのルートの場面**　`dist/route-scenes.js` にあります。家賃の場面には「彼女からの提案」の出口があり（`leverage-scenes.js` の `offer`、彼女の主導10以上で出る）、受けるとその夜の約束になります。夜の場面は暗転する台詞に `cut` を持ち、手元だけの追加場面をつなげられます（`docs/local-scenes.md`）。
+
 ## ドット立ち絵（表情と衣装）
 
 dotさんの全身ドット立ち絵を `dist/standing/<住人>/<名前>.png` に置いています（元は素材ブランチ `assets/residents/<住人>/dialogue/pixel` と `outfits/pixel`。288×432の原画のまま）。
