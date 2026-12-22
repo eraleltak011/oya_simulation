@@ -52,7 +52,7 @@ const Leverage=(()=>{
     return {
       id:who+'_request',title:'頼みごと',cast:[who],repeatable:true,cooldown:7,
       conditions:{trigger:'talk',location:voice.room,obedience:3,risk:'none',flags:{reported:false}},
-      scene:[{text:voice.again,face:faces.again,choices:[
+      scene:[{...(typeof voice.again==='string'?{text:voice.again}:voice.again),face:faces.again,choices:[
         ...requestChoices(who,voice,requests,false),
         {key:'stop',label:'もう頼みません。すみませんでした',effects:[{type:'relented'}],scene:posed(voice.relent,faces.relent)}
       ]}]

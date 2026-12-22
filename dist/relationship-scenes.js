@@ -9,8 +9,8 @@ const relationshipEvents=[
     cast:['tamaki'],
     conditions:{trigger:'talk',memory:{type:'served',ago:1}},
     scene:[
-      {text:'昨日のお茶、ごちそうさま！　……でね、大家さん。ひとつ白状して？',act:'teacup'},
-      {text:'私のだけ、濃く淹れたでしょ。……気を引きたかったの？　それとも、手が震えた？',choices:[
+      {text:'昨日のお茶、ごちそうさま！　……でね、大家さん。ひとつ白状して？',act:'teacup',cg:'events/tamaki-yesterdays-tea.webp',cgAlt:'ソファで湯のみを口元に寄せ、こちらを見て微笑む環'},
+      {text:'私のだけ、濃く淹れたでしょ。……気を引きたかったの？　それとも、手が震えた？',cg:'events/tamaki-yesterdays-tea.webp',cgAlt:'ソファで湯のみを口元に寄せ、こちらを見て微笑む環',choices:[
         {key:'on_purpose',label:'環さんの好みかと思って',effects:[{type:'moment'}],scene:[
           'えっ。私、濃いのが好きだなんて、一度も言ってないのに。',
           ['大家','いつも窓際で、冷めるまでゆっくり飲んでいるので'],
@@ -79,19 +79,19 @@ const relationshipEvents=[
     conditions:{trigger:'door',location:'hall',time:'20:30-22:00',promise:'tea_for_three'},
     priority:10,
     scene:[
-      {who:'tamaki',text:'いらっしゃい！　約束どおりね、いい子。……さ、入って入って。今日は三つ淹れてあるの。'},
-      {who:'ritsu',text:'大家さん、こっち。環さんちのソファ、座ると立てなくなるやつだよ。'},
-      {who:'tamaki',text:'この人ね、私のお茶だけ濃く淹れるのよ。好みを当てたつもりなんだって。可愛いでしょ。',when:{knows:{fact:'tamaki_yesterdays_tea',value:'on_purpose'}}},
-      {who:'tamaki',text:'この人ね、私の前だと緊張してお茶が濃くなるの。自分で白状したのよ。',when:{knows:{fact:'tamaki_yesterdays_tea',value:'nervous'}}},
-      {who:'ritsu',text:'え、なにそれ。私、聞いてない。',when:{unaware:'tamaki_yesterdays_tea'}},
-      {who:'ritsu',text:'私のほうはね、からあげ。頼んだら一番大きいの選んでくれた。',when:{knows:{fact:'ritsu_small_favor',value:'yes'}}},
-      {who:'ritsu',text:'私なんか、からあげ選んでって頼んだら断られたんだよ。仕事中だからって。',when:{knows:{fact:'ritsu_small_favor',value:'no'}}},
-      {who:'tamaki',text:'えっ、なにそれ。初耳なんだけど。',when:{unaware:'ritsu_small_favor'}},
+      {who:'tamaki',text:'いらっしゃい！　約束どおりね、いい子。……さ、入って入って。今日は三つ淹れてあるの。',cg:'events/tea-for-three.webp',cgAlt:'201号室のソファで急須を持つ環と、隣で手を振る律'},
+      {who:'ritsu',text:'大家さん、こっち。環さんちのソファ、座ると立てなくなるやつだよ。',cg:'events/tea-for-three.webp',cgAlt:'201号室のソファで急須を持つ環と、隣で手を振る律'},
+      {who:'tamaki',text:'この人ね、私のお茶だけ濃く淹れるのよ。好みを当てたつもりなんだって。可愛いでしょ。',when:{knows:{fact:'tamaki_yesterdays_tea',value:'on_purpose'}},cg:'events/tea-for-three.webp',cgAlt:'201号室のソファで急須を持つ環と、隣で手を振る律'},
+      {who:'tamaki',text:'この人ね、私の前だと緊張してお茶が濃くなるの。自分で白状したのよ。',when:{knows:{fact:'tamaki_yesterdays_tea',value:'nervous'}},cg:'events/tea-for-three.webp',cgAlt:'201号室のソファで急須を持つ環と、隣で手を振る律'},
+      {who:'ritsu',text:'え、なにそれ。私、聞いてない。',when:{unaware:'tamaki_yesterdays_tea'},cg:'events/tea-for-three.webp',cgAlt:'201号室のソファで急須を持つ環と、隣で手を振る律'},
+      {who:'ritsu',text:'私のほうはね、からあげ。頼んだら一番大きいの選んでくれた。',when:{knows:{fact:'ritsu_small_favor',value:'yes'}},cg:'events/tea-for-three.webp',cgAlt:'201号室のソファで急須を持つ環と、隣で手を振る律'},
+      {who:'ritsu',text:'私なんか、からあげ選んでって頼んだら断られたんだよ。仕事中だからって。',when:{knows:{fact:'ritsu_small_favor',value:'no'}},cg:'events/tea-for-three.webp',cgAlt:'201号室のソファで急須を持つ環と、隣で手を振る律'},
+      {who:'tamaki',text:'えっ、なにそれ。初耳なんだけど。',when:{unaware:'ritsu_small_favor'},cg:'events/tea-for-three.webp',cgAlt:'201号室のソファで急須を持つ環と、隣で手を振る律'},
       ['大家','……二人とも、本人の前で答え合わせしないでください'],
-      {who:'ritsu',text:'じゃあ次は、どっちのお願いを先に聞くかだね。'},
-      {who:'tamaki',text:'ふふ。それは大家さんに選んでもらいましょ。……どっちを選んでも、高くつくわよ？'}
+      {who:'ritsu',text:'じゃあ次は、どっちのお願いを先に聞くかだね。',cg:'events/tea-for-three.webp',cgAlt:'201号室のソファで急須を持つ環と、隣で手を振る律'},
+      {who:'tamaki',text:'ふふ。それは大家さんに選んでもらいましょ。……どっちを選んでも、高くつくわよ？',cg:'events/tea-for-three.webp',cgAlt:'201号室のソファで急須を持つ環と、隣で手を振る律'}
     ],
-    effects:[
+effects:[
       {type:'keep',id:'tea_for_three'},
       {type:'group'},
       {type:'bond',amount:5},
@@ -107,9 +107,9 @@ const relationshipEvents=[
     conditions:{trigger:['talk','door'],risk:'warning'},
     priority:20,repeatable:true,cooldown:7,
     scene:[
-      {text:'大家さん。ちょっと、いい？　今日は笑わないで聞いてほしいの。',face:'cold'},
-      {text:'家賃のことで弱いのは私よ。でも、あなたがしていることには、名前があるの。',face:'worried'},
-      {text:'これ以上続くなら、私は相談に行くわ。……脅しじゃなくて、お願いよ。',face:'cold',choices:[
+      {text:'大家さん。ちょっと、いい？　今日は笑わないで聞いてほしいの。',face:'cold',cg:'events/tamaki-warning.webp',cgAlt:'腕を組んで、笑わずにこちらを見据える環'},
+      {text:'家賃のことで弱いのは私よ。でも、あなたがしていることには、名前があるの。',face:'worried',cg:'events/tamaki-warning.webp',cgAlt:'腕を組んで、笑わずにこちらを見据える環'},
+      {text:'これ以上続くなら、私は相談に行くわ。……脅しじゃなくて、お願いよ。',face:'cold',cg:'events/tamaki-warning.webp',cgAlt:'腕を組んで、笑わずにこちらを見据える環',choices:[
         {key:'stop',label:'……すみませんでした。もう二度としません',effects:[{type:'relented'},{type:'honesty'}],scene:[
           {text:'ええ。その言葉、覚えておくわね。',face:'cold'}
         ]},
@@ -145,8 +145,8 @@ const relationshipEvents=[
     conditions:{trigger:['talk','door'],risk:'report',seen:['tamaki_warning']},
     priority:30,
     scene:[
-      {text:'大家さん。昨日、相談に行ってきたわ。',face:'cold'},
-      {text:'言ったでしょう、お願いだって。……さようなら。お茶は、もう淹れないわ。',face:'cold'}
+      {text:'大家さん。昨日、相談に行ってきたわ。',face:'cold',cg:'events/tamaki-report.webp',cgAlt:'扉の隙間の向こうで、電話を耳に当てる環'},
+      {text:'言ったでしょう、お願いだって。……さようなら。お茶は、もう淹れないわ。',face:'cold',cg:'events/tamaki-report.webp',cgAlt:'扉の隙間の向こうで、電話を耳に当てる環'}
     ],
     flags:{reported:true}
   },

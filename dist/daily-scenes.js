@@ -75,19 +75,19 @@ const dailyScenes=[
     conditions:{trigger:'talk',location:['room','street'],day:{min:1}},
     priority:-1,
     scene:[
-      {text:'あ、大家さん！　ちょうどいいところに。ねえ、これ何に見える？',face:'neutral'},
+      {text:'あ、大家さん！　ちょうどいいところに。ねえ、これ何に見える？',face:'neutral',cg:'events/tamaki-window-postcard.webp',cgAlt:'窓辺の机で、描いた絵葉書をこちらに見せる環'},
       ['大家','……アパート、ですよね。窓から見える屋根の。'],
-      {text:'正解！　よかったー。隣の人には郵便局って言われて、ちょっとへこんでたの。',face:'bashful'},
-      {text:'それでね、今度は人も描いてみようと思って。大家さん、モデルになってくれる？　お願い。',face:'neutral',choices:[
+      {text:'正解！　よかったー。隣の人には郵便局って言われて、ちょっとへこんでたの。',face:'bashful',cg:'events/tamaki-window-postcard.webp',cgAlt:'窓辺の机で、描いた絵葉書をこちらに見せる環'},
+      {text:'それでね、今度は人も描いてみようと思って。大家さん、モデルになってくれる？　お願い。',face:'neutral',cg:'events/tamaki-window-postcard.webp',cgAlt:'窓辺の机で、描いた絵葉書をこちらに見せる環',choices:[
         {key:'model',label:'僕でよければ',scene:[
-          {text:'あはは、なにその背筋！　証明写真じゃないんだから。いつものあなたでいいの。……じっと見つめられるの、慣れてないのね？',face:'neutral'},
+          {text:'あはは、なにその背筋！　証明写真じゃないんだから。いつものあなたでいいの。……じっと見つめられるの、慣れてないのね？',face:'neutral',cg:'events/tamaki-window-postcard.webp',cgAlt:'窓辺の机で、描いた絵葉書をこちらに見せる環'},
           ['大家','いつもより環さんが近いので、難しいです。'],
-          {text:'あら、まだ近づけるわよ？　ほら。……あはは、その顔！　それも描いとかなきゃ。',face:'bashful'}
+          {text:'あら、まだ近づけるわよ？　ほら。……あはは、その顔！　それも描いとかなきゃ。',face:'bashful',cg:'events/tamaki-window-postcard.webp',cgAlt:'窓辺の机で、描いた絵葉書をこちらに見せる環'}
         ]},
         {key:'draw_together',label:'一緒に描きませんか',scene:[
-          {text:'いいわね、それ！　じゃあ同じ景色を描いて、あとで交換しましょ。',face:'neutral'},
+          {text:'いいわね、それ！　じゃあ同じ景色を描いて、あとで交換しましょ。',face:'neutral',cg:'events/tamaki-window-postcard.webp',cgAlt:'窓辺の机で、描いた絵葉書をこちらに見せる環'},
           ['大家','人の顔を描くのは苦手で……。'],
-          {text:'奇遇ね。私も大家さんの顔だけ、何度も描き直しちゃいそう。',face:'bashful'}
+          {text:'奇遇ね。私も大家さんの顔だけ、何度も描き直しちゃいそう。',face:'bashful',cg:'events/tamaki-window-postcard.webp',cgAlt:'窓辺の机で、描いた絵葉書をこちらに見せる環'}
         ]}
       ]}
     ],
@@ -154,11 +154,11 @@ const dailyScenes=[
     conditions:{trigger:'talk',location:['room','hall'],seen:['tamaki_window_postcard'],day:{min:2}},
     priority:-1,
     scene:[
-      {text:'大家さん！　この前の絵葉書、できたの。はい、これ。あげる。',face:'neutral'},
+      {text:'大家さん！　この前の絵葉書、できたの。はい、これ。あげる。',face:'neutral',cg:'events/tamaki-postcard-followup.webp',cgAlt:'宛名のない絵葉書の裏を見つめる環'},
       ['大家','僕に？　……裏には何も書いてないですね。'],
-      {text:'そう。渡したい人には直接会えるんだから、宛名はいらないでしょ？',face:'neutral'},
+      {text:'そう。渡したい人には直接会えるんだから、宛名はいらないでしょ？',face:'neutral',cg:'events/tamaki-postcard-followup.webp',cgAlt:'宛名のない絵葉書の裏を見つめる環'},
       ['大家','じゃあ、ここに今日の日付を書いてもいいですか。'],
-      {text:'えっ、日付？　……ふふ、いいわよ。やだ、なんだか照れるじゃない。次の一枚も、あなたに選んでもらおうかな。',face:'bashful'}
+      {text:'えっ、日付？　……ふふ、いいわよ。やだ、なんだか照れるじゃない。次の一枚も、あなたに選んでもらおうかな。',face:'bashful',cg:'events/tamaki-postcard-followup.webp',cgAlt:'宛名のない絵葉書の裏を見つめる環'}
     ],
     effects:[{type:'moment'}]
   },
@@ -167,13 +167,13 @@ const dailyScenes=[
     conditions:{trigger:'talk',location:'hall',affection:{min:2},day:{min:2}},
     priority:-2,
     scene:[
-      {text:'あ、大家さん。見て、降ってきちゃった。やーね。',face:'neutral'},
+      {text:'あ、大家さん。見て、降ってきちゃった。やーね。',face:'neutral',cg:'events/tamaki-rain-umbrella.webp',cgAlt:'雨の外廊下で傘を差し、片手で隣へ招く環'},
       ['大家','傘、持ってきてないんですか？'],
-      {text:'一本あるわ。……あなたの分、空けてあるわよ。入りたいって顔してる。',face:'neutral'},
+      {text:'一本あるわ。……あなたの分、空けてあるわよ。入りたいって顔してる。',face:'neutral',cg:'events/tamaki-rain-umbrella.webp',cgAlt:'雨の外廊下で傘を差し、片手で隣へ招く環'},
       ['大家','それだと環さんの肩が濡れます。'],
-      {text:'もう、遠慮しないの！　もっとこっち。……腰、抱いてもいいのよ？　私が濡れたら、あなたのせいなんだから。',face:'bashful'},
+      {text:'もう、遠慮しないの！　もっとこっち。……腰、抱いてもいいのよ？　私が濡れたら、あなたのせいなんだから。',face:'bashful',cg:'events/tamaki-rain-umbrella.webp',cgAlt:'雨の外廊下で傘を差し、片手で隣へ招く環'},
       ['大家','その言い方、ずるいです。'],
-      {text:'あはは、ずるいのはお互いさま。……ちゃんと隣に来てくれたから、今日は許してあげる。',face:'neutral'}
+      {text:'あはは、ずるいのはお互いさま。……ちゃんと隣に来てくれたから、今日は許してあげる。',face:'neutral',cg:'events/tamaki-rain-umbrella.webp',cgAlt:'雨の外廊下で傘を差し、片手で隣へ招く環'}
     ],
     effects:[{type:'moment'}]
   },

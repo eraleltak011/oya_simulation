@@ -14,7 +14,7 @@ for(const who of ['tamaki','ritsu'])for(const face of ['neutral','bashful','flus
   const file='standing/'+who+'/'+face+'.png';
   if(existsSync(path.join(__dirname,'../dist',file)))files.add(file);
 }
-for(const cg of ['tamaki-balcony-flower','tamaki-towel-door','tamaki-towel-face','tamaki-bedroom-tease','tamaki-bedroom-face','tamaki-door-wave','tamaki-cabinet-hinge','tamaki-sofa-feet'])
+for(const cg of ['tamaki-balcony-flower','tamaki-towel-door','tamaki-towel-face','tamaki-bedroom-tease','tamaki-bedroom-face','tamaki-door-wave','tamaki-cabinet-hinge','tamaki-sofa-feet','tamaki-window-postcard','tamaki-postcard-followup','tamaki-rain-umbrella'])
  if(existsSync(path.join(__dirname,'../dist/events/'+cg+'.webp')))files.add('events/'+cg+'.webp');
 function fresh(){
  const s=W.initial();s.day=1;s.minute=1100;s.relations=R.initial(W.people);return s;
