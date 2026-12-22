@@ -9,15 +9,15 @@ const relationshipEvents=[
     cast:['tamaki'],
     conditions:{trigger:'talk',memory:{type:'served',ago:1}},
     scene:[
-      {text:'昨日のお茶、ごちそうさま。……ねえ大家さん、ひとつ白状して？',act:'teacup'},
+      {text:'昨日のお茶、ごちそうさま！　……でね、大家さん。ひとつ白状して？',act:'teacup'},
       {text:'私のだけ、濃く淹れたでしょ。……気を引きたかったの？　それとも、手が震えた？',choices:[
         {key:'on_purpose',label:'環さんの好みかと思って',effects:[{type:'moment'}],scene:[
-          'あら。私、濃いのが好きだなんて、一度も言ってないのに。',
+          'えっ。私、濃いのが好きだなんて、一度も言ってないのに。',
           ['大家','いつも窓際で、冷めるまでゆっくり飲んでいるので'],
-          '……よく見てるのね、私のこと。悪くないわ。次は、帰したくなくなる理由も用意しといて。'
+          '……やだ、よく見てるのね、私のこと。嬉しい。次は、帰したくなくなる理由も用意しといて。'
         ]},
         {key:'nervous',label:'緊張して、手元が狂いました',effects:[{type:'honesty'}],scene:[
-          'ふふ、正直。誰のせいで震えたのかは、訊かないであげる。……顔に書いてあるもの。',
+          'あはは、正直！　誰のせいで震えたのかは、訊かないであげる。……顔に書いてあるもの。',
           ['大家','……助かります'],
           '次は私が淹れてあげる。手元じゃなくて、ちゃんと私を見ててね。'
         ]}
@@ -68,7 +68,7 @@ const relationshipEvents=[
           effects:[{type:'promise',id:'tea_for_three',cast:['tamaki','ritsu'],in:1,by:'her',what:'20:30〜22:00　201号室をノックして三人でお茶'}],
           scene:['うん、約束。……私との約束をすっぽかした男はいないの。最初のひとりにならないでね。']},
         {key:'later',label:'明日は少し難しいです',
-          scene:['あら、振られちゃった。……断られるの、慣れてないのよ。次は、来なさいね。']}
+          scene:['えー、振られちゃった！　……断られるの、慣れてないのよ？　次は絶対、来なさいね。']}
       ]}
     ]
   },
@@ -79,14 +79,14 @@ const relationshipEvents=[
     conditions:{trigger:'door',location:'hall',time:'20:30-22:00',promise:'tea_for_three'},
     priority:10,
     scene:[
-      {who:'tamaki',text:'いらっしゃい。約束どおりね、いい子。……入って。今日は三つ淹れてあるの。'},
+      {who:'tamaki',text:'いらっしゃい！　約束どおりね、いい子。……さ、入って入って。今日は三つ淹れてあるの。'},
       {who:'ritsu',text:'大家さん、こっち。環さんちのソファ、座ると立てなくなるやつだよ。'},
       {who:'tamaki',text:'この人ね、私のお茶だけ濃く淹れるのよ。好みを当てたつもりなんだって。可愛いでしょ。',when:{knows:{fact:'tamaki_yesterdays_tea',value:'on_purpose'}}},
       {who:'tamaki',text:'この人ね、私の前だと緊張してお茶が濃くなるの。自分で白状したのよ。',when:{knows:{fact:'tamaki_yesterdays_tea',value:'nervous'}}},
       {who:'ritsu',text:'え、なにそれ。私、聞いてない。',when:{unaware:'tamaki_yesterdays_tea'}},
       {who:'ritsu',text:'私のほうはね、からあげ。頼んだら一番大きいの選んでくれた。',when:{knows:{fact:'ritsu_small_favor',value:'yes'}}},
       {who:'ritsu',text:'私なんか、からあげ選んでって頼んだら断られたんだよ。仕事中だからって。',when:{knows:{fact:'ritsu_small_favor',value:'no'}}},
-      {who:'tamaki',text:'あら。それは初耳。',when:{unaware:'ritsu_small_favor'}},
+      {who:'tamaki',text:'えっ、なにそれ。初耳なんだけど。',when:{unaware:'ritsu_small_favor'}},
       ['大家','……二人とも、本人の前で答え合わせしないでください'],
       {who:'ritsu',text:'じゃあ次は、どっちのお願いを先に聞くかだね。'},
       {who:'tamaki',text:'ふふ。それは大家さんに選んでもらいましょ。……どっちを選んでも、高くつくわよ？'}

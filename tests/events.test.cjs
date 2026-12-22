@@ -173,7 +173,7 @@ test('Tamaki remembers yesterday’s tea and the answer changes the conversation
   const first=play(E.begin(def,s,now(s,'talk','hall','tamaki')),s,['on_purpose']);
   const second=play(E.begin(def,other,now(other,'talk','hall','tamaki')),other,['nervous']);
   assert.notDeepEqual(first.lines.slice(2),second.lines.slice(2));
-  assert.ok(first.lines.includes('……よく見てるのね、私のこと。悪くないわ。次は、帰したくなくなる理由も用意しといて。'));
+  assert.ok(first.lines.includes('……やだ、よく見てるのね、私のこと。嬉しい。次は、帰したくなくなる理由も用意しといて。'));
   assert.ok(first.speakers.includes('landlord'));
   assert.ok(s.relations.people.tamaki.love>other.relations.people.tamaki.love);
   assert.ok(other.relations.people.tamaki.trust>s.relations.people.tamaki.trust);
@@ -285,7 +285,7 @@ test('with both stories under way, the three meet by appointment and each speaks
   assert.ok(!lines.some(l=>l.includes('好みを当てたつもり')));
   assert.ok(lines.some(l=>l.includes('一番大きいの選んでくれた')));
   assert.ok(!lines.some(l=>l.includes('断られた')));
-  assert.ok(lines.includes('え、なにそれ。私、聞いてない。')&&lines.includes('あら。それは初耳。'));
+  assert.ok(lines.includes('え、なにそれ。私、聞いてない。')&&lines.includes('えっ、なにそれ。初耳なんだけど。'));
   assert.deepEqual([...new Set(speakers)].sort(),['landlord','ritsu','tamaki']);
   assert.equal(speakers[0],'tamaki');
   assert.equal(speakers[1],'ritsu');
