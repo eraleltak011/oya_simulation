@@ -23,19 +23,37 @@ const BedRoom=(()=>{
   const sorted=layers.slice().sort((a,b)=>a.z-b.z), states={};
   for(const [id,active] of Object.entries(previewStates))states[id]=sorted.filter(l=>l.when==='always'||active.includes(l.when));
   function drawLayer(ctx,l){const r=l.scale[0]/l.scale[1], [w,h]=l.sourceSize,[x,y]=l.topLeft??l.position.map((v,i)=>v-l.anchor[i]*r);ctx.drawImage(files.get(l.file),x,y,w*r,h*r);}
-  function draw(ctx,state,motion=null,record=null){
+  function draw(ctx,state,motion=null){
    for(const l of states[state]){
     if(l.file==='ritsu-rest.webp'&&motion){RoomMotion.draw(ctx,motion.spec,motion.frame);continue;}
     drawLayer(ctx,l);
    }
-   if(record){
+  }
+  function drawRecord(ctx,record){
     if(record.frame<2)ctx.drawImage(record.sleeve,429,112,record.sleeve.naturalWidth/2,record.sleeve.naturalHeight/2);
     RoomMotion.draw(ctx,record.spec,record.frame);
-   }
   }
-  function foreground(ctx,state,y,motion=null){for(const l of states[state]){const solid=l.solid;if(solid&&y<=solid[1]+solid[3]){if(l.file==='bed-base.webp'){for(const a of states[state]){if(a.z>=40)break;if(a.z>=10){if(a.file==='ritsu-rest.webp'&&motion)RoomMotion.draw(ctx,motion.spec,motion.frame);else drawLayer(ctx,a);}}}else drawLayer(ctx,l);}}}
+  function foreground(ctx,state,y,motion=null,record=null){
+   for(const l of states[state]){
+    const solid=l.solid;
+    if(!solid||y>=solid[1]+solid[3])continue;
+    if(l.file==='bed-base.webp'){
+     for(const a of states[state]){
+      if(a.z>=40)break;
+      if(a.z<10)continue;
+      if(a.file==='ritsu-rest.webp'&&motion)RoomMotion.draw(ctx,motion.spec,motion.frame);
+      else drawLayer(ctx,a);
+     }
+    }else{
+     // Don't repaint the shelf over Ritsu's hands or the selected sleeve.
+     if(record&&l.file==='record-shelf.webp'&&y>=record.spec.position[1])continue;
+     drawLayer(ctx,l);
+    }
+   }
+   if(record&&y<record.spec.position[1])drawRecord(ctx,record);
+  }
   function blocks(x,y){return sorted.some(l=>l.solid&&x>=l.solid[0]&&x<l.solid[0]+l.solid[2]&&y>=l.solid[1]&&y<l.solid[1]+l.solid[3]);}
-  return {draw,foreground,blocks,roomSize,center:95,seat:[95,155],nearby:(x,y)=>x>=35&&x<=195&&y>=195&&y<=250};
+  return {draw,drawRecord,foreground,blocks,roomSize,center:95,seat:[95,155],nearby:(x,y)=>x>=35&&x<=195&&y>=195&&y<=250};
  }
  return {load};
 })();

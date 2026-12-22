@@ -81,8 +81,28 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(Quiet, directory=str(root))) 
     # Frame timing is covered by room-motion.test.cjs. Check the interaction here
     # without requiring the browser to be observed inside the first 180ms.
     assert page.evaluate("Object.assign(p,{x:350,y:150});interact(); !seated && Number.isFinite(recordStart)")
+    # Inspect both passes of the same frame on either side of Ritsu.
+    assert page.evaluate("""() => {
+        const record=currentRecord(), [x,y]=record.spec.position;
+        if(!occupied(x,y)||!occupied(x,y-15))return false;
+        const original=c.drawImage, oldY=p.y, order=[];
+        c.drawImage=image=>{
+            if(image===record.spec.image)order.push('ritsu');
+            if(image.src.endsWith('/record-shelf.webp'))order.push('shelf');
+        };
+        try {
+            for(const offset of [-25,25]){
+                p.y=y+offset;
+                drawRoomArt(null,record);
+                order.push('player');
+                coverForeground(null,record);
+            }
+            return order.join(',')==='shelf,player,shelf,ritsu,shelf,ritsu,player';
+        } finally {c.drawImage=original;p.y=oldY;}
+    }""")
     page.evaluate("recordStart-=3000")
     page.wait_for_function("recordStart===null")
+    assert not page.evaluate('occupied(401,180)')
     assert '選んでいる' not in page.inner_text('#notice')
     page.keyboard.down('e')
     start = page.evaluate("recordStart")

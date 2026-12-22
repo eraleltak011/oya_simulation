@@ -661,6 +661,10 @@ function occupied(x,y){
  if(room==='room'&&((x>=328&&x<=344&&y<=312)||(y>=380&&((x>=279&&x<=297)||(x>=376&&x<=392)))))return true;
  if(room==='hall'&&x>=96&&x<=125&&y<174)return true;
  if(!bedRoom&&!trial&&room==='ritsu'&&Math.abs(x-ritsu.x)<11&&Math.abs(y-ritsu.y)<10)return true;
+ if(bedRoom&&!trial&&recordStart!==null){
+   const [rx,ry]=bedMotion['ritsu-record'].position;
+   if(Math.abs(x-rx)<32&&Math.abs(y-ry)<18)return true;
+ }
  if((teaRoom&&teaRoom.blocks(x,y))||(bedRoom&&bedRoom.blocks(x,y)))return true;
  if(!teaRoom&&!trial&&apartment&&room==='room'&&Math.abs(x-tamaki.x)<11&&Math.abs(y-tamaki.y)<10)return true;
  return (room==='room'?(teaRoom?fixedSolids:solids):room==='entry'?entrySolids:room==='ritsu'?(bedRoom?[]:ritsuSolids):[]).some(([l,t,r,b])=>x>=l&&x<=r&&y>=t&&y<=b);
@@ -676,10 +680,14 @@ const occluders=[
  {base:173,path:[[380,133],[387,130],[388,118],[396,112],[403,117],[404,129],[427,131],[431,124],[439,114],[442,117],[438,131],[445,132],[447,138],[446,170],[427,172],[423,173],[397,173],[395,166],[382,167]]}
 ];
 const fixedOccluders=occluders.slice(2);
-function drawRoomArt(){
+function drawRoomArt(motion,record){
  if(room==='hall'&&hallKit){hallKit.draw(c,World.light(game.minute));return;}
- if(teaRoom){teaRoom.draw(c,teaState(),currentMotion());return;}
- if(bedRoom){const record=currentRecord();bedRoom.draw(c,trial||record?'empty':seated?'pair':'solo',currentMotion(),record);return;}
+ if(teaRoom){teaRoom.draw(c,teaState(),motion);return;}
+ if(bedRoom){
+   bedRoom.draw(c,trial||record?'empty':seated?'pair':'solo',motion);
+   if(record&&p.y>=record.spec.position[1])bedRoom.drawRecord(c,record);
+   return;
+ }
  const detail=!apartment&&!retro&&images[room+'Regular'];
  c.imageSmoothingEnabled=!!detail;
  c.drawImage(detail||images[room],0,0,...size[room]);
@@ -703,11 +711,14 @@ const ritsuOccluders=[
  {base:149,path:[[369,117],[384,88],[417,91],[418,123],[411,149],[369,149]]},
  {base:199,path:[[421,72],[455,66],[455,199],[421,199]]}
 ];
-function coverForeground(){
+function coverForeground(motion,record){
  if(seated)return;
- if(teaRoom)teaRoom.foreground(c,teaState(),p.y,currentMotion());
- if(bedRoom)bedRoom.foreground(c,trial||recordStart!==null?'empty':'solo',p.y,currentMotion());
- for(const {base,path} of (room==='room'?(teaRoom?fixedOccluders:occluders):room==='entry'?entryOccluders:room==='ritsu'?(bedRoom?[]:ritsuOccluders):[])){if(p.y>base)continue;c.save();c.beginPath();c.moveTo(...path[0]);for(const q of path.slice(1))c.lineTo(...q);c.closePath();c.clip();drawRoomArt();c.restore();}}
+ if(teaRoom)teaRoom.foreground(c,teaState(),p.y,motion);
+ if(bedRoom){
+   bedRoom.foreground(c,trial||record?'empty':'solo',p.y,motion,record);
+   return;
+ }
+ for(const {base,path} of (room==='room'?(teaRoom?fixedOccluders:occluders):room==='entry'?entryOccluders:room==='ritsu'?(bedRoom?[]:ritsuOccluders):[])){if(p.y>base)continue;c.save();c.beginPath();c.moveTo(...path[0]);for(const q of path.slice(1))c.lineTo(...q);c.closePath();c.clip();drawRoomArt(motion,record);c.restore();}}
 
 window.addEventListener('keydown',e=>{
  if(modalOpen()||e.altKey||e.ctrlKey||e.metaKey||e.isComposing)return;
@@ -909,13 +920,15 @@ function frame(t){
  c.setTransform(backing.x,0,0,backing.y,0,0);c.imageSmoothingEnabled=false;
  if(images[room]){
   c.save();c.clearRect(0,0,VW,VH);c.scale(mapZoom,mapZoom);c.translate(-Math.round(camera.x),-Math.round(camera.y));
-  drawRoomArt();
+  // Use the same animation frame for the base, foreground and clipped redraws.
+  const record=currentRecord(),motion=!record&&(teaRoom||bedRoom)?currentMotion():null;
+  drawRoomArt(motion,record);
   if(room==='hall')drawHallPlates(s);else drawPassage();
   const npcs=trial||teaRoom||bedRoom?[]:World.people.filter(present).sort((a,b)=>actors[a].y-actors[b].y);
   for(const id of npcs)if(actors[id].y<=p.y)drawResident(actors[id],residents[id].sprite);
   if(!seated)drawSprite();
   for(const id of npcs)if(actors[id].y>p.y)drawResident(actors[id],residents[id].sprite);
-  coverForeground();
+  coverForeground(motion,record);
   if(room==='hall'&&hallKit)hallKit.foreground(c);
   if(apartment&&room!=='street'&&!trial){
    const light=World.light(game.minute);
