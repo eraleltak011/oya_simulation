@@ -47,7 +47,7 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(Quiet, directory=str(root))) 
     assert rows.filter(has_text='tamaki_window_postcard').count() == 1
     assert rows.filter(has_text='ritsu_record_bag').count() == 1
     rows.filter(has_text='tamaki_window_postcard').get_by_text('台本').click()
-    assert 'モデルになってくださる' in page.inner_text('#debug-script')
+    assert 'モデルになってくれる' in page.inner_text('#debug-script')
     assert not errors, errors
     browser.close()
     server.shutdown()
