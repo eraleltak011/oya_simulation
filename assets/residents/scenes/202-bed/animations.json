@@ -5,10 +5,10 @@
     {
       "id": "ritsu-phone",
       "file": "ritsu-phone.webp",
-      "frameWidth": 112,
-      "frameHeight": 160,
+      "frameWidth": 120,
+      "frameHeight": 164,
       "scale": [1, 2],
-      "anchor": [56, 40],
+      "anchor": [60, 46],
       "position": [62, 104],
       "z": 20,
       "replacesLayer": "ritsu-rest.webp",
