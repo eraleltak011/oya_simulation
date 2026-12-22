@@ -7,7 +7,8 @@ const source=name=>readFileSync(path.join(__dirname,'../dist',name),'utf8');
 const {W,R,E,D,voices}=runInNewContext(
   ['studio.js','world.js','relationships.js','events.js','duel.js','duel-scenes.js'].map(source).join('\n')+
   '\n({W:World,R:Relationships,E:Events,D:Duel,voices:duelVoices})');
-function fresh(day=5){const s=W.initial();s.day=day;s.minute=1230;s.relations=R.initial(W.people);return s;}
+// The sale has come up already, so she has started working on him.
+function fresh(day=5){const s=W.initial();s.day=day;s.minute=1230;s.relations=R.initial(W.people);s.relations.seen.tamaki_sale_rumor={count:1,last:2};return s;}
 const night=s=>({day:s.day,minute:1230,trigger:'talk',location:'room',who:'tamaki',name:'環'});
 const evening=s=>({day:s.day,minute:1050,trigger:'talk',location:'room',who:'tamaki',name:'環'});
 // Plays a scene, answering each choice with the next key. Returns the lines and what was reported.
@@ -38,6 +39,8 @@ test('she works on him at night in her room, once a day, from the second day',()
   assert.equal(D.encounter(s,'tamaki',{...night(s),location:'hall'},voices),null);
   assert.equal(D.encounter(s,'ritsu',{...night(s),who:'ritsu',location:'ritsu'},voices),null);
   assert.equal(D.encounter(s,'tamaki',{...night(s),trigger:'leave'},voices),null);
+  const unaware=fresh();delete unaware.relations.seen.tamaki_sale_rumor;
+  assert.equal(D.encounter(unaware,'tamaki',night(unaware),voices),null);
   assert.equal(D.encounter(s,'tamaki',night(s),voices).title,'誘惑');
   meet(s,['dodge']);
   assert.equal(D.reason(s),90);
@@ -56,6 +59,7 @@ test('enduring costs reason; holding out through the night shakes her poise inst
   D.of(s,'tamaki');
   s.duel.reason=45;
   const run=E.begin(D.encounter(s,'tamaki',night(s),voices),s,night(s));
+  while(!E.pending(run))E.advance(run); // the lines that lead up to her first move
   const dodge=E.pending(run).findIndex(o=>o.key==='dodge');
   assert.equal(E.pending(run)[dodge].locked,true);
   assert.equal(E.choose(run,s,dodge),null);

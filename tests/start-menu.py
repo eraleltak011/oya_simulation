@@ -37,7 +37,7 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(Quiet, directory=str(root))) 
     assert page.evaluate(SAVED)
 
     # With a save: つづきから keeps it.
-    page.evaluate("game.day=3;game.minute=600;localStorage.setItem('evening-room.rent.v1.1.201','{\"amount\":1}');saveWorld()")
+    page.evaluate("for(const id of ['tamaki_sale_rumor','ritsu_sale_rumor'])game.relations.seen[id]={count:1,last:0};game.day=3;game.minute=600;localStorage.setItem('evening-room.rent.v1.1.201','{\"amount\":1}');saveWorld()")
     page.reload()
     assert page.is_visible('#start-continue') and page.is_visible('#start-erase')
     assert 'セーブ：' in page.inner_text('#start-save')

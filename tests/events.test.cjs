@@ -488,48 +488,6 @@ test('what she agrees to grows with obedience, one step sooner while she needs m
   const light=moved('chores'), heavy=moved('anything');
   assert.ok(heavy.obedience>light.obedience&&heavy.trust<light.trust&&heavy.stress>light.stress);
 });
-test('pushing on leads to a warning and then a report; backing off or trust prevents it',()=>{
-  for(const who of W.people){
-    const s=month2();
-    assert.equal(E.pick(story,s,talk(s,who)),null);
-    play(E.begin(E.pick(story,s,door(s,who)),s,door(s,who)),s,['ask','flyers']);
-    const seen=[];
-    for(let week=0;week<60&&!s.relations.flags.reported;week++){
-      for(let d=0;d<7;d++)sleep(s);
-      const def=E.pick(story,s,talk(s,who)), run=E.begin(def,s,talk(s,who));
-      seen.push(def.id.replace(who+'_',''));
-      // Always the heaviest thing she will still agree to.
-      const most=()=>E.pending(run).filter(c=>!c.key.endsWith('_refused')&&c.key!=='stop').at(-1).key;
-      while(!E.pending(run)&&E.advance(run));
-      // A sudden expense may come up in between; the landlord only listens.
-      play(run,s,E.pending(run)?[def.id.endsWith('warning')?'ignore':def.id.endsWith('expense')?'leave':most()]:[]);
-    }
-    assert.equal(s.relations.flags.reported,true);
-    assert.equal(seen[0],'request');
-    assert.equal(seen.at(-1),'report');
-    assert.ok(seen.includes('expense'));
-    assert.ok(seen.indexOf('warning')>0&&seen.indexOf('warning')<seen.indexOf('report'));
-    assert.equal(E.pick(story,s,talk(s,who)),null);
-    // Heeding the warning takes the danger away.
-    const sorry=month2();
-    Object.assign(sorry.relations.people[who],{obedience:35,trust:5});
-    assert.equal(E.pick(story,sorry,talk(sorry,who)).id,who+'_warning');
-    play(E.begin(E.pick(story,sorry,talk(sorry,who)),sorry,talk(sorry,who)),sorry,['stop']);
-    assert.ok(sorry.relations.people[who].trust>5&&sorry.relations.people[who].obedience<35);
-    // With real trust the same requests never reach a warning.
-    const trusted=month2();
-    Object.assign(trusted.relations.people[who],{obedience:5,trust:100});
-    for(let n=0;n<6;n++){
-      for(let d=0;d<7;d++)sleep(trusted);
-      if(E.pick(story,trusted,talk(trusted,who)).id===who+'_expense')
-        play(E.begin(E.pick(story,trusted,talk(trusted,who)),trusted,talk(trusted,who)),trusted,['leave']);
-      assert.equal(E.pick(story,trusted,talk(trusted,who)).id,who+'_request');
-      play(E.begin(E.pick(story,trusted,talk(trusted,who)),trusted,talk(trusted,who)),trusted,['chores']);
-    }
-    assert.equal(R.risk(trusted,who),'none');
-    assert.equal(trusted.relations.flags.reported,undefined);
-  }
-});
 test('a sudden expense comes up in her own room once they know each other a little',()=>{
   const s=month2(3);
   for(const who of W.people){

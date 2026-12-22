@@ -10,7 +10,6 @@ const Leverage=(()=>{
   const tier=shame=>shame<=2?'low':shame===3?'mid':'high';
   // The face each kind of line is spoken with, unless the line names its own.
   const faces={open:'worried',cover:'flustered',lend:'neutral',leave:'neutral',ask:'worried',again:'worried',
-    offer:'neutral',accept:'bashful',decline:'neutral',
     low:'neutral',mid:'bashful',high:'bashful',refuse:'cold',relent:'neutral'};
   // Gives every resident line a face. With an outfit, she is seen wearing it on the last line.
   function posed(lines,face,outfit){
@@ -29,22 +28,7 @@ const Leverage=(()=>{
       return agree?[yes,no]:[yes];
     });
   }
-  // Her own way out, once she has him following her lead: she names the price and he pays.
-  // Accepting is a promise to come to her that night; the scene itself is <who>_her_price.
-  function offerChoice(who,lines,amount){
-    if(!lines.offer)return [];
-    return [{key:'hear',label:'（何か言いたげな彼女を待つ）',when:{sway:10},scene:[
-      ...posed(lines.offer.open.slice(0,-1),faces.offer),
-      {...(typeof lines.offer.open.at(-1)==='string'?{text:lines.offer.open.at(-1)}:lines.offer.open.at(-1)),face:faces.offer,choices:[
-        {key:'accept',label:'……わかりました。出します',cost:amount,
-          effects:[{type:'led'},{type:'promise',id:who+'_her_price',in:0,by:'her',what:lines.offer.what}],
-          scene:posed(lines.offer.accept,faces.accept)},
-        {key:'decline',label:'それは、受けられません',effects:[{type:'resisted'}],scene:posed(lines.offer.decline,faces.decline)}
-      ]}
-    ]}];
-  }
-  // A money trouble: pay for her, lend, leave it to her, ask for something in return,
-  // or let her make an offer of her own.
+  // A money trouble: pay for her, lend, leave it to her, or ask for something in return.
   function troubleEvent(who,voice,trouble,requests){
     const id=who+'_'+trouble.id, lines=trouble.lines[who];
     const amount=typeof trouble.amount==='number'?trouble.amount:trouble.amount[who];
@@ -59,8 +43,7 @@ const Leverage=(()=>{
         {key:'ask',label:'代わりに、頼みたいことがある',scene:[{id:id+'_request',text:voice.ask,face:faces.ask,choices:[
           ...requestChoices(who,voice,requests,true),
           {key:'never_mind',label:'……やっぱり、なんでもない',effects:leave.effects,scene:posed(lines.leave,faces.leave)}
-        ]}]},
-        ...offerChoice(who,lines,amount)
+        ]}]}
       ]}]
     };
   }

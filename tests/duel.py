@@ -38,6 +38,9 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(Quiet, directory=str(root))) 
     assert page.evaluate("conversation.event.def.id==='tamaki_duel_attack'")
     assert page.inner_text('#talk-kicker') == '誘惑'
     assert '理性 35' in page.inner_text('#duel-bar')
+    assert not page.is_visible('#close202')  # no walking out halfway
+    page.click('#next202')  # the line that leads up to her first move
+    assert 'tamaki-towel-door' in page.get_attribute('#illustration', 'src')
     labels = page.locator('#talk-choices button').all_inner_texts()
     assert labels == ['耐える（理性 −20）', 'かわして帰る（理性が足りない）', '誘いに乗る'], labels
     page.locator('#talk-choices button').nth(0).click()

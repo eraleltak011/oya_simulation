@@ -73,7 +73,7 @@ const Duel=(()=>{
   function yielded(who,v,p){
     const stage=Math.min(p.obey,stages.press-1);
     return [...(p.obey===0?said(v.accept,'worried'):[]),
-      {text:v.press[Math.min(stage,v.press.length-1)].yield,face:'bashful',cut:cut(who,'press',stage)},closing];
+      {...said([v.press[Math.min(stage,v.press.length-1)].yield],'bashful')[0],cut:cut(who,'press',stage)},closing];
   }
   // The choice to spend a credit on her poise. Out of credits before she yields, it ends there.
   function pressing(who,v,p,poise,credit,turn){
@@ -98,14 +98,18 @@ const Duel=(()=>{
   // She makes her moves one at a time. Each one he endures costs reason; at zero he cannot refuse.
   function attack(s,who,v){
     const p=view(s,who), stage=Math.min(p.pace,stages.attack-1), lines=v.attack[stage], cost=drain(p);
-    const fall=[{text:v.give[stage],face:'bashful',cut:cut(who,'attack',stage)},closing];
+    const fall=[{...said([v.give[stage]],'bashful')[0],cut:cut(who,'attack',stage)},closing];
+    // A move is a line, or a line with a picture and with lines that lead up to it (`before`).
+    const move=i=>{const {before=[],...line}=typeof lines[i]==='string'?{text:lines[i]}:lines[i];
+      return [said(before,'neutral'),{face:i?'bashful':'neutral',...line}];};
     const round=(i,left)=>{
       const after=left-cost;
       const endure={key:'endure',label:'耐える（理性 −'+cost+'）',
         duel:after<=0?[{type:'endure',amount:cost},{type:'give',forced:true}]:i===lines.length-1?[{type:'endure',amount:cost},{type:'held'}]:{type:'endure',amount:cost},
         scene:after<=0?[['大家','（……だめだ。もう、何も考えられない。）'],...fall]
           :i===lines.length-1?said(v.held,'neutral'):round(i+1,after)};
-      return [{text:lines[i],face:i?'bashful':'neutral',choices:[
+      const [before,line]=move(i);
+      return [...before,{...line,choices:[
         endure,
         {key:'dodge',label:left<50?'かわして帰る（理性が足りない）':'かわして帰る（理性 −10）',locked:left<50,duel:{type:'dodge'},scene:said(v.dodge,'neutral')},
         {key:'give',label:'誘いに乗る',duel:{type:'give'},scene:fall},
@@ -121,7 +125,7 @@ const Duel=(()=>{
   // if he holds a credit.
   function encounter(s,who,ctx,voices){
     const v=voices?.[who];
-    if(!v||s.relations?.flags?.reported)return null;
+    if(!v||(v.after&&!s.relations?.seen?.[v.after]))return null;
     const p=view(s,who), home=ctx.trigger==='talk'&&ctx.location===v.room;
     if(ctx.minute>=night&&ctx.day>=2&&p.met!==ctx.day&&(home||(ctx.trigger==='leave'&&p.pace>0)))return attack(s,who,v);
     if(ctx.minute===evening&&home&&p.credit>0&&p.pressed!==ctx.day)return press(s,who,v);

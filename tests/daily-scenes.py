@@ -28,7 +28,7 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(Quiet, directory=str(root))) 
     if page.locator('#intro').count() and page.is_visible('#intro'):
         page.click('#intro-skip')
     page.wait_for_function("teaKit && images.room")
-    page.evaluate("game.day=1;game.minute=1230;syncWorld();goTo('room',[200,300]);setSeated(true);talkResident('tamaki',false)")
+    page.evaluate("for(const id of ['tamaki_sale_rumor','ritsu_sale_rumor'])game.relations.seen[id]={count:1,last:0};game.day=1;game.minute=1230;syncWorld();goTo('room',[200,300]);setSeated(true);talkResident('tamaki',false)")
     assert page.evaluate("conversation.kind==='hello'")
     for _ in range(4):
         page.click('#next202')

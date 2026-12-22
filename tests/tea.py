@@ -91,7 +91,7 @@ def check(page, url):
     click("#close202")
     # The night ends; by midday she has left for work, so nobody answers the door.
     ev("advanceTime(240)")
-    assert ev("game.day===1 && World.slot(game).id==='morning'")
+    assert ev("for(const id of ['tamaki_sale_rumor','ritsu_sale_rumor'])game.relations.seen[id]={count:1,last:0};game.day===1 && World.slot(game).id==='morning'")
     ev("passTime()")
     page.wait_for_function("schedule.tamaki.room===null", timeout=9000)
     assert ev("room==='hall' && !teaRoom && !seated && mapZoom===1")

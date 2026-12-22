@@ -41,6 +41,7 @@ call202.addEventListener('close',()=>{
   $('#notice').textContent+='　ここを離れると'+(next?next.name:'翌朝')+'になります。';
 });
 markTalk();
+call202.addEventListener('cancel',e=>{if(close202.hidden)e.preventDefault();});
 
 // A resident who is at home may stop the landlord as he leaves for the night.
 // Returns true when a scene started; the night then passes once the dialog closes.
@@ -63,6 +64,8 @@ function leaveTalk(){
 function duelBar(){
   const bar=$('#duel-bar'), event=conversation?.event;
   bar.hidden=!event?.def.duel;
+  // Such a scene cannot be walked out of halfway: slipping away is one of its choices.
+  close202.hidden=!bar.hidden&&(event.index<event.beats.length-1||!!Events.pending(event));
   if(bar.hidden)return;
   const s=conversation.state??game, p=Duel.view(s,event.cast[0]);
   bar.textContent='理性 '+Duel.reason(s)+'　｜　余裕 '+p.poise+'　貸し '+p.credit+'　痴女 '+p.pace+'　服従 '+p.obey;
