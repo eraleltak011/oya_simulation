@@ -9,8 +9,8 @@ const relationshipEvents=[
     cast:['tamaki'],
     conditions:{trigger:'talk',memory:{type:'served',ago:1}},
     scene:[
-      {text:'昨日のお茶、ごちそうさま！　……でね、大家さん。ひとつ白状して？',act:'teacup',cg:'events/tamaki-yesterdays-tea.webp',cgAlt:'ソファで湯のみを口元に寄せ、こちらを見て微笑む環'},
-      {text:'私のだけ、濃く淹れたでしょ。……気を引きたかったの？　それとも、手が震えた？',cg:'events/tamaki-yesterdays-tea.webp',cgAlt:'ソファで湯のみを口元に寄せ、こちらを見て微笑む環',choices:[
+      {text:'昨日のお茶、ごちそうさま！　……でね、大家さん。ひとつ白状して？',act:'teacup',cg:'events/tamaki-yesterdays-tea.webp',cgAlt:'湯のみを両手で包み、こちらに笑いかける環'},
+      {text:'私のだけ、濃く淹れたでしょ。……気を引きたかったの？　それとも、手が震えた？',cg:'events/tamaki-yesterdays-tea.webp',cgAlt:'湯のみを両手で包み、こちらに笑いかける環',choices:[
         {key:'on_purpose',label:'環さんの好みかと思って',effects:[{type:'moment'}],scene:[
           'えっ。私、濃いのが好きだなんて、一度も言ってないのに。',
           ['大家','いつも窓際で、冷めるまでゆっくり飲んでいるので'],
@@ -107,9 +107,9 @@ effects:[
     conditions:{trigger:['talk','door'],risk:'warning'},
     priority:20,repeatable:true,cooldown:7,
     scene:[
-      {text:'大家さん。ちょっと、いい？　今日は笑わないで聞いてほしいの。',face:'cold',cg:'events/tamaki-warning.webp',cgAlt:'腕を組んで、笑わずにこちらを見据える環'},
-      {text:'家賃のことで弱いのは私よ。でも、あなたがしていることには、名前があるの。',face:'worried',cg:'events/tamaki-warning.webp',cgAlt:'腕を組んで、笑わずにこちらを見据える環'},
-      {text:'これ以上続くなら、私は相談に行くわ。……脅しじゃなくて、お願いよ。',face:'cold',cg:'events/tamaki-warning.webp',cgAlt:'腕を組んで、笑わずにこちらを見据える環',choices:[
+      {text:'大家さん。ちょっと、いい？　今日は笑わないで聞いてほしいの。',face:'cold',cg:'events/tamaki-warning.webp',cgAlt:'201号室の扉に手をかけ、笑わずにこちらを見る環'},
+      {text:'家賃のことで弱いのは私よ。でも、あなたがしていることには、名前があるの。',face:'worried',cg:'events/tamaki-warning.webp',cgAlt:'201号室の扉に手をかけ、笑わずにこちらを見る環'},
+      {text:'これ以上続くなら、私は相談に行くわ。……脅しじゃなくて、お願いよ。',face:'cold',cg:'events/tamaki-warning.webp',cgAlt:'201号室の扉に手をかけ、笑わずにこちらを見る環',choices:[
         {key:'stop',label:'……すみませんでした。もう二度としません',effects:[{type:'relented'},{type:'honesty'}],scene:[
           {text:'ええ。その言葉、覚えておくわね。',face:'cold'}
         ]},
