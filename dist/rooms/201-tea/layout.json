@@ -52,16 +52,16 @@
       "z": 20,
       "when": "tamaki-seated",
       "sourceSize": [
-        112,
-        212
+        136,
+        248
       ],
       "scale": [
         1,
         2
       ],
       "anchor": [
-        56,
-        128
+        68,
+        146
       ],
       "position": [
         146.5,

@@ -212,7 +212,7 @@ function cameraTick(dt){
  camera.x+=(x-camera.x)*gain;camera.y+=(y-camera.y)*gain;
  camera.ready=true;
 }
-const paths={river:'river.webp',bordeauxWalk:'tamaki-bordeaux-walk-fine.webp?v=style1',ritsuBlackWalk:'ritsu-black-walk-fine.webp?v=style1',hall:'apartment-hall.png',landlord:'landlord-walk.png?v=style1',landlordHeads:'landlord-heads.webp',ritsu:'room-202.png',ritsuSprite:'ritsu-walk.png?v=casual2',room:'room-spacious.png',entry:'entry-pixel.png',roomRegular:'room-regular.png',entryRegular:'entry-regular.png',chibiVert:'chibi-vert.png',chibiFront:'chibi-front-v3.png',chibiKnit:'chibi-knit-walk.png?v=style1',chibiHoriz:'chibi-horiz.png',chibiLace:'chibi-lace.png',chibiLaceWalk:'chibi-lacewalk.png',chibiLaceFront:'lace-detail-front.png',chibiLaceSide:'lace-detail-side.png',chibiLaceBack:'lace-detail-back.png',pose:'pose-sheet.png',poseExtra:'pose-evening.png',front:'front.png',side:'side.png',back:'back.png',lace:'lace.png',lacewalk:'lacewalk.png'};
+const paths={river:'river.webp',bordeauxWalk:'tamaki-bordeaux-walk-fine.webp?v=style1',ritsuBlackWalk:'ritsu-black-walk-fine.webp?v=style1',hall:'apartment-hall.png',landlord:'landlord-walk.png?v=style1',landlordHeads:'landlord-heads.webp',ritsu:'room-202.png',ritsuSprite:'ritsu-walk.png?v=casual2',room:'room-spacious.png',entry:'entry-pixel.png',roomRegular:'room-regular.png',entryRegular:'entry-regular.png',chibiVert:'chibi-vert.png',chibiFront:'chibi-front-v3.png',chibiKnit:'chibi-knit-walk.png?v=casual2',chibiHoriz:'chibi-horiz.png',chibiLace:'chibi-lace.png',chibiLaceWalk:'chibi-lacewalk.png',chibiLaceFront:'lace-detail-front.png',chibiLaceSide:'lace-detail-side.png',chibiLaceBack:'lace-detail-back.png',pose:'pose-sheet.png',poseExtra:'pose-evening.png',front:'front.png',side:'side.png',back:'back.png',lace:'lace.png',lacewalk:'lacewalk.png'};
 const pendingImages=new Map();
 function requestImage(k){
  if(images[k])return Promise.resolve(images[k]);
@@ -344,7 +344,7 @@ function goTo(destination,spawn=layout[destination].spawn,dir=p.dir){
  visit.hidden=apartment||room!=='entry';$('#showposes').hidden=apartment||room==='ritsu';
 }
 const residents={
- tamaki:{label:'環（仮）',number:'201',portrait:'tamaki-portrait.png',alt:'白ニットに金の耳飾りをつけた環',room:'room',sprite:'chibiKnit',
+ tamaki:{label:'環（仮）',number:'201',portrait:'tamaki-portrait.png',alt:'ボルドーのカーディガンに金の耳飾りをつけた環',room:'room',sprite:'chibiKnit',
   entry:[325,404],hall:[161,208],
   lines:{"door": ["はあい。……あら、新しい大家さん。そんなにかしこまらなくていいのよ。", "ふふ。挨拶だけで帰るつもりだった？　お茶、もう二つ淹れちゃったわ。"], "hello": ["そこに座るの？　そっちはいつも荷物を置いてる椅子よ。", ["大家", "あ、じゃあ……隣に座ってもいいですか？"], "ふふ。隣に座ってなんて、言ってないわよ。", "……でも、こっちの湯のみはあなたの。熱いから、ゆっくりね。"]}},
  ritsu:{label:'律（仮）',number:'202',portrait:'ritsu-portrait.png',alt:'外ハネの黒髪に銀のピアスをつけた律',room:'ritsu',sprite:'ritsuSprite',

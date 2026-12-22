@@ -57,7 +57,7 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(Quiet, directory=str(root))) 
         phone:await measure(phone.image,phone,84)};
     }""")
     tamaki = portraits['tamaki']
-    assert tamaki == {'top': -118, 'bottom': 84, 'head': 92}, tamaki
+    assert tamaki == {'top': -132, 'bottom': 84, 'head': 92}, tamaki
     for frame in portraits['sip'] + portraits['cross']:
         assert (frame['top'], frame['bottom']) == (tamaki['top'], tamaki['bottom']), frame
         assert abs(frame['head'] - tamaki['head']) <= 2, frame

@@ -23,7 +23,7 @@ test('201 composites preserve the supplied 2x anchors, armrests and two cups', (
   ]);
   assert.deepEqual(empty.slice(-2), [['teacup.webp',142,308,13,11], ['teacup.webp',190,308,13,11]]);
   const solo = empty.slice();
-  solo.splice(2,0,['tamaki-seat.webp',118.5,168,56,106]);
+  solo.splice(2,0,['tamaki-seat.webp',112.5,159,68,124]);
   assert.deepEqual(render('solo'),solo);
   const pair = solo.slice();
   pair.splice(3,0,['landlord-seat.webp',177,171,40,102.5]);
