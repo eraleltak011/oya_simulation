@@ -86,16 +86,16 @@
       "z": 20,
       "when": "ritsu-resting",
       "sourceSize": [
-        84,
-        139
+        120,
+        164
       ],
       "scale": [
         1,
         2
       ],
       "anchor": [
-        42,
-        30
+        60,
+        46
       ],
       "position": [
         62,
