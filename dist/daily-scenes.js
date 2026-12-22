@@ -8,16 +8,16 @@ const dailyScenes=[
     scene:[
       {text:'あら、大家さん。そこ、足元気をつけて。いま水やったばっかりなの。',face:'neutral',cg:'events/tamaki-balcony-flower.webp',cgAlt:'201号室の前の鉢植えに水をやる環'},
       ['大家','きれいな花ですね。環さんがいつも世話を？'],
-      {text:'そう。毎朝顔を見てるとね、葉っぱ一枚でも、元気ないのがわかるのよ。',face:'neutral',choices:[
+      {text:'そう。毎朝顔を見てるとね、葉っぱ一枚でも、元気ないのがわかるのよ。……人も同じ。あなた、昨日あんまり寝てないでしょ。',face:'neutral',choices:[
         {key:'help',label:'重そうですね。じょうろ、持ちましょうか',effects:[{type:'kindness'}],scene:[
-          {text:'ふふ、じゃあお願い。そんな大事そうに持つものでもないのに。',face:'neutral'},
+          {text:'ふふ、じゃあお願い。……そんなに大事そうに持って。壊れものみたいに扱うのね。',face:'neutral'},
           ['大家','こぼしたら申し訳ないと思って。'],
-          {text:'そういう顔、可愛いわね。……あら、じょうろは褒めてないわよ？',face:'bashful'}
+          {text:'赤くなった。可愛い。……あら、じょうろを褒めたんじゃないわよ？',face:'bashful'}
         ]},
         {key:'flower',label:'今度、花の名前を教えてください',effects:[{type:'moment'}],scene:[
-          {text:'いいわよ。覚えたら、次に咲いたとき、ちゃんと気づいてね。',face:'neutral'},
+          {text:'いいわよ、教えてあげる。……そのかわり、次に咲いたら、私より先に気づいてね。',face:'neutral'},
           ['大家','じゃあ、毎日通るときに見ておきます。'],
-          {text:'ふふ。楽しみが一つ増えたわね。私も。',face:'neutral'}
+          {text:'ふふ。毎日、私の部屋の前で足を止めるのね。……悪くないわ。',face:'neutral'}
         ]}
       ]}
     ]
@@ -28,18 +28,18 @@ const dailyScenes=[
     conditions:{trigger:'door',location:'hall',day:{min:3},time:'19:00-22:30'}, priority:-2,
     scene:[
       ['大家','（回覧板を届けに、201号室の呼び鈴を押した。……中から、ぱたぱたと足音がする。）'],
-      {text:'はあい。……あら、大家さん。ごめんね、こんな格好で。',portrait:'events/tamaki-towel-face.webp',alt:'湯上がりにバスタオルを巻いた環',cg:'events/tamaki-towel-door.webp',cgAlt:'扉の陰からバスタオル姿で顔を出す環'},
+      {text:'はあい。……あら、大家さん。ごめんね、こんな格好で。……なんて。悪いと思ってる顔に見える？',portrait:'events/tamaki-towel-face.webp',alt:'湯上がりにバスタオルを巻いた環',cg:'events/tamaki-towel-door.webp',cgAlt:'扉の陰からバスタオル姿で顔を出す環'},
       ['大家','す、すみません。回覧板を……出直します。'],
-      {text:'いいのよ、受け取るだけだもの。……ふふ。大家さん、どこ見て話してるの？',portrait:'events/tamaki-towel-face.webp',alt:'湯上がりにバスタオルを巻いた環',cg:'events/tamaki-towel-door.webp',cgAlt:'扉の陰からバスタオル姿で顔を出す環',choices:[
+      {text:'いいのよ、受け取るだけだもの。……ふふ。ねえ、さっきから目が忙しいわね。どこ見て話してるの？',portrait:'events/tamaki-towel-face.webp',alt:'湯上がりにバスタオルを巻いた環',cg:'events/tamaki-towel-door.webp',cgAlt:'扉の陰からバスタオル姿で顔を出す環',choices:[
         {key:'look_away',label:'目をそらして回覧板を渡す',effects:[{type:'kindness'}],scene:[
-          {text:'あら、紳士。……ちょっとくらい見てくれないと、それはそれで張り合いがないんだけど。',portrait:'events/tamaki-towel-face.webp',alt:'湯上がりにバスタオルを巻いた環',cg:'events/tamaki-towel-door.webp',cgAlt:'扉の陰からバスタオル姿で顔を出す環'},
+          {text:'あら、紳士。……つまらないわね。せっかく、タオル一枚で出てきてあげたのに。',portrait:'events/tamaki-towel-face.webp',alt:'湯上がりにバスタオルを巻いた環',cg:'events/tamaki-towel-door.webp',cgAlt:'扉の陰からバスタオル姿で顔を出す環'},
           ['大家','からかわないでください。'],
-          {text:'回覧板、ありがとう。湯冷めする前に閉めるわね。……おやすみ、大家さん。',portrait:'events/tamaki-towel-face.webp',alt:'湯上がりにバスタオルを巻いた環',cg:'events/tamaki-towel-door.webp',cgAlt:'扉の陰からバスタオル姿で顔を出す環'}
+          {text:'回覧板、ありがとう。湯冷めする前に閉めるわね。……今夜、思い出して眠れなくなっても知らないから。おやすみ。',portrait:'events/tamaki-towel-face.webp',alt:'湯上がりにバスタオルを巻いた環',cg:'events/tamaki-towel-door.webp',cgAlt:'扉の陰からバスタオル姿で顔を出す環'}
         ]},
         {key:'honest',label:'「……見とれていました」',effects:[{type:'moment'}],scene:[
-          {text:'……正直ね。そういうとこ、嫌いじゃないわ。',portrait:'events/tamaki-towel-face.webp',alt:'湯上がりにバスタオルを巻いた環',cg:'events/tamaki-towel-door.webp',cgAlt:'扉の陰からバスタオル姿で顔を出す環'},
+          {text:'……正直ね。そういう目で見られるの、嫌いじゃないわ。',portrait:'events/tamaki-towel-face.webp',alt:'湯上がりにバスタオルを巻いた環',cg:'events/tamaki-towel-door.webp',cgAlt:'扉の陰からバスタオル姿で顔を出す環'},
           ['大家','失礼しました。……石けんの匂いがして、つい。'],
-          {text:'ふふ。続きは、ちゃんと服を着てるときにね。……おやすみ。',portrait:'events/tamaki-towel-face.webp',alt:'湯上がりにバスタオルを巻いた環',cg:'events/tamaki-towel-door.webp',cgAlt:'扉の陰からバスタオル姿で顔を出す環'}
+          {text:'ふふ。でも、今夜はここまで。おあずけよ。……いい子でおやすみなさい。',portrait:'events/tamaki-towel-face.webp',alt:'湯上がりにバスタオルを巻いた環',cg:'events/tamaki-towel-door.webp',cgAlt:'扉の陰からバスタオル姿で顔を出す環'}
         ]}
       ]}
     ]
@@ -52,21 +52,21 @@ const dailyScenes=[
       ['大家','（お茶のあと。環さんが、ふいに湯のみを置いた。）'],
       {text:'ねえ、大家さん。この前の夜、玄関で……どこ見てたか、覚えてる？'},
       ['大家','……忘れられるわけがないです。'],
-      {text:'ふふ。正直な人には、ご褒美をあげないとね。……こっち、おいで。'},
+      {text:'ふふ。おあずけ、ちゃんと守れたものね。いい子には、ご褒美。……こっち、おいで。'},
       {text:'ほら。今日はちゃんと服、着てるでしょ？　……中まで見せないとは、言ってないけど。',portrait:'events/tamaki-bedroom-face.webp',alt:'寝室で微笑む環',cg:'events/tamaki-bedroom-tease.webp',cgAlt:'寝室でインナーをたくし上げ、黒いレースの下着を見せる環'},
-      {text:'……どうしたの、固まって。',portrait:'events/tamaki-bedroom-face.webp',alt:'寝室で微笑む環',cg:'events/tamaki-bedroom-tease.webp',cgAlt:'寝室でインナーをたくし上げ、黒いレースの下着を見せる環',choices:[
+      {text:'……どうしたの、固まって。見たかったんでしょ？　好きなだけ、どうぞ。',portrait:'events/tamaki-bedroom-face.webp',alt:'寝室で微笑む環',cg:'events/tamaki-bedroom-tease.webp',cgAlt:'寝室でインナーをたくし上げ、黒いレースの下着を見せる環',choices:[
         {key:'gaze',label:'「……きれいです」と目を離さない',effects:[{type:'moment'}],scene:[
-          {text:'……そう、まっすぐ言うのね。年上をからかわないの。',portrait:'events/tamaki-bedroom-face.webp',alt:'寝室で微笑む環',cg:'events/tamaki-bedroom-tease.webp',cgAlt:'寝室でインナーをたくし上げ、黒いレースの下着を見せる環'},
+          {text:'……まっすぐ言うのね。そういう台詞、いつもは私が言わせる側なのに。',portrait:'events/tamaki-bedroom-face.webp',alt:'寝室で微笑む環',cg:'events/tamaki-bedroom-tease.webp',cgAlt:'寝室でインナーをたくし上げ、黒いレースの下着を見せる環'},
           ['大家','からかっていません。'],
-          {text:'知ってる。だから困るのよ。……嬉しくて。',portrait:'events/tamaki-bedroom-face.webp',alt:'寝室で微笑む環',cg:'events/tamaki-bedroom-tease.webp',cgAlt:'寝室でインナーをたくし上げ、黒いレースの下着を見せる環'}
+          {text:'知ってる。……参ったわね。私のほうが、熱くなってきちゃった。',portrait:'events/tamaki-bedroom-face.webp',alt:'寝室で微笑む環',cg:'events/tamaki-bedroom-tease.webp',cgAlt:'寝室でインナーをたくし上げ、黒いレースの下着を見せる環'}
         ]},
         {key:'look_away',label:'思わず目をそらす',effects:[{type:'kindness'}],scene:[
-          {text:'あら、今さら。……いいのよ。見せたくて見せてるんだから。',portrait:'events/tamaki-bedroom-face.webp',alt:'寝室で微笑む環',cg:'events/tamaki-bedroom-tease.webp',cgAlt:'寝室でインナーをたくし上げ、黒いレースの下着を見せる環'},
+          {text:'あら、今さら。……いいのよ。あなたに見せたくて、選んできたんだから。',portrait:'events/tamaki-bedroom-face.webp',alt:'寝室で微笑む環',cg:'events/tamaki-bedroom-tease.webp',cgAlt:'寝室でインナーをたくし上げ、黒いレースの下着を見せる環'},
           ['大家','……心臓に悪いです。'],
           {text:'ふふ。こっち向いて。逃げる人には、続き、あげないわよ。',portrait:'events/tamaki-bedroom-face.webp',alt:'寝室で微笑む環',cg:'events/tamaki-bedroom-tease.webp',cgAlt:'寝室でインナーをたくし上げ、黒いレースの下着を見せる環'}
         ]}
       ]},
-      {text:'続きは、灯りを消してからね。',portrait:'events/tamaki-bedroom-face.webp',alt:'寝室で微笑む環',cg:'events/tamaki-bedroom-tease.webp',cgAlt:'寝室でインナーをたくし上げ、黒いレースの下着を見せる環'},
+      {text:'続きは、灯りを消してから。……今夜は、帰さないわよ。',portrait:'events/tamaki-bedroom-face.webp',alt:'寝室で微笑む環',cg:'events/tamaki-bedroom-tease.webp',cgAlt:'寝室でインナーをたくし上げ、黒いレースの下着を見せる環'},
       ['大家','（灯りが落ちる。——そこから先は、二人だけの話だ。）']
     ]
   },
@@ -80,9 +80,9 @@ const dailyScenes=[
       {text:'正解。隣の人には郵便局って言われて、ちょっと自信なくしてたの。',face:'bashful'},
       {text:'今度は人も描いてみようと思って。大家さん、モデルになってくれる？',face:'neutral',choices:[
         {key:'model',label:'僕でよければ',scene:[
-          {text:'ふふ、そんなに背筋伸ばさなくていいのに。いつもの大家さんが描きたいの。',face:'neutral'},
+          {text:'ふふ、そんなに背筋伸ばさなくていいのに。いつものあなたでいいの。……じっと見つめられるの、慣れてないのね。',face:'neutral'},
           ['大家','いつもより環さんが近いので、難しいです。'],
-          {text:'じゃあ、それも絵に描いとかないとね。',face:'bashful'}
+          {text:'あら、まだ近づけるわよ？　……ふふ、その顔。それも描いとかないとね。',face:'bashful'}
         ]},
         {key:'draw_together',label:'一緒に描きませんか',scene:[
           {text:'いいわね。じゃあ同じ景色を描いて、あとで交換しましょ。',face:'neutral'},
@@ -102,7 +102,7 @@ const dailyScenes=[
       ['大家','足音で、ですか。'],
       {text:'そう。この階段、あなただけ二段目でちょっと止まるのよ。気づいてなかった？',cg:'events/tamaki-door-wave.webp',cgAlt:'201号室の扉を開けて、片手を小さく振る環'},
       ['大家','……全然。'],
-      {text:'だから最近、呼び鈴が鳴る前に手が動いちゃって。……内緒よ。こういうのは、気づかれないうちが楽しいんだから。',cg:'events/tamaki-door-wave.webp',cgAlt:'201号室の扉を開けて、片手を小さく振る環'}
+      {text:'だから最近、呼び鈴が鳴る前に手が動いちゃって。……待たされるのは嫌いなの。待たせるのは、好きだけど。',cg:'events/tamaki-door-wave.webp',cgAlt:'201号室の扉を開けて、片手を小さく振る環'}
     ],
     effects:[{type:'moment'}]
   },
@@ -114,14 +114,14 @@ const dailyScenes=[
       ['大家','蝶番のねじがゆるんでいますね。'],
       {text:'やっぱり。古いから、だましだまし使ってたんだけど。……どうしたらいい？',cg:'events/tamaki-cabinet-hinge.webp',cgAlt:'戸棚の扉を押さえて、ゆるんだ蝶番を指さす環',choices:[
         {key:'fix',label:'いま直します。ドライバーを取ってきます',effects:[{type:'kindness'}],scene:[
-          {text:'あら、頼もしい。……そんな近くで見るなら、中まで片づけとけばよかった。',cg:'events/tamaki-cabinet-hinge.webp',cgAlt:'戸棚の扉を押さえて、ゆるんだ蝶番を指さす環'},
+          {text:'あら、頼もしい。……そんな近くで覗くの？　女の戸棚の中なんて、下着の引き出しと同じよ。',cg:'events/tamaki-cabinet-hinge.webp',cgAlt:'戸棚の扉を押さえて、ゆるんだ蝶番を指さす環'},
           ['大家','見ていません。ねじだけです。'],
           {text:'ふふ。はい、まっすぐになった。お礼に、とっておきの缶、開けるわね。この戸棚の、いちばん奥のお茶よ。',cg:'events/tamaki-cabinet-hinge.webp',cgAlt:'戸棚の扉を押さえて、ゆるんだ蝶番を指さす環'}
         ]},
         {key:'pro',label:'傷めたくないので、業者を手配します',effects:[{type:'honesty'}],scene:[
           {text:'あら、大事にしてくれるのね。この戸棚、ずいぶん長く使ってるの。',cg:'events/tamaki-cabinet-hinge.webp',cgAlt:'戸棚の扉を押さえて、ゆるんだ蝶番を指さす環'},
           ['大家','それなら、なおさら慣れた人に任せましょう。'],
-          {text:'うん、お願い。……自分でやるって言わないとこ、正直でいいわ。',cg:'events/tamaki-cabinet-hinge.webp',cgAlt:'戸棚の扉を押さえて、ゆるんだ蝶番を指さす環'}
+          {text:'うん、お願い。……見栄を張らない男って、案外いないのよ。気に入ったわ。',cg:'events/tamaki-cabinet-hinge.webp',cgAlt:'戸棚の扉を押さえて、ゆるんだ蝶番を指さす環'}
         ]}
       ]}
     ]
@@ -131,9 +131,9 @@ const dailyScenes=[
     id:'tamaki_sofa_feet', title:'歩き疲れた夜', cast:['tamaki'],
     conditions:{trigger:'talk',location:'room',time:'18:00-23:30',stage:['close','crush','dating']}, priority:2,
     scene:[
-      {text:'今日は一日歩きどおしだったの。……ねえ大家さん、そこに座ったついでに、足を貸してくれない？'},
+      {text:'今日は一日歩きどおしだったの。……ねえ大家さん、その手、ちょっと貸してくれない？'},
       ['大家','貸す、というのは。'],
-      {text:'こういうこと。……あら、嫌なら蹴ったりしないから、逃げてもいいのよ。',cg:'events/tamaki-sofa-feet.webp',cgAlt:'ソファにもたれて足をあずけ、微笑む環'},
+      {text:'こういうこと。……ふふ、女の足を膝にのせられたの、初めて？　嫌なら逃げてもいいのよ。',cg:'events/tamaki-sofa-feet.webp',cgAlt:'ソファにもたれて足をあずけ、微笑む環'},
       ['大家','……このあたりですか。'],
       {text:'ん……そこ。上手ね。誰に教わったの？',cg:'events/tamaki-sofa-feet.webp',cgAlt:'ソファにもたれて足をあずけ、微笑む環',choices:[
         {key:'only_you',label:'「初めてです。痛かったら言ってください」',effects:[{type:'moment'}],scene:[
@@ -144,7 +144,7 @@ const dailyScenes=[
         {key:'tickle',label:'黙って足の裏をくすぐる',effects:[{type:'kindness'}],scene:[
           {text:'ちょ、っと……！　だめ、そこは反則。',cg:'events/tamaki-sofa-feet.webp',cgAlt:'ソファにもたれて足をあずけ、微笑む環'},
           ['大家','弱点があるんですね。'],
-          {text:'……覚えてなさいよ。今の顔を見たのは、あなただけなんだから。',cg:'events/tamaki-sofa-feet.webp',cgAlt:'ソファにもたれて足をあずけ、微笑む環'}
+          {text:'……覚えてなさいよ。倍にして、仕返ししてあげるから。',cg:'events/tamaki-sofa-feet.webp',cgAlt:'ソファにもたれて足をあずけ、微笑む環'}
         ]}
       ]}
     ]
@@ -169,9 +169,9 @@ const dailyScenes=[
     scene:[
       {text:'あら、大家さん。外、降ってきたみたいよ。',face:'neutral'},
       ['大家','傘、持ってきてないんですか？'],
-      {text:'一本あるわ。……あなたが入る場所も空けといたけど。',face:'neutral'},
+      {text:'一本あるわ。……あなたの分、空けてあるわよ。入りたいって顔してる。',face:'neutral'},
       ['大家','それだと環さんの肩が濡れます。'],
-      {text:'じゃあ、もうちょっとこっち来て。私が濡れたら、あなたのせいよ。',face:'bashful'},
+      {text:'もっとこっち。……腰、抱いてもいいのよ？　私が濡れたら、あなたのせいなんだから。',face:'bashful'},
       ['大家','その言い方、ずるいです。'],
       {text:'ふふ。ちゃんと隣に来てくれたから、今日は許してあげる。',face:'neutral'}
     ],
