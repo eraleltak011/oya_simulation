@@ -52,3 +52,40 @@ function finishEvent(){
   const reactions=Events.finish(conversation.event,conversation.state??game);
   if(reactions)reportEvent(reactions);
 }
+
+// Plays a resident's short movement in the talk frame. The sheet is cut into frames once;
+// a newer line cancels whatever is still playing.
+const actFrames=new Map();
+let actTurn=0;
+function actSheet(who,name){
+  const file='actions/'+who+'/'+name+'.webp';
+  if(!actFrames.has(file))actFrames.set(file,new Promise(done=>{
+    const sheet=new Image(),count=residentActs[who][name].ms.length;
+    sheet.onload=()=>{
+      const w=sheet.naturalWidth/count,h=sheet.naturalHeight,cut=document.createElement('canvas');
+      cut.width=w;cut.height=h;
+      const g=cut.getContext('2d');
+      done(Array.from({length:count},(_,i)=>{g.clearRect(0,0,w,h);g.drawImage(sheet,-i*w,0);return cut.toDataURL();}));
+    };
+    sheet.onerror=()=>done(null);
+    sheet.src=file;
+  }));
+  return actFrames.get(file);
+}
+function showAct(event){
+  const turn=++actTurn,act=event&&Events.act(event),spec=act&&residentActs[act.who]?.[act.name];
+  if(!spec||(!act.fresh&&!spec.hold))return;
+  actSheet(act.who,act.name).then(frames=>{
+    if(!frames||turn!==actTurn)return;
+    const idle=document.getElementById('talk-portrait').getAttribute('src');
+    const show=src=>{const img=document.getElementById('talk-portrait');
+      if(src.startsWith('data:'))img.dataset.act=act.name;else delete img.dataset.act;img.src=src;};
+    if(!act.fresh){show(frames.at(-1));return;}
+    const step=i=>{
+      if(turn!==actTurn)return;
+      if(i===frames.length){if(!spec.hold)show(idle);return;}
+      show(frames[i]);setTimeout(step,spec.ms[i],i+1);
+    };
+    step(0);
+  });
+}

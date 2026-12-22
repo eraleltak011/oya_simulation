@@ -1,7 +1,7 @@
 'use strict';
 // Event data. Adding an object here is enough to add an event; see docs/relationships-guide.md.
 // A line is a string (the first cast member speaks), ['大家', '…'] for the landlord,
-// or {who, text, portrait, alt, cg, cgAlt, when, choices}.
+// or {who, text, portrait, alt, cg, cgAlt, when, choices, face, outfit, act}.
 const relationshipEvents=[
   {
     id:'tamaki_yesterdays_tea',
@@ -9,7 +9,7 @@ const relationshipEvents=[
     cast:['tamaki'],
     conditions:{trigger:'talk',memory:{type:'served',ago:1}},
     scene:[
-      '昨日のお茶、ごちそうさま。……ねえ、ひとつ訊いてもいい？',
+      {text:'昨日のお茶、ごちそうさま。……ねえ、ひとつ訊いてもいい？',act:'teacup'},
       {text:'私のだけ、少し濃く淹れたでしょう。あれは、わざと？',choices:[
         {key:'on_purpose',label:'環さんの好みかと思って',effects:[{type:'moment'}],scene:[
           'あら。私、濃いのが好きだなんて言ったかしら。',
@@ -30,7 +30,7 @@ const relationshipEvents=[
     cast:['ritsu'],
     conditions:{trigger:'shift',location:'mart'},
     scene:[
-      'あ、今日のレジ、大家さんだ。ラッキー。',
+      {text:'あ、今日のレジ、大家さんだ。ラッキー。',act:'wave'},
       {text:'ねえ、大家さぁん。からあげ、いちばん大きいの選んで？　……この顔で頼んだら、聞いてくれるでしょ。',choices:[
         {key:'yes',label:'……一番大きいの、こっちです',effects:[{type:'kindness'}],scene:[
           'やった。ほんとに選んでくれるんだ。',
@@ -49,9 +49,9 @@ const relationshipEvents=[
     cast:['ritsu'],
     conditions:{trigger:'talk',seen:['ritsu_small_favor']},
     scene:[
-      {text:'あ、大家さん。こないだの「一番大きいの」、ほんとに大きかったよ。',when:{knows:{fact:'ritsu_small_favor',value:'yes'}}},
+      {text:'あ、大家さん。こないだの「一番大きいの」、ほんとに大きかったよ。',act:'wave',when:{knows:{fact:'ritsu_small_favor',value:'yes'}}},
       {text:'大家さんって、私が頼むとだいたい聞いてくれるよね。……覚えとこ。',when:{knows:{fact:'ritsu_small_favor',value:'yes'}}},
-      {text:'あ、まじめな店員さんだ。今日は仕事中じゃないよね？',when:{knows:{fact:'ritsu_small_favor',value:'no'}}},
+      {text:'あ、まじめな店員さんだ。今日は仕事中じゃないよね？',act:'wave',when:{knows:{fact:'ritsu_small_favor',value:'no'}}},
       {text:'じゃあ今日こそ、おねだり聞いてもらお。……ちょっとだけ遠回りして帰ろ、ってだけなんだけど。',when:{knows:{fact:'ritsu_small_favor',value:'no'}}}
     ]
   },

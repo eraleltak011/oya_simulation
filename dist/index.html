@@ -115,6 +115,7 @@
 <script src="bed-room.js"></script>
 <script src="relationships.js"></script>
 <script src="events.js"></script>
+<script src="acts.js"></script>
 <script src="relationship-scenes.js"></script>
 <script src="daily-scenes.js"></script>
 <script src="leverage.js"></script>
@@ -473,6 +474,7 @@ function updateTalk(){
  // In an event the portrait and name follow whoever is speaking.
  const speaker=event?residents[Events.speaker(event)]:r;
  setTalkImage('talk-portrait',beat.portrait??(event&&Events.figure(event))??speaker.portrait,beat.alt??speaker.alt);
+ showAct(event);
  setTalkImage('illustration',beat.cg??event?.def.cg,beat.cgAlt??event?.def.cgAlt??'');
  call202.dataset.speaker=player?'player':'resident';
  $('#ritsu-name').textContent=player?beat[0]:speaker.label;

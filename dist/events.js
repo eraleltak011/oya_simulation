@@ -96,7 +96,7 @@ const Events=(()=>{
   }
   // True when any line of the event, including the lines after a choice, names a face or outfit.
   const posed=beats=>(beats??[]).some(b=>!Array.isArray(b)&&typeof b==='object'
-    &&(b.face||b.outfit||(b.choices??[]).some(c=>posed(c.scene))));
+    &&(b.face||b.outfit||b.act||(b.choices??[]).some(c=>posed(c.scene))));
   function begin(def,s,ctx){
     const run={def,cast:castOf(def),standing:posed(def.scene),index:0,committed:false,done:false,answered:new Set(),
       ctx:{...ctx}};
@@ -128,6 +128,15 @@ const Events=(()=>{
       if(!Array.isArray(b))return 'standing/'+(b.who??run.cast[0])+'/'+(b.outfit??b.face??'neutral')+'.png';
     }
     return 'standing/'+run.cast[0]+'/neutral.png';
+  }
+  // The movement to show with the current line: {who, name, fresh}. fresh is true on the line
+  // that names it, so it plays once; while the landlord answers, a held pose stays as it ended.
+  function act(run){
+    for(let i=run.index;i>=0;i--){
+      const b=run.beats[i];
+      if(!Array.isArray(b))return b.act?{who:b.who??run.cast[0],name:b.act,fresh:i===run.index}:null;
+    }
+    return null;
   }
   function advance(run){
     if(pending(run)||run.index>=run.beats.length-1)return false;
@@ -242,6 +251,10 @@ const Events=(()=>{
             if(!isText(b[k])||b.player)bad(at+'.'+k+' は住人の台詞に名前で書いてください');
             else picture('standing/'+(b.who??cast[0])+'/'+b[k]+'.png',at+'.'+k);
           }
+          if(b.act!==undefined){
+            if(!isText(b.act)||b.player)bad(at+'.act は住人の台詞に名前で書いてください');
+            else picture('actions/'+(b.who??cast[0])+'/'+b.act+'.webp',at+'.act');
+          }
           picture(b.cg,at+'.cg');
           if(b.when)conditions(b.when,at+'.when');
           if(b.choices===undefined)return;
@@ -269,5 +282,5 @@ const Events=(()=>{
     return errors;
   }
 
-  return {span,matches,available,pick,begin,beat,pending,affordable,speaker,figure,advance,choose,finish,validate};
+  return {span,matches,available,pick,begin,beat,pending,affordable,speaker,figure,act,advance,choose,finish,validate};
 })();

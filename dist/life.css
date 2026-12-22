@@ -41,7 +41,7 @@
 /* Full-body pixel figures: show the whole figure, enlarged from its feet. */
 /* The figure fills the box from head to feet whatever the box's shape: the sheet has 11% of empty space above and below. */
 .talk-art{position:relative}
-.talk-art img[src^="standing/"]{position:absolute;bottom:0;left:50%;height:100%;max-height:none;width:auto;max-width:none;aspect-ratio:2/3;object-fit:contain;transform-origin:center bottom;transform:translate(-50%,13%) scale(1.22)}
+.talk-art img[src^="standing/"],.talk-art img[data-act]{position:absolute;bottom:0;left:50%;height:100%;max-height:none;width:auto;max-width:none;aspect-ratio:2/3;object-fit:contain;transform-origin:center bottom;transform:translate(-50%,13%) scale(1.22)}
 .talk-choices{display:grid;gap:8px;padding:10px 12px;border-top:1px solid #675463}
 .talk-choices[hidden]{display:none}
 .talk-choices button:disabled{opacity:.6}

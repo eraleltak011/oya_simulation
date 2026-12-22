@@ -105,7 +105,8 @@ const DEBUG_MODE=false;
         if(Array.isArray(b)){out.push(pad+b[0]+'「'+b[1]+'」');continue;}
         const o=typeof b==='string'?{text:b}:b;
         const pose=o.outfit?standing[o.outfit]??o.outfit:o.face?standing[o.face]??o.face:'';
-        out.push(pad+(o.player??name(o.who??cast[0]))+(pose?'（'+pose+'）':'')+'「'+o.text+'」'+(o.when?'　※'+brief(o.when):''));
+        const move=o.act?'〔'+(residentActs[o.who??cast[0]]?.[o.act]?.label??o.act)+'〕':'';
+        out.push(pad+(o.player??name(o.who??cast[0]))+(pose?'（'+pose+'）':'')+move+'「'+o.text+'」'+(o.when?'　※'+brief(o.when):''));
         for(const c of o.choices??[]){
           out.push(pad+'　▶ '+c.label+(c.cost?'　−'+c.cost+'円':'')+(c.when?'　※'+brief(c.when):'')
             +((c.effects??[]).length?'　→ '+c.effects.filter(e=>e.type!=='fact').map(e=>(happenings[e.type]??e.type)+(e.shame?'・恥ずかしさ'+e.shame:'')).join('、'):''));
@@ -179,7 +180,8 @@ const DEBUG_MODE=false;
   part('debug-faces').replaceChildren(...World.people.map(id=>{
     const button=make('button',{textContent:name(id)+'の表情と衣装を会話枠で見る'});
     button.onclick=()=>play({id:'debug_faces_'+id,title:'立ち絵の確認',cast:[id],
-      scene:Object.entries(standing).map(([key,label])=>({text:label+'（'+key+'）',[outfits.includes(key)?'outfit':'face']:key}))});
+      scene:[...Object.entries(standing).map(([key,label])=>({text:label+'（'+key+'）',[outfits.includes(key)?'outfit':'face']:key})),
+        ...Object.entries(residentActs[id]??{}).map(([key,a])=>({text:'動き：'+a.label+'（'+key+'）',act:key}))]});
     return button;
   }),' ');
   part('debug-figures').replaceChildren(...World.people.flatMap(id=>[

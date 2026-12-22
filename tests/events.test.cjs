@@ -576,3 +576,30 @@ test('money scenes use dot’s standing pictures: a face per line and the outfit
   const errors=E.validate([{id:'x',cast:['ritsu'],scene:[{text:'…',face:'laughing'}]}],{files:new Set(['standing/ritsu/cold.png'])});
   assert.ok(errors.some(e=>e.includes('standing/ritsu/laughing.png')));
 });
+
+test('a movement plays on its own line, holds through the landlord\'s answer, and must exist as a sheet',()=>{
+  const acts=require('../dist/acts.js'), files=new Set(readdirSync(dist,{recursive:true}).map(f=>f.split(path.sep).join('/')));
+  // Every movement in the table has its sheet, and every movement written in a script is in the table.
+  for(const [who,list] of Object.entries(acts))for(const [name,a] of Object.entries(list)){
+    assert.ok(files.has('actions/'+who+'/'+name+'.webp'),who+' '+name);
+    assert.ok(a.label&&a.ms.length>1&&a.ms.every(n=>n>0));
+  }
+  const used=[];
+  const walk=(beats,cast)=>{for(const b of beats??[]){if(Array.isArray(b)||typeof b==='string')continue;
+    if(b.act)used.push([b.who??cast[0],b.act]);for(const c of b.choices??[])walk(c.scene,cast);}};
+  for(const d of story)walk(d.scene,d.cast??[d.character]);
+  assert.ok(used.length>=6);
+  for(const [who,name] of used)assert.ok(acts[who]?.[name],who+' '+name);
+  const s=game();
+  const def={id:'act_test',cast:['tamaki'],scene:[{text:'一',act:'teacup'},['大家','二'],'三']};
+  const run=E.begin(def,s,now(s,'talk','hall','tamaki'));
+  assert.equal(E.figure(run),'standing/tamaki/neutral.png');
+  assert.deepEqual(plain(E.act(run)),{who:'tamaki',name:'teacup',fresh:true});
+  E.advance(run);
+  assert.deepEqual(plain(E.act(run)),{who:'tamaki',name:'teacup',fresh:false});
+  E.advance(run);
+  assert.equal(E.act(run),null);
+  assert.deepEqual(plain(E.validate([def],{people:W.people,files})),[]);
+  const errors=E.validate([{id:'x',cast:['ritsu'],scene:[{text:'…',act:'dance'}]}],{people:W.people,files});
+  assert.ok(errors.some(e=>e.includes('actions/ritsu/dance.webp')));
+});
