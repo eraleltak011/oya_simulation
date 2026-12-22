@@ -81,8 +81,17 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(Quiet, directory=str(root))) 
     # Frame timing is covered by room-motion.test.cjs. Check the interaction here
     # without requiring the browser to be observed inside the first 180ms.
     assert page.evaluate("Object.assign(p,{x:350,y:150});interact(); !seated && Number.isFinite(recordStart)")
+    page.evaluate("recordStart-=3000")
+    page.wait_for_function("recordStart===null")
+    assert '選んでいる' not in page.inner_text('#notice')
+    page.keyboard.down('e')
+    start = page.evaluate("recordStart")
+    page.keyboard.down('e')
+    page.keyboard.up('e')
+    assert start is not None and page.evaluate("recordStart") == start
     page.evaluate("Object.assign(p,{x:130,y:210});interact()")
     assert page.evaluate("seated && recordStart===null && mapZoom===1.65")
+    assert '選んでいる' not in page.inner_text('#notice')
     page.click('#close202')
     assert not errors, errors
     browser.close()
