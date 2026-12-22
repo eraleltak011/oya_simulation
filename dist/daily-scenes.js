@@ -23,6 +23,28 @@ const dailyScenes=[
     ]
   },
   {
+    // Everyday tier: no affection needed. The picture is tall, so the close-up beside the lines is cut from it.
+    id:'tamaki_towel_door', title:'回覧板と湯上がり', cast:['tamaki'],
+    conditions:{trigger:'door',location:'hall',day:{min:3},time:'19:00-22:30'}, priority:-2,
+    scene:[
+      ['大家','（回覧板を届けに、201号室の呼び鈴を押した。……中から、ぱたぱたと足音がする。）'],
+      {text:'はあい。……あら、大家さん。ごめんなさいね、こんな格好で。',portrait:'events/tamaki-towel-face.webp',alt:'湯上がりにバスタオルを巻いた環',cg:'events/tamaki-towel-door.webp',cgAlt:'扉の陰からバスタオル姿で顔を出す環'},
+      ['大家','す、すみません。回覧板を……出直します。'],
+      {text:'いいのよ、受け取るだけだもの。……ふふ。大家さん、どこを見て話しているの？',portrait:'events/tamaki-towel-face.webp',alt:'湯上がりにバスタオルを巻いた環',cg:'events/tamaki-towel-door.webp',cgAlt:'扉の陰からバスタオル姿で顔を出す環',choices:[
+        {key:'look_away',label:'目をそらして回覧板を渡す',effects:[{type:'kindness'}],scene:[
+          {text:'あら、紳士ね。……少しくらい見てくれないと、それはそれで張り合いがないのだけれど。',portrait:'events/tamaki-towel-face.webp',alt:'湯上がりにバスタオルを巻いた環',cg:'events/tamaki-towel-door.webp',cgAlt:'扉の陰からバスタオル姿で顔を出す環'},
+          ['大家','からかわないでください。'],
+          {text:'回覧板、ありがとう。湯冷めする前に閉めるわね。……おやすみなさい、大家さん。',portrait:'events/tamaki-towel-face.webp',alt:'湯上がりにバスタオルを巻いた環',cg:'events/tamaki-towel-door.webp',cgAlt:'扉の陰からバスタオル姿で顔を出す環'}
+        ]},
+        {key:'honest',label:'「……見とれていました」',effects:[{type:'moment'}],scene:[
+          {text:'……正直ね。そういうところ、嫌いじゃないわ。',portrait:'events/tamaki-towel-face.webp',alt:'湯上がりにバスタオルを巻いた環',cg:'events/tamaki-towel-door.webp',cgAlt:'扉の陰からバスタオル姿で顔を出す環'},
+          ['大家','失礼しました。……石けんの匂いがして、つい。'],
+          {text:'ふふ。続きは、ちゃんと服を着ているときにね。……おやすみなさい。',portrait:'events/tamaki-towel-face.webp',alt:'湯上がりにバスタオルを巻いた環',cg:'events/tamaki-towel-door.webp',cgAlt:'扉の陰からバスタオル姿で顔を出す環'}
+        ]}
+      ]}
+    ]
+  },
+  {
     id:'tamaki_window_postcard', title:'窓辺の絵葉書', cast:['tamaki'],
     conditions:{trigger:'talk',location:['room','street'],day:{min:1}},
     priority:-1,

@@ -14,7 +14,8 @@ for(const who of ['tamaki','ritsu'])for(const face of ['neutral','bashful','flus
   const file='standing/'+who+'/'+face+'.png';
   if(existsSync(path.join(__dirname,'../dist',file)))files.add(file);
 }
-if(existsSync(path.join(__dirname,'../dist/events/tamaki-balcony-flower.webp')))files.add('events/tamaki-balcony-flower.webp');
+for(const cg of ['tamaki-balcony-flower','tamaki-towel-door','tamaki-towel-face'])
+ if(existsSync(path.join(__dirname,'../dist/events/'+cg+'.webp')))files.add('events/'+cg+'.webp');
 function fresh(){
  const s=W.initial();s.day=1;s.minute=1100;s.relations=R.initial(W.people);return s;
 }
@@ -32,7 +33,7 @@ function play(event,s,ctx,choice){
 }
 test('daily stories validate and include existing standing art',()=>{
  assert.deepEqual(plain(E.validate(scenes,{people:W.people,files})),[]);
- assert.equal(scenes.length,7);
+ assert.equal(scenes.length,8);
 });
 for(const [who,place,first,second] of [
  ['tamaki','room','tamaki_window_postcard','tamaki_postcard_followup'],
@@ -66,6 +67,21 @@ for(const choice of [0,1])test('balcony flower is a one-time hall encounter, cho
  assert.equal(E.matches(d,s,{...ctx,location:'room'}),false);
  assert.ok(E.matches(d,s,ctx));
  play(d,s,ctx,choice);
+ assert.equal(s.relations.seen[d.id].count,1);
+ assert.equal(E.matches(d,s,ctx),false);
+});
+
+for(const choice of [0,1])test('towel visit happens once at the 201 door in the evening, choice '+choice,()=>{
+ const s=fresh(), d=scenes.find(x=>x.id==='tamaki_towel_door');
+ const ctx={day:3,minute:20*60,trigger:'door',location:'hall',who:'tamaki'};
+ assert.equal(E.matches(d,s,{...ctx,day:2}),false);
+ assert.equal(E.matches(d,s,{...ctx,minute:12*60}),false);
+ assert.equal(E.matches(d,s,{...ctx,trigger:'talk'}),false);
+ assert.equal(E.matches(d,s,{...ctx,who:'ritsu'}),false);
+ assert.ok(E.matches(d,s,ctx));
+ const before=s.relations.people.tamaki.trust;
+ play(d,s,ctx,choice);
+ assert.ok(s.relations.people.tamaki.trust>before);
  assert.equal(s.relations.seen[d.id].count,1);
  assert.equal(E.matches(d,s,ctx),false);
 });
