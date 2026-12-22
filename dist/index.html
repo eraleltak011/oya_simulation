@@ -149,12 +149,24 @@ function currentMotion(){
  if(frame===null&&teaRoom&&cycle>=8000&&entry?.id==='tamaki-cross')frame=entry.frames.at(-1);
  return frame===null?null:{spec:entry,frame};
 }
+// Remove only our own message, even if another notification replaced it.
+function temporaryNotice(text){
+ const node=document.createTextNode(text);
+ $('#notice').replaceChildren(node);
+ return node;
+}
+let recordNotice=null,doorNotice=null;
+function stopRecord(){
+ recordStart=null;
+ recordNotice?.remove();
+ recordNotice=null;
+}
 function currentRecord(){
  if(!bedRoom||trial||recordStart===null||!bedMotion)return null;
  const spec=bedMotion['ritsu-record'], elapsed=performance.now()-recordStart;
  let frame=RoomMotion.frame(spec,elapsed);
  if(frame===null&&elapsed<2500)frame=spec.frames.at(-1);
- if(frame===null){recordStart=null;return null;}
+ if(frame===null){stopRecord();return null;}
  return {spec,frame,sleeve:bedMotion.sleeve};
 }
 const stand=$('#stand');
@@ -165,7 +177,7 @@ const teaReady=apartment?TeaRoom.load().then(kit=>{
 }).catch(error=>console.warn('201号室は従来の背景で表示します。',error)):null;
 const bedReady=apartment?BedRoom.load().then(kit=>{if(kit.roomSize[0]!==480||kit.roomSize[1]!==344)throw Error('202 dimensions');bedKit=kit;}).catch(error=>console.warn('202号室は従来の背景で表示します。',error)):null;
 function setSeated(value){
- if(value)recordStart=null;
+ if(value)stopRecord();
  seated=value;
  stand.hidden=!value;
  mapZoom=value?1.65:1;
@@ -315,7 +327,7 @@ $('#place').textContent=placeNames[room];
 function goTo(destination,spawn=layout[destination].spawn,dir=p.dir){
  if(!images[destination])return;
  if(seated)setSeated(false);
- recordStart=null;
+ stopRecord();
  teaRoom=apartment&&destination==='room'?teaKit:null;
  bedRoom=apartment&&destination==='ritsu'?bedKit:null;
  clear();room=destination;[p.x,p.y]=spawn;p.dir=dir;
@@ -495,7 +507,7 @@ function talkResident(who,atDoor){
  clear();
  if(apartment&&atDoor&&schedule[who].room!==residents[who].room){
    const status=schedule[who].label;
-   $('#notice').textContent=status==='就寝中'?'もう寝ているようだ。明日の朝にしよう。':'留守のようだ。予定を見ると「'+status+'」。';
+   doorNotice={who,status,node:temporaryNotice(status==='就寝中'?'もう寝ているようだ。明日の朝にしよう。':'留守のようだ。予定を見ると「'+status+'」。')};
    return;
  }
  if(atDoor)p.dir='up';
@@ -562,7 +574,7 @@ enter202.onclick=async()=>{
 };
 function interact(){
  if(modalOpen())return;const s=spot();if(!s)return;clear();
- if(s[0]==='records'&&bedRoom&&bedMotion&&!seated){recordStart=performance.now();$('#notice').textContent='律が棚からレコードを選んでいる。';return;}
+ if(s[0]==='records'&&bedRoom&&bedMotion&&!seated){recordStart=performance.now();recordNotice=temporaryNotice('律が棚からレコードを選んでいる。');return;}
  if(s[0]==='sit-ritsu'){setSeated(true);talkResident('ritsu',false);return;}
  if(s[0]==='sit'){
    setSeated(true);
@@ -697,7 +709,20 @@ function coverForeground(){
  if(bedRoom)bedRoom.foreground(c,trial||recordStart!==null?'empty':'solo',p.y,currentMotion());
  for(const {base,path} of (room==='room'?(teaRoom?fixedOccluders:occluders):room==='entry'?entryOccluders:room==='ritsu'?(bedRoom?[]:ritsuOccluders):[])){if(p.y>base)continue;c.save();c.beginPath();c.moveTo(...path[0]);for(const q of path.slice(1))c.lineTo(...q);c.closePath();c.clip();drawRoomArt();c.restore();}}
 
-window.addEventListener('keydown',e=>{if(modalOpen()||e.altKey||e.ctrlKey||e.metaKey)return;if((e.key==='e'||e.key==='Enter')&&e.target.tagName!=='BUTTON'){e.preventDefault();interact();return;}let d=aliases[e.key];if(d){e.preventDefault();if(!e.repeat)keys.set(e.code,d);}});
+window.addEventListener('keydown',e=>{
+ if(modalOpen()||e.altKey||e.ctrlKey||e.metaKey||e.isComposing)return;
+ const key=e.key.toLowerCase();
+ if(key==='e'||(key==='enter'&&e.target.tagName!=='BUTTON')){
+   e.preventDefault();
+   if(!e.repeat)interact();
+   return;
+ }
+ const d=aliases[e.key]||aliases[key];
+ if(d){
+   e.preventDefault();
+   if(!e.repeat){tap=null;keys.set(e.code,d);}
+ }
+});
 window.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',clear);document.addEventListener('visibilitychange',clear);
 for(const b of document.querySelectorAll('[data-dir]')){
  b.onpointerdown=e=>{e.preventDefault();if(modalOpen())return;tap=null;b.setPointerCapture(e.pointerId);keys.set(e.pointerId,b.dataset.dir);presses.set(e.pointerId,{d:b.dataset.dir,x:p.x,y:p.y});b.classList.add('active');};
@@ -803,6 +828,10 @@ function drawResident(actor,sprite){
 let doorDisplayKey='';
 function updateDoorInfo(spot){
  const who=spot?.[0]==='knock201'?'tamaki':spot?.[0]==='knock202'?'ritsu':null;
+ if(doorNotice&&(doorNotice.who!==who||doorNotice.status!==schedule[who].label)){
+   doorNotice.node.remove();
+   doorNotice=null;
+ }
  const box=$('#door-info');
  box.hidden=!who;
  if(!who){doorDisplayKey='';return;}
@@ -863,7 +892,7 @@ function frame(t){
  if(apartment)tickLife(dt);
  tickRitsu(dt);
  fade=Math.max(0,fade-dt);flash=Math.max(0,flash-dt);
- let s=spot(),where=trial?'衣装プレビュー中。終わったら「大家の視点に戻る」。':s?.[2]??(room==='street'?'北西に喫茶店、北東にコンビニ。地図からも移動できる。':room==='hall'?'左は201号室、右は202号室。階段は左手前。':room==='ritsu'?'律の部屋。奥にレコード棚、手前の出入口から玄関に戻れる。':room==='entry'?(p.x>300?'玄関。左の通路から居間へ。':'台所。奥にコンロ、右手に玄関。'):teaRoom?'窓の下のソファに近づくと、環さんの隣に座れます。':apartment?'201号室。環さんに近づくと話せる。手前の出入口から廊下へ。':(p.x>=336?'寝室。奥にクローゼット、右の通路に台所。':'居間。右の通路から寝室へ。'));
+ let s=spot(),where=trial?'衣装プレビュー中。終わったら「大家の視点に戻る」。':s?.[2]??(room==='street'?'北西に喫茶店、北東にコンビニ。地図からも移動できる。':room==='hall'?'左は201号室、右は202号室。階段は左手前。':room==='ritsu'?(apartment?'律の部屋。奥にレコード棚、手前の出入口から共用廊下に戻れる。':'律の部屋。奥にレコード棚、手前の出入口から玄関に戻れる。'):room==='entry'?(p.x>300?'玄関。左の通路から居間へ。':'台所。奥にコンロ、右手に玄関。'):teaRoom?'窓の下のソファに近づくと、環さんの隣に座れます。':apartment?'201号室。環さんに近づくと話せる。手前の出入口から廊下へ。':(p.x>=336?'寝室。奥にクローゼット、右の通路に台所。':'居間。右の通路から寝室へ。'));
  updateDoorInfo(room==='hall'&&!trial?s:null);
  visit.hidden=apartment||room!=='entry'||s?.[0]==='visit';
  rentBook.hidden=!apartment||room!=='hall'||!!trial;

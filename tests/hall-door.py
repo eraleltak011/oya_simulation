@@ -44,10 +44,16 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=str(root))) as 
     assert '留守' in page.inner_text('#notice')
     page.evaluate("Object.assign(p,{x:333,y:235});game.minute=1410;syncWorld()")
     page.wait_for_function("document.querySelector('#door-title').textContent.includes('202')")
+    assert '留守' not in page.inner_text('#notice')
+    page.focus('#travel')
+    page.keyboard.press('e')
+    assert '寝ている' in page.inner_text('#notice')
+    page.evaluate("document.querySelector('#notice').textContent='保存しました'")
     assert page.inner_text('#door-state')=='就寝中'
     assert '明日 07:55' in page.inner_text('#door-detail')
     page.evaluate("p.x=240;p.y=260")
     page.wait_for_function("document.querySelector('#door-info').hidden")
+    assert page.inner_text('#notice')=='保存しました'
     assert page.evaluate('document.documentElement.scrollWidth')==390
     page.set_viewport_size({'width':320,'height':568})
     page.evaluate("Object.assign(p,{x:161,y:235});game.minute=1091;syncWorld()")
