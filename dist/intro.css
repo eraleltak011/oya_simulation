@@ -13,3 +13,9 @@
 .intro-actions button{padding:0 16px}
 #intro-next{background:#f4bd89;color:#2b1c24}
 @media(max-height:520px){.intro-art{height:100px}.intro-card{gap:6px}.intro-card #intro-body{min-height:4em}.intro-head img{width:52px!important;height:52px!important}}
+
+/* Keep the character's face and doorway in frame on narrow or short screens. */
+.intro-art.intro-cg{height:auto;max-height:38dvh;aspect-ratio:16/10;margin-inline:auto;}
+.intro-art.intro-cg>img{object-fit:contain;object-position:center;image-rendering:auto;}
+.intro-art.intro-cg::after{background:linear-gradient(transparent 78%,#241f29);}
+.intro-art.intro-cg+.intro-card{margin-top:0;}

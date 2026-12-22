@@ -3,6 +3,26 @@
 // Money, schedules and room navigation stay with their existing systems.
 const dailyScenes=[
   {
+    id:'tamaki_balcony_flower', title:'201号室の花', cast:['tamaki'],
+    conditions:{trigger:'talk',location:'hall',day:{min:2}}, priority:-2,
+    scene:[
+      {text:'あら、大家さん。そこ、足元に気をつけてね。今、水をやったばかりなの。',face:'neutral',cg:'events/tamaki-balcony-flower.webp',cgAlt:'201号室の前の鉢植えに水をやる環'},
+      ['大家','きれいな花ですね。環さんがいつも世話を？'],
+      {text:'ええ。毎朝顔を見ていると、葉っぱ一枚でも、元気がないのがわかるものよ。',face:'neutral',choices:[
+        {key:'help',label:'重そうですね。じょうろ、持ちましょうか',effects:[{type:'kindness'}],scene:[
+          {text:'ふふ、じゃあお願い。そんなに大切に持つものでもないのよ。',face:'neutral'},
+          ['大家','こぼしたら申し訳ないと思って。'],
+          {text:'そういう顔、可愛いわね。……あら、じょうろは褒めていないわよ？',face:'bashful'}
+        ]},
+        {key:'flower',label:'今度、花の名前を教えてください',effects:[{type:'moment'}],scene:[
+          {text:'もちろん。覚えてくれたら、次は花が咲いたときに気づいてちょうだい。',face:'neutral'},
+          ['大家','じゃあ、毎日通るときに見ておきます。'],
+          {text:'ふふ。楽しみが一つ増えたわね。私も。',face:'neutral'}
+        ]}
+      ]}
+    ]
+  },
+  {
     id:'tamaki_window_postcard', title:'窓辺の絵葉書', cast:['tamaki'],
     conditions:{trigger:'talk',location:['room','street'],day:{min:1}},
     priority:-1,
