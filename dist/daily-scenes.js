@@ -45,6 +45,32 @@ const dailyScenes=[
     ]
   },
   {
+    // High-affection tier: follows the towel visit. The public version ends on the fade-out.
+    id:'tamaki_bedroom_tease', title:'ご褒美', cast:['tamaki'],
+    conditions:{trigger:'talk',location:'room',time:'19:00-23:30',stage:['crush','dating'],seen:['tamaki_towel_door']}, priority:3,
+    scene:[
+      ['大家','（お茶のあと。環さんが、ふいに湯のみを置いた。）'],
+      {text:'ねえ、大家さん。この前の夜、玄関で……どこを見ていたか、覚えている？'},
+      ['大家','……忘れられるわけがないです。'],
+      {text:'ふふ。正直な人には、ご褒美をあげないとね。……こっちへいらっしゃい。'},
+      {text:'ほら。今日は、ちゃんと服を着ているでしょう？　……中まで見せないとは、言っていないけれど。',portrait:'events/tamaki-bedroom-face.webp',alt:'寝室で微笑む環',cg:'events/tamaki-bedroom-tease.webp',cgAlt:'寝室でインナーをたくし上げ、黒いレースの下着を見せる環'},
+      {text:'……どうしたの、固まって。',portrait:'events/tamaki-bedroom-face.webp',alt:'寝室で微笑む環',cg:'events/tamaki-bedroom-tease.webp',cgAlt:'寝室でインナーをたくし上げ、黒いレースの下着を見せる環',choices:[
+        {key:'gaze',label:'「……きれいです」と目を離さない',effects:[{type:'moment'}],scene:[
+          {text:'……そう、まっすぐ言うのね。年上をからかうものじゃないわ。',portrait:'events/tamaki-bedroom-face.webp',alt:'寝室で微笑む環',cg:'events/tamaki-bedroom-tease.webp',cgAlt:'寝室でインナーをたくし上げ、黒いレースの下着を見せる環'},
+          ['大家','からかっていません。'],
+          {text:'知っているわ。だから困るの。……嬉しくて。',portrait:'events/tamaki-bedroom-face.webp',alt:'寝室で微笑む環',cg:'events/tamaki-bedroom-tease.webp',cgAlt:'寝室でインナーをたくし上げ、黒いレースの下着を見せる環'}
+        ]},
+        {key:'look_away',label:'思わず目をそらす',effects:[{type:'kindness'}],scene:[
+          {text:'あら、今さら。……いいのよ。見せたくて、見せているんだから。',portrait:'events/tamaki-bedroom-face.webp',alt:'寝室で微笑む環',cg:'events/tamaki-bedroom-tease.webp',cgAlt:'寝室でインナーをたくし上げ、黒いレースの下着を見せる環'},
+          ['大家','……心臓に悪いです。'],
+          {text:'ふふ。こっちを向いて。逃げる人には、続きをあげないわよ。',portrait:'events/tamaki-bedroom-face.webp',alt:'寝室で微笑む環',cg:'events/tamaki-bedroom-tease.webp',cgAlt:'寝室でインナーをたくし上げ、黒いレースの下着を見せる環'}
+        ]}
+      ]},
+      {text:'続きは、灯りを落としてからにしましょうか。',portrait:'events/tamaki-bedroom-face.webp',alt:'寝室で微笑む環',cg:'events/tamaki-bedroom-tease.webp',cgAlt:'寝室でインナーをたくし上げ、黒いレースの下着を見せる環'},
+      ['大家','（灯りが落ちる。——そこから先は、二人だけの話だ。）']
+    ]
+  },
+  {
     id:'tamaki_window_postcard', title:'窓辺の絵葉書', cast:['tamaki'],
     conditions:{trigger:'talk',location:['room','street'],day:{min:1}},
     priority:-1,

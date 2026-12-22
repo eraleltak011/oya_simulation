@@ -14,7 +14,7 @@ for(const who of ['tamaki','ritsu'])for(const face of ['neutral','bashful','flus
   const file='standing/'+who+'/'+face+'.png';
   if(existsSync(path.join(__dirname,'../dist',file)))files.add(file);
 }
-for(const cg of ['tamaki-balcony-flower','tamaki-towel-door','tamaki-towel-face'])
+for(const cg of ['tamaki-balcony-flower','tamaki-towel-door','tamaki-towel-face','tamaki-bedroom-tease','tamaki-bedroom-face'])
  if(existsSync(path.join(__dirname,'../dist/events/'+cg+'.webp')))files.add('events/'+cg+'.webp');
 function fresh(){
  const s=W.initial();s.day=1;s.minute=1100;s.relations=R.initial(W.people);return s;
@@ -33,7 +33,7 @@ function play(event,s,ctx,choice){
 }
 test('daily stories validate and include existing standing art',()=>{
  assert.deepEqual(plain(E.validate(scenes,{people:W.people,files})),[]);
- assert.equal(scenes.length,8);
+ assert.equal(scenes.length,9);
 });
 for(const [who,place,first,second] of [
  ['tamaki','room','tamaki_window_postcard','tamaki_postcard_followup'],
@@ -82,6 +82,21 @@ for(const choice of [0,1])test('towel visit happens once at the 201 door in the 
  const before=s.relations.people.tamaki.trust;
  play(d,s,ctx,choice);
  assert.ok(s.relations.people.tamaki.trust>before);
+ assert.equal(s.relations.seen[d.id].count,1);
+ assert.equal(E.matches(d,s,ctx),false);
+});
+
+for(const choice of [0,1])test('bedroom tease needs a crush and the towel visit first, choice '+choice,()=>{
+ const s=fresh(), d=scenes.find(x=>x.id==='tamaki_bedroom_tease');
+ const ctx={day:5,minute:21*60,trigger:'talk',location:'room',who:'tamaki'};
+ assert.equal(E.matches(d,s,ctx),false);
+ s.relations.people.tamaki.love=40;
+ assert.equal(E.matches(d,s,ctx),false);
+ s.relations.seen.tamaki_towel_door={count:1,last:3};
+ assert.equal(E.matches(d,s,{...ctx,minute:12*60}),false);
+ assert.equal(E.matches(d,s,{...ctx,location:'hall'}),false);
+ assert.ok(E.matches(d,s,ctx));
+ play(d,s,ctx,choice);
  assert.equal(s.relations.seen[d.id].count,1);
  assert.equal(E.matches(d,s,ctx),false);
 });
