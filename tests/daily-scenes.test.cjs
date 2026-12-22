@@ -14,6 +14,7 @@ for(const who of ['tamaki','ritsu'])for(const face of ['neutral','bashful','flus
   const file='standing/'+who+'/'+face+'.png';
   if(existsSync(path.join(__dirname,'../dist',file)))files.add(file);
 }
+if(existsSync(path.join(__dirname,'../dist/events/tamaki-balcony-flower.webp')))files.add('events/tamaki-balcony-flower.webp');
 function fresh(){
  const s=W.initial();s.day=1;s.minute=1100;s.relations=R.initial(W.people);return s;
 }
@@ -31,7 +32,7 @@ function play(event,s,ctx,choice){
 }
 test('daily stories validate and include existing standing art',()=>{
  assert.deepEqual(plain(E.validate(scenes,{people:W.people,files})),[]);
- assert.equal(scenes.length,6);
+ assert.equal(scenes.length,7);
 });
 for(const [who,place,first,second] of [
  ['tamaki','room','tamaki_window_postcard','tamaki_postcard_followup'],
@@ -56,4 +57,15 @@ test('daily scenes defer to existing higher-priority events',()=>{
  const s=fresh(),ctx={day:1,minute:1100,trigger:'talk',location:'room',who:'tamaki'};
  const existing={id:'existing',cast:['tamaki'],conditions:{trigger:'talk'},scene:['...'],priority:0};
  assert.equal(E.pick([...scenes,existing],s,ctx).id,'existing');
+});
+
+for(const choice of [0,1])test('balcony flower is a one-time hall encounter, choice '+choice,()=>{
+ const s=fresh(), d=scenes.find(x=>x.id==='tamaki_balcony_flower');
+ const ctx={day:2,minute:1100,trigger:'talk',location:'hall',who:'tamaki'};
+ assert.equal(E.matches(d,s,{...ctx,day:1}),false);
+ assert.equal(E.matches(d,s,{...ctx,location:'room'}),false);
+ assert.ok(E.matches(d,s,ctx));
+ play(d,s,ctx,choice);
+ assert.equal(s.relations.seen[d.id].count,1);
+ assert.equal(E.matches(d,s,ctx),false);
 });

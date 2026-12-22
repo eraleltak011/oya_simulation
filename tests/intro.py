@@ -26,10 +26,13 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(Quiet, directory=str(root))) 
     assert page.evaluate('game.minute') == minute
     page.click('#intro-next')
     assert '環' in page.inner_text('#intro-body')
+    page.wait_for_function("document.querySelector('.intro-art img').naturalWidth > 0 && document.querySelector('.intro-art img').src.endsWith('tamaki-first-meeting.webp')")
+    assert page.locator('.intro-art').evaluate("el=>el.classList.contains('intro-cg')")
     page.click('#intro-next')
     assert '第一印象' in page.inner_text('#intro-label')
     page.click('#intro-next')
     assert '律' in page.inner_text('#intro-body')
+    assert not page.locator('.intro-art').evaluate("el=>el.classList.contains('intro-cg')")
     for _ in range(3):
         page.click('#intro-next')
     assert not page.is_visible('#intro')
