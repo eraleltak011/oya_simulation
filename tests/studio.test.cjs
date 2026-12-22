@@ -20,7 +20,7 @@ test('old saves retain prior wages, rent, payments and bonds when opening a stud
   assert.equal(W.balance(s,48000),cash-6000);
   assert.equal(JSON.stringify(s.bonds),bonds);
   assert.equal(s.energy,35);
-  assert.equal(s.minute,895);
+  assert.equal(s.minute,900);
   assert.ok(W.valid(JSON.parse(JSON.stringify(s))));
 });
 test('blocked upgrades do not change the clock, wallet or booking',()=>{
@@ -64,7 +64,7 @@ test('equipment unlocks separate offers and multi-day jobs survive sleep and wor
   assert.ok(S.apply(s,0,'table'));
   assert.ok(S.apply(s,0,'books'));
   W.sleep(s);assert.equal(S.due(s),false);
-  s.minute=1200;
+  s.minute=1230;
   W.work(s,W.jobs.mart);
   assert.ok(S.apply(s,0,'collect'));
   assert.ok(S.apply(s,0,'piano'));

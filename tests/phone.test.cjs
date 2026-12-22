@@ -46,39 +46,40 @@ test('delayed response survives reload, arrives once after a shift and enables a
   assert.equal(P.unread(s.phone.tamaki),2);
   assert.equal(s.bonds.tamaki.points,1);
 });
-test('concurrent plans follow both weekday and weekend routes, then expire separately',()=>{
-  for(const day of [0,5]){
+test('concurrent plans use the period she is by her shop, on weekdays and weekends, then expire separately',()=>{
+  for(const [day,first,second] of [[0,'ritsu','tamaki'],[5,'tamaki','ritsu']]){
     const s=start(day);
-    for(const id of P.ids){
-      P.send(s,id,'invite');P.read(s,id);
-      const start=s.phone[id].plan.start;
-      assert.equal(start%1440,W.route(s,id)[4][0]);
-    }
-    s.minute=s.phone.tamaki.plan.start%1440;
-    P.sync(s);
-    assert.ok(P.here(s,'tamaki'));
-    assert.equal(P.unread(s.phone.tamaki),1);
-    assert.ok(!P.here(s,'ritsu'));
-    W.advance(s,30);P.sync(s);
-    assert.equal(s.phone.tamaki.plan,null);
-    assert.equal(s.phone.tamaki.log.at(-1).text,P.contacts.tamaki.missed);
-    assert.ok(s.phone.ritsu.plan);
+    for(const id of P.ids){P.send(s,id,'invite');P.read(s,id);}
+    assert.equal(s.phone[first].plan.start,day*1440+720);
+    assert.equal(s.phone[second].plan.start,day*1440+1050);
+    assert.equal(s.phone[first].plan.end,s.phone[second].plan.start);
+    W.pass(s);P.sync(s);
+    assert.ok(P.here(s,first));
+    assert.equal(P.unread(s.phone[first]),1);
+    assert.ok(!P.here(s,second));
+    W.pass(s);P.sync(s);
+    assert.equal(s.phone[first].plan,null);
+    assert.equal(s.phone[first].log.at(-1).text,P.contacts[first].missed);
+    assert.ok(P.here(s,second));
     W.sleep(s);P.sync(s);
-    assert.equal(s.phone.ritsu.plan,null);
-    assert.equal(P.unread(s.phone.ritsu),1);
+    assert.equal(s.phone[second].plan,null);
+    assert.equal(s.phone[second].log.at(-1).text,P.contacts[second].missed);
   }
 });
-test('late invitations use tomorrow’s route and sleeping residents answer the next morning',()=>{
-  const s=start(4,1260);
+test('late invitations use tomorrow’s plan, and a resident who is out answers at her next free period',()=>{
+  const s=start(4,1230);
   P.send(s,'tamaki','invite');
-  assert.equal(s.phone.tamaki.plan.start,5*1440+920);
-  W.advance(s,160);
-  P.send(s,'ritsu','schedule');
-  assert.ok(s.phone.ritsu.pending);
-  W.sleep(s);P.sync(s);
-  assert.equal(s.phone.ritsu.pending,null);
-  assert.match(s.phone.ritsu.log.at(-1).text,/12:00/);
+  assert.equal(s.phone.tamaki.plan.start,5*1440+720);
   assert.ok(!P.send(s,'tamaki','invite'));
+  const noon=start(0,720);
+  P.send(noon,'tamaki','schedule');
+  assert.equal(noon.phone.tamaki.pending.at,1050);
+  W.pass(noon);P.sync(noon);
+  assert.equal(noon.phone.tamaki.pending,null);
+  assert.match(noon.phone.tamaki.log.at(-1).text,/夜にはお部屋に戻るわ/);
+  const morning=start(5);
+  P.send(morning,'ritsu','schedule');
+  assert.match(morning.phone.ritsu.log.at(-1).text,/今いるよ。今日はあと、昼と夜も部屋にいる。/);
 });
 test('a prior meeting unlocks one spontaneous conversation and mutually exclusive answers',()=>{
   let s=start();

@@ -194,7 +194,7 @@ test('a visit during a shift keeps the day it began on and adds closeness once',
   s.minute=12*60;
   const {who,ctx}=shift(s,'mart');
   assert.equal(who,'ritsu');
-  assert.deepEqual([s.minute,s.bonds.ritsu.points,s.bonds.ritsu.last],[16*60,1,0]);
+  assert.deepEqual([s.minute,s.bonds.ritsu.points,s.bonds.ritsu.last],[17*60+30,1,0]);
   const def=E.pick(story,s,ctx);
   assert.equal(def.id,'ritsu_small_favor');
   play(E.begin(def,s,ctx),s,['no']);
@@ -203,7 +203,7 @@ test('a visit during a shift keeps the day it began on and adds closeness once',
   assert.equal(E.pick(story,s,ctx),null);
   // The same holds when the shift ends past midnight and the date has changed.
   const night=game();
-  night.minute=20*60;
+  night.minute=20*60+30;
   const began={day:night.day,minute:night.minute,trigger:'shift',location:'mart',who:'ritsu'};
   W.meet(night,'ritsu');
   assert.ok(W.work(night,W.jobs.mart));

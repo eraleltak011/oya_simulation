@@ -20,8 +20,25 @@ test('commutes, visits, sleeping and weekends have distinct locations',()=>{
   assert.equal(where(1410,'ritsu'),null);
   s.day=5;
   assert.equal(where(480),'room');
-  assert.equal(where(600),'hall');
-  assert.equal(where(720,'ritsu'),'hall');
+  assert.equal(where(690),'hall');
+  assert.equal(where(780,'ritsu'),'hall');
+});
+test('the day has four periods, and each finds every resident somewhere definite',()=>{
+  const s=W.initial();
+  assert.equal(W.slots.map(x=>x.name).join(),'朝,昼,夕方,夜');
+  assert.equal(W.slot(s).id,'morning');
+  const names=[];
+  for(let i=0;i<4;i++){names.push(W.slot(s).id);W.pass(s);}
+  assert.deepEqual(names,['morning','day','evening','night']);
+  assert.deepEqual([s.day,s.minute,W.slot(s).id],[1,475,'morning']);
+  // A clock time between two periods belongs to the earlier one.
+  assert.equal(W.slot({minute:1049}).id,'day');
+  assert.equal(W.nextSlot({minute:1230}),null);
+  const rooms=(day,id)=>W.dayPlan({day},id).map(x=>String(x.room)).join();
+  assert.equal(rooms(0,'tamaki'),'room,null,street,room');
+  assert.equal(rooms(0,'ritsu'),'ritsu,street,null,ritsu');
+  assert.equal(rooms(5,'tamaki'),'room,street,room,room');
+  assert.equal(rooms(5,'ritsu'),'ritsu,ritsu,street,ritsu');
 });
 test('both residents can gain affection on the same day, once each',()=>{
   const s=W.initial();
@@ -35,8 +52,7 @@ test('both residents can gain affection on the same day, once each',()=>{
 });
 test('shift pays once, advances time and includes overlapping encounters',()=>{
   const s=W.initial();
-  assert.equal(W.work(s,W.jobs.cafe),false);
-  W.advance(s,5);
+  assert.equal(W.unavailable({...s,minute:1050},W.jobs.cafe),'受付時間外');
   assert.ok(W.work(s,W.jobs.cafe));
   assert.equal(s.minute,720);
   assert.equal(s.energy,65);
@@ -48,11 +64,11 @@ test('shift pays once, advances time and includes overlapping encounters',()=>{
   assert.equal(s.bonds.ritsu.points,1);
   s.energy=29;
   assert.equal(W.work(s,W.jobs.mart),false);
-  assert.equal(s.minute,960);
+  assert.equal(s.minute,1050);
 });
 test('midnight shift rolls over the month and preserves principal and earnings',()=>{
   const s=W.initial();
-  s.day=29;s.minute=1200;
+  s.day=29;s.minute=1230;
   assert.ok(W.repay(s,94000,100000));
   assert.equal(W.due(s),0);
   assert.ok(W.work(s,W.jobs.mart));

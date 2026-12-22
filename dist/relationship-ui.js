@@ -7,21 +7,49 @@ function eventTalk(trigger,who,location,now=game){
   const unit=residents[who].number, period=World.calendar(now).period;
   let rent='unavailable';
   try{rent=RentLedger.read(ledgerStorage(),period,unit).state;}catch{}
-  const ctx={day:now.day,minute:now.minute,trigger,location,who,period,rent,money:World.balance(game,rentTotal)};
+  // Events see the clock time of the period, so their hours hold for all of it.
+  const ctx={day:now.day,minute:World.slot(now).minute,trigger,location,who,period,rent,money:World.balance(game,rentTotal)};
   const def=Events.pick(relationshipEvents,game,ctx);
   const event=def&&Events.begin(def,game,ctx);
   return event?{who:event.cast[0],kind:'event',index:0,event}:null;
 }
+// A conversation that moved things along spends the period: one that raised closeness, or an
+// event. Greetings, rent, small talk after the day's first chat, and the debug screen are free.
+// The period ends when the landlord leaves the place, so he can stay in her company until then.
+let freeTalk=false, talkMark='', owed=false;
+const talkSignature=()=>JSON.stringify([World.people.map(id=>game.bonds[id].last),
+  Object.entries(game.relations.seen).map(([id,e])=>id+':'+e.count)]);
+// Called whenever time moves, so that what happened before does not count against the next talk.
+function markTalk(){talkMark=talkSignature();owed=false;}
+// Called on the way out of a room or map.
+function settleTalk(){
+  if(!owed)return;
+  owed=false;
+  passTime();
+}
+call202.addEventListener('close',()=>{
+  if(!apartment||trial)return;
+  const spent=!freeTalk&&talkSignature()!==talkMark;
+  freeTalk=false;
+  talkMark=talkSignature();
+  if(!spent)return;
+  owed=true;
+  const next=World.nextSlot(game);
+  $('#notice').textContent+='　ここを離れると'+(next?next.name:'翌朝')+'になります。';
+});
+markTalk();
+
 // A resident who is at home may stop the landlord as he leaves for the night.
 // Returns true when a scene started; the night then passes once the dialog closes.
 function leaveTalk(){
-  if(!apartment||trial)return false;
+  if(!apartment||trial||owed)return false;
   for(const who of World.people){
     if(schedule[who].room!==residents[who].room)continue;
     const talk=eventTalk('leave',who,room);
     if(!talk)continue;
     conversation=talk;
     updateTalk();
+    freeTalk=true; // the night passes below, not through the usual spending of a period
     call202.addEventListener('close',()=>advanceTime(1440-game.minute),{once:true});
     call202.showModal();
     return true;
@@ -65,6 +93,7 @@ function chooseEvent(event,i){
   (next202.hidden?talkChoices.querySelector('button:not(:disabled)')??close202:next202).focus();
 }
 function finishEvent(){
+  if(conversation.event.def.free)freeTalk=true; // a passing greeting does not use up the period
   const reactions=Events.finish(conversation.event,conversation.state??game);
   if(reactions)reportEvent(reactions);
 }

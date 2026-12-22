@@ -28,7 +28,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=str(root))) as 
     enter(page)
     page.click('#intro-skip')
     page.wait_for_function('hallKit && images.street && teaKit && bedKit')
-    page.evaluate("game.minute=1091;syncWorld();Object.assign(p,{x:160,y:200});")
+    page.evaluate("game.minute=1230;syncWorld();Object.assign(p,{x:160,y:200});")
     page.wait_for_function("spot()?.[0]==='knock201'")
     if os.environ.get('HALL_SHOT'):
         page.screenshot(path=os.environ['HALL_SHOT'])
@@ -36,7 +36,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=str(root))) as 
     page.click('#next202')
     page.click('#enter202')
     assert page.evaluate("room==='room' && teaRoom")
-    page.evaluate("goTo('hall',[335,200],'up');game.minute=1211;syncWorld()")
+    page.evaluate("goTo('hall',[335,200],'up');game.minute=1230;syncWorld()")
     page.wait_for_function("spot()?.[0]==='knock202'")
     page.click('#act')
     page.click('#next202')

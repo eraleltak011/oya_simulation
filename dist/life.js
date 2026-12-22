@@ -4,7 +4,7 @@ const lifeDialog=$('#life-dialog');
 const game=World.initial();
 game.relations=Relationships.initial(World.people);
 const money=n=>yen.format(n)+'円';
-const dateTime=()=>World.calendar(game).label+' '+World.clock(game.minute);
+const dateTime=()=>World.calendar(game).label+' '+World.slot(game).name;
 const schedule={};
 const streets={};
 let rentTotal=0, fraction=0, stale=false, lastSave=null;
@@ -73,12 +73,22 @@ function syncWorld(){
   const light=World.light(game.minute);
   if(images.river)images.street=streets[light]??=Street.bake(images.river,light);
   $('#travel').disabled=!images.street;
+  const moved=[];
   for(const id of World.people){
-    const stop=schedule[id]=World.at(game,id);
-    if((room===residents[id].room||(id==='tamaki'&&room==='entry'))&&stop.room!==residents[id].room){
+    const before=schedule[id]?.room, home=residents[id].room;
+    const stop=schedule[id]=World.here(game,id);
+    if(before!==undefined&&(before===home)!==(stop.room===home))moved.push(id);
+    if((room===home||(id==='tamaki'&&room==='entry'))&&stop.room!==home){
       goTo('hall',residents[id].hall,'down');
       $('#notice').textContent=stop.label==='就寝中'?'そろそろ寝る時間だ。部屋を出た。':'出かける時間だ。廊下に出て見送ろう。';
     }
+  }
+  // As a period begins, whoever is leaving or coming home walks through the hall once.
+  // Until she is through, the schedule shows her in the hall, so she can be greeted there.
+  if(room==='hall')for(const id of moved){
+    const [,,label,from,to]=World.route(game,id)[schedule[id].room===residents[id].room?5:1];
+    schedule[id]={room:'hall',label,from,to,walkStart:game.minute,next:schedule[id].next,returning:false,passing:true};
+    fraction=0;
   }
   renderStats();
 }
@@ -87,7 +97,15 @@ function advanceTime(minutes,notice=''){
   World.advance(game,minutes);
   finishAction(day,notice);
 }
+// Spends the current period: on to the next one, or to the next morning after the night.
+function passTime(notice=''){
+  const day=game.day;
+  World.pass(game);
+  finishAction(day,notice);
+}
 function finishAction(day,notice){
+  // Time has moved, so a period owed for an earlier talk is settled with it, not charged again.
+  if(typeof markTalk==='function')markTalk();
   const month=rentPeriod;
   fraction=0;
   if(game.day!==day){
@@ -101,15 +119,20 @@ function finishAction(day,notice){
   }
   if(notice)$('#notice').textContent=notice;
   syncWorld();
+  if(typeof markTalk==='function')markTalk();
   saveWorld();
 }
 function tickLife(dt){
   if(trial||modalOpen()||document.hidden||!images[room])return;
-  fraction+=dt;
-  if(fraction>=1){
-    const excess=fraction-1;
-    advanceTime(1);
-    fraction=excess;
+  // The clock no longer runs by itself: time moves only when the landlord spends a period.
+  // `fraction` now only drives the short walk through the hall, ten units in about five seconds.
+  const walking=World.people.filter(id=>schedule[id].passing);
+  if(walking.length){
+    fraction+=dt*2;
+    if(fraction>=10){
+      fraction=0;
+      for(const id of walking)schedule[id]=World.here(game,id);
+    }
   }
   for(const id of World.people){
     const {from,to,walkStart}=schedule[id];
@@ -156,26 +179,24 @@ $('#atlas').onclick=()=>{
 };
 $('#agenda').onclick=()=>{
   const lines=World.people.map(id=>{
-    const stops=World.route(game,id);
-    return RentLedger.rooms[residents[id].number].name+'　'+schedule[id].label+'　親しさ '+game.bonds[id].points+
-      '\n'+World.clock(stops[1][0])+' 出発　'+World.clock(stops[5][0])+' 帰宅';
+    return RentLedger.rooms[residents[id].number].name+'　いま：'+schedule[id].label+'　親しさ '+game.bonds[id].points+
+      '\n'+World.dayPlan(game,id).map(x=>x.slot.name+' '+x.label).join('　');
   });
-  const next=Math.min(...World.people.map(id=>schedule[id].next));
+  const next=World.nextSlot(game);
   for(const promise of Relationships.promises(game))
     lines.push('約束　'+World.calendar({day:promise.due}).label+'\n'+promise.what);
   openMenu('今日の予定',lines.join('\n\n')+
-    '\n\n1秒で1分進みます。会話・メニュー中は停止。24時に帰宅して翌朝になります。',[
-    ['次の予定まで待つ ・ '+World.clock(next),()=>advanceTime(next-game.minute),next===1440],
-    ['1時間待つ',()=>advanceTime(60)],
+    '\n\n一日は朝・昼・夕方・夜の4つ。歩くだけでは進まず、じっくり話す・働く・休むと次の時間帯になります。夜のあとは翌朝です。',[
+    [next?next.name+'まで待つ':'今日はもう夜',()=>passTime(),!next],
     ['帰宅して翌朝まで眠る',()=>{if(!leaveTalk())advanceTime(1440-game.minute);}]
   ]);
 };
 $('#shift').onclick=()=>showJob(World.jobs[$('#shift').dataset.job]);
 function showJob(job){
   const reason=World.unavailable(game,job);
-  openMenu(job.name+'のバイト','受付 '+World.clock(job.open*60)+' 〜 '+World.clock((job.close-4)*60)+
-    '\n4時間 ・ 体力 −'+job.cost+' ・ 日給 '+money(job.pay),[
-    [reason||World.clock(game.minute+240)+' まで働く',()=>{
+  openMenu(job.name+'のバイト','受付 '+World.slots.filter(x=>job.slots.includes(x.id)).map(x=>x.name).join('・')+
+    '\n時間帯を1つ使う ・ 体力 −'+job.cost+' ・ 日給 '+money(job.pay),[
+    [reason||World.slot(game).name+'のあいだ働く',()=>{
       const day=game.day, who=World.customer(game,job);
       // The visit belongs to the day and time the shift began, even if it ends after midnight.
       const began={day,minute:game.minute};
@@ -185,6 +206,7 @@ function showJob(job){
       if(who){
         const place=Object.keys(World.jobs).find(id=>World.jobs[id]===job);
         conversation=eventTalk('shift',who,place,began)??{who,kind:'shift',index:0};
+        freeTalk=true; // the shift itself already used the period
         updateTalk();
         call202.showModal();
       }

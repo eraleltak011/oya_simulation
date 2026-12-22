@@ -28,7 +28,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=str(root))) as 
     page.wait_for_function('images.hall')
     controls_top = page.locator('.pad').bounding_box()['y']
     # Get to the 201 mat by normal held direction buttons.
-    page.evaluate("game.minute=1091;syncWorld()")
+    page.evaluate("game.minute=1230;syncWorld()")
     page.keyboard.down('ArrowRight')
     page.wait_for_function('p.x>=155')
     page.keyboard.up('ArrowRight')
@@ -45,24 +45,24 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=str(root))) as 
     page.click('#close202')
     page.evaluate("game.minute=12*60;syncWorld()")
     page.wait_for_function("document.querySelector('#door-state').textContent==='外出中'")
-    assert '18:10' in page.inner_text('#door-detail')
+    assert '今日の夜' in page.inner_text('#door-detail')
     page.click('#act')
     assert '留守' in page.inner_text('#notice')
-    page.evaluate("Object.assign(p,{x:333,y:235});game.minute=1410;syncWorld()")
+    page.evaluate("document.querySelector('#notice').textContent='';Object.assign(p,{x:333,y:235});game.minute=1050;syncWorld()")
     page.wait_for_function("document.querySelector('#door-title').textContent.includes('202')")
     assert '留守' not in page.inner_text('#notice')
     page.focus('#travel')
     page.keyboard.press('e')
-    assert '寝ている' in page.inner_text('#notice')
+    assert '留守' in page.inner_text('#notice')
     page.evaluate("document.querySelector('#notice').textContent='保存しました'")
-    assert page.inner_text('#door-state')=='就寝中'
-    assert '明日 07:55' in page.inner_text('#door-detail')
+    assert page.inner_text('#door-state')=='外出中'
+    assert '今日の夜' in page.inner_text('#door-detail')
     page.evaluate("p.x=240;p.y=260")
     page.wait_for_function("document.querySelector('#door-info').hidden")
     assert page.inner_text('#notice')=='保存しました'
     assert page.evaluate('document.documentElement.scrollWidth')==390
     page.set_viewport_size({'width':320,'height':568})
-    page.evaluate("Object.assign(p,{x:161,y:235});game.minute=1091;syncWorld()")
+    page.evaluate("Object.assign(p,{x:161,y:235});game.minute=1230;syncWorld()")
     page.wait_for_function("document.querySelector('#door-title').textContent.includes('201')")
     assert page.evaluate('document.documentElement.scrollWidth')==320
     assert page.is_visible('#act')

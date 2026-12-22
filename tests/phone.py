@@ -50,9 +50,13 @@ def check(page, url):
     contact("ritsu")
     click('[data-topic="invite"]')
     assert page.evaluate("!!game.phone.ritsu.pending")
+    # She is at work in the evening: the answer comes at night, for tomorrow's midday.
     click("#phone-replies button")
     click(".phone-primary")
+    assert page.evaluate("World.slot(game).id") == "night"
     click(".phone-primary")
+    click(".phone-primary")
+    assert page.evaluate("[game.day, World.slot(game).id].join()") == "1,day"
     finish("ritsu")
 
     click("#phone-open")
@@ -71,6 +75,8 @@ def check(page, url):
     click(".phone-primary")
     assert page.evaluate("game.day") == 1
     click("#phone-close")
+    # Ritsu was met today, so her morning question arrives after the night.
+    page.evaluate("advanceTime(1440-game.minute)")
 
     page.set_viewport_size({"width": 320, "height": 568})
     contact("ritsu")

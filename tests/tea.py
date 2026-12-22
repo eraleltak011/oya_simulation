@@ -37,7 +37,9 @@ def check(page, url):
         enter(page)
         if page.is_visible('#intro'):
             page.click('#intro-skip')
-        ev("game.minute=1091;syncWorld();Object.assign(p,{x:161,y:205});interact()")
+        ev("game.minute=1230;syncWorld()")
+        page.wait_for_function("!schedule.tamaki.passing", timeout=9000)
+        ev("Object.assign(p,{x:161,y:205});interact()")
         click("#next202")
         click("#enter202")
         page.wait_for_function("room==='room'")
@@ -87,7 +89,11 @@ def check(page, url):
     page.keyboard.up("ArrowRight")
     ev("p.x=252;p.y=282;interact()")
     click("#close202")
+    # The night ends; by midday she has left for work, so nobody answers the door.
     ev("advanceTime(240)")
+    assert ev("game.day===1 && World.slot(game).id==='morning'")
+    ev("passTime()")
+    page.wait_for_function("schedule.tamaki.room===null", timeout=9000)
     assert ev("room==='hall' && !teaRoom && !seated && mapZoom===1")
     ev("Object.assign(p,{x:161,y:205});interact()")
     assert ev("!call202.open")

@@ -70,7 +70,7 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(Quiet, directory=str(root))) 
     for frame in portraits['phone']:
         assert frame['top'] == portraits['ritsu']['top'], frame
         assert abs(frame['head'] - portraits['ritsu']['head']) <= 1, frame
-    page.evaluate("game.minute=1091;syncWorld();Object.assign(p,{x:161,y:205});interact()")
+    page.evaluate("game.minute=1230;syncWorld();Object.assign(p,{x:161,y:205});interact()")
     page.click('#next202')
     page.click('#enter202')
     page.wait_for_function("room==='room' && teaRoom")
@@ -80,7 +80,7 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(Quiet, directory=str(root))) 
     page.click('#close202')
     page.click('#stand')
     assert page.evaluate("!seated && mapZoom===1")
-    page.evaluate("goTo('hall');game.minute=1211;syncWorld();Object.assign(p,{x:333,y:205});interact()")
+    page.evaluate("goTo('hall');game.minute=1230;syncWorld();Object.assign(p,{x:333,y:205});interact()")
     page.click('#next202')
     page.click('#enter202')
     page.wait_for_function("room==='ritsu' && bedRoom")

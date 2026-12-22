@@ -61,9 +61,13 @@ const Phone = (() => {
     t.read=t.log.length;
   }
   function replyTime(s,id){
-    const stop=World.at(s,id);
+    const stop=World.here(s,id);
     if(stop.label==='就寝中')return (s.day+1)*1440+World.initial().minute;
-    if(stop.room===null)return s.day*1440+stop.next;
+    // She answers at the first period after she is free again.
+    if(stop.room===null){
+      const free=World.slots.find(x=>x.minute>=stop.next);
+      return free?s.day*1440+free.minute:(s.day+1)*1440+World.initial().minute;
+    }
     return now(s);
   }
   function choices(s,id){
@@ -77,7 +81,7 @@ const Phone = (() => {
   }
   function prompt(id,topic){
     if(answers.includes(topic))return contacts[id][topic][0];
-    return topic==='schedule'?'次は何時ごろ家にいますか？':contacts[id][topic];
+    return topic==='schedule'?'今日はいつごろ家にいますか？':contacts[id][topic];
   }
   function send(s,id,topic){
     if(!ids.includes(id)||!choices(s,id).includes(topic))return false;
@@ -88,13 +92,14 @@ const Phone = (() => {
     sync(s);
     return true;
   }
-  // During the return trip the first 30 minutes at the shop are stationary.
+  // The period of that day in which she is by her shop. It lasts until the next period begins.
   function windowAt(day,id){
-    const route=World.route({day},id);
-    const start=day*1440+route[4][0];
-    const end=day*1440+route[5][0]-10;
+    const plan=World.dayPlan({day},id), i=plan.findIndex(x=>x.room==='street');
+    const start=day*1440+plan[i].slot.minute;
+    const end=day*1440+(plan[i+1]?.slot.minute??1440);
     return {start,end,reminded:false};
   }
+  const slotName=at=>World.slot({minute:at%1440}).name;
   function reply(t,id){
     const {at,topic}=t.pending, day=Math.floor(at/1440), minute=at%1440;
     const c=contacts[id], tea=id==='tamaki';
@@ -102,16 +107,16 @@ const Phone = (() => {
     if(answers.includes(topic))return c[topic][1];
     if(topic==='small')return c.replies[day%c.replies.length];
     if(topic==='schedule'){
-      const route=World.route({day},id);
-      const home=World.clock(route[6][0]),sleep=World.clock(route[7][0]);
-      if(minute<route[1][0])return (tea?'今ならいるわ。':'今いるよ。')+World.clock(route[1][0])+'に出て、'+home+'には戻る予定。';
-      if(minute>=route[6][0])return tea?'もう帰ってるわ。'+sleep+'までにいらっしゃい。':'部屋にいるよ。'+sleep+'には寝るけどね。';
-      return tea?home+'にはお部屋に戻るわ。お茶、二人分にしておく？':home+'に帰るよ。ノックは曲の合間によろしく。';
+      const plan=World.dayPlan({day},id), home=x=>x.room!==null&&x.room!=='street'&&x.room!=='hall';
+      const now=plan.findLast(x=>x.slot.minute<=minute)??plan[0];
+      const later=plan.filter(x=>x.slot.minute>now.slot.minute&&home(x)).map(x=>x.slot.name);
+      if(home(now))return (tea?'今ならいるわ。':'今いるよ。')+(later.length?'今日はあと、'+later.join('と')+(tea?'もお部屋にいるわ。':'も部屋にいる。'):'');
+      return tea?later[0]+'にはお部屋に戻るわ。お茶、二人分にしておく？':later[0]+'には帰るよ。ノックは曲の合間によろしく。';
     }
     const today=windowAt(day,id);
     t.plan=at<today.end?today:windowAt(day+1,id);
     const when=t.plan===today?'今日':'明日';
-    const range=World.clock(t.plan.start%1440)+'〜'+World.clock(t.plan.end%1440);
+    const range=slotName(t.plan.start);
     return tea?when+'の'+range+'、'+c.place+'で。あなたを見つけるの、得意なの。':when+'の'+range+'ならいいよ。'+c.place+'ね。財布、忘れないでね？';
   }
   function sync(s){

@@ -6,7 +6,8 @@ if(apartment){
   const replies=$('#phone-replies'), log=$('#phone-log');
   const name=id=>RentLedger.rooms[residents[id].number].name;
   const dayOf=at=>Math.floor(at/1440);
-  const clock=at=>World.clock(at%1440);
+  // Times are shown as the period of the day they fall in.
+  const clock=at=>World.slot({minute:at%1440}).name;
   const label=at=>dayOf(at)===game.day?'今日':dayOf(at)===game.day+1?'明日':World.calendar({day:dayOf(at)}).label;
 
   function node(tag,style,text){
@@ -26,7 +27,7 @@ if(apartment){
     home.hidden=false;
     back.hidden=true;
     title.textContent='大家のスマホ';
-    $('#phone-clock').textContent=World.clock(game.minute);
+    $('#phone-clock').textContent=World.slot(game).name;
     $('#phone-day').textContent=World.calendar(game).label;
     $('[data-app="map"]').disabled=!images.street;
     const list=$('#phone-contacts');
@@ -93,7 +94,7 @@ if(apartment){
     home.hidden=true;
     chat.hidden=false;
     back.hidden=false;
-    title.replaceChildren(avatar(id),node('span','',name(id)),node('small','',schedule[id].label+' ・ '+World.clock(game.minute)));
+    title.replaceChildren(avatar(id),node('span','',name(id)),node('small','',schedule[id].label+' ・ '+World.slot(game).name));
     log.replaceChildren();
     let day=-1;
     for(const m of t.log){
@@ -108,7 +109,7 @@ if(apartment){
     replies.replaceChildren();
     if(t.plan){
       const {start,end}=t.plan;
-      const where=label(start)+' '+clock(start)+'〜'+clock(end)+'　'+c.place;
+      const where=label(start)+' '+clock(start)+'　'+c.place;
       replies.append(node('p','phone-plan',where));
       const meet=choice(Phone.here(game,id)?'待ち合わせに行く':'約束の時間まで待って会う',()=>{
         confirmWait(id,start,()=>{
@@ -123,7 +124,7 @@ if(apartment){
     }
     if(t.pending){
       const at=t.pending.at;
-      replies.append(node('p','phone-help','返信待ち。スマホを閉じると時計が動きます。'));
+      replies.append(node('p','phone-help','返信待ち。時間帯が進むと届きます。'));
       choice(label(at)+' '+clock(at)+'まで返信を待つ',()=>confirmWait(id,at,()=>openChat(id)));
     }else{
       const topics=Phone.choices(game,id);

@@ -95,7 +95,7 @@ const dailyScenes=[
   },
   {
     // She has started opening the door before the bell. Daylight hours only (mornings and weekend afternoons, when she is home); the evening bell stays free for the bath visit.
-    id:'tamaki_door_wave', title:'呼び鈴の前に', cast:['tamaki'],
+    id:'tamaki_door_wave', title:'呼び鈴の前に', cast:['tamaki'], free:true,
     conditions:{trigger:'door',location:'hall',day:{min:2},time:'06:00-18:59',affection:{min:3}}, priority:-3,
     scene:[
       {text:'やっぱり大家さんだ！　……ふふ、足音でわかったの。',cg:'events/tamaki-door-wave.webp',cgAlt:'201号室の扉を開けて、片手を小さく振る環'},

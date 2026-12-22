@@ -63,9 +63,9 @@ const relationshipEvents=[
     repeatable:true,
     scene:[
       '律ちゃんがね、大家さんのレジに並ぶのが最近の楽しみなんだって。……隅に置けないわね、あなた。',
-      {text:'明日の夜、うちにいらっしゃいよ。律ちゃんにも声かけとくわ。八時半に、201号室。……両手に花よ、嬉しいでしょ？',choices:[
+      {text:'明日の夜、うちにいらっしゃいよ。律ちゃんにも声かけとくわ。夜になったら、201号室。……両手に花よ、嬉しいでしょ？',choices:[
         {key:'promise',label:'行きます。約束です',
-          effects:[{type:'promise',id:'tea_for_three',cast:['tamaki','ritsu'],in:1,by:'her',what:'20:30〜22:00　201号室をノックして三人でお茶'}],
+          effects:[{type:'promise',id:'tea_for_three',cast:['tamaki','ritsu'],in:1,by:'her',what:'夜　201号室をノックして三人でお茶'}],
           scene:['うん、約束。……私との約束をすっぽかした男はいないの。最初のひとりにならないでね。']},
         {key:'later',label:'明日は少し難しいです',
           scene:['えー、振られちゃった！　……断られるの、慣れてないのよ？　次は絶対、来なさいね。']}

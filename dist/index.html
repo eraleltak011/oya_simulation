@@ -326,6 +326,7 @@ const placeNames={street:'夕凪商店街',hall:'アパートの共用廊下',ro
 $('#place').textContent=placeNames[room];
 function goTo(destination,spawn=layout[destination].spawn,dir=p.dir){
  if(!images[destination])return;
+ if(typeof settleTalk==='function')settleTalk();
  if(seated)setSeated(false);
  stopRecord();
  teaRoom=apartment&&destination==='room'?teaKit:null;
@@ -585,8 +586,8 @@ function interact(){
  if(s[0]==='stairs'){goTo('street',Street.layout.spawn,'down');return;}
  if(s[0]==='home'){goTo('hall');return;}
  if(s[0]==='park'){
-   game.energy=Math.min(100,game.energy+10);
-   advanceTime(30,'川を眺めながらひと休みした。');
+   game.energy=Math.min(100,game.energy+25);
+   passTime('川を眺めながらひと休みした。体力が少し戻った。');
    return;
  }
  if(Object.hasOwn(World.jobs,s[0])){showJob(World.jobs[s[0]]);return;}

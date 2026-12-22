@@ -16,7 +16,7 @@ with ThreadingHTTPServer(("127.0.0.1",0),partial(SimpleHTTPRequestHandler,direct
  enter(page)
  if page.is_visible('#intro'):
      page.click('#intro-skip')
- page.evaluate("game.minute=1211;syncWorld();Object.assign(p,{x:333,y:205});interact()")
+ page.evaluate("game.minute=1230;syncWorld();Object.assign(p,{x:333,y:205});interact()")
  page.click("#next202")
  page.click("#enter202")
  page.wait_for_function("room==='ritsu' && bedRoom")
