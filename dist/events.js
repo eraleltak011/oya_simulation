@@ -192,7 +192,7 @@ const Events=(()=>{
   // Confirms choice i of the current line. A second call for the same line does nothing.
   function choose(run,s,i){
     const options=pending(run), b=beat(run);
-    if(!options?.[i]||!affordable(run,options[i]))return null;
+    if(!options?.[i]||options[i].locked||!affordable(run,options[i]))return null;
     run.answered.add(b);
     const reactions=commit(run,s), option=options[i];
     if(option.cost){
@@ -202,6 +202,8 @@ const Events=(()=>{
     // The answer becomes a fact known to everyone in the scene.
     R.happen(s,{type:'fact',kind:'choice',id:b.id??run.def.id,value:option.key,cast:run.cast,who:run.cast[0]},run.ctx);
     reactions.push(...apply(option.effects,option.flags,run,s));
+    // The tug-of-war keeps its own numbers (duel.js).
+    if(option.duel&&typeof Duel==='object')for(const op of [].concat(option.duel))reactions.push(...Duel.apply(s,run.cast[0],op,run.ctx.name));
     run.beats.splice(run.index+1,0,...visible(option.scene??[],s,run));
     return reactions;
   }
@@ -311,5 +313,6 @@ const Events=(()=>{
     return errors;
   }
 
-  return {span,matches,available,pick,begin,beat,pending,affordable,speaker,figure,act,advance,choose,finish,validate,extend,cuts};
+  const ready=cut=>Object.hasOwn(inserts,cut);
+  return {span,matches,available,pick,begin,beat,pending,affordable,speaker,figure,act,advance,choose,finish,validate,extend,cuts,ready};
 })();

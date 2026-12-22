@@ -56,6 +56,8 @@ const DEBUG_MODE=false;
 <h3>仮の状態</h3><div id="debug-state"></div>
 <p><button id="debug-reset">セーブの状態に戻す</button></p>
 <h3>イベント</h3><ul id="debug-events"></ul>
+<h3>攻守の試作（環）</h3><p class="sub">本番のセーブをそのまま書き換えます。夜に部屋で話すと誘惑、夕方に部屋で話すと追い込み（貸しが要る）。</p>
+<p id="debug-duel" class="sub"></p><p id="debug-duel-set"></p><ul id="debug-slots"></ul>
 <h3>差し込み口</h3><p class="sub" id="debug-local"></p><ul id="debug-cuts"></ul>
 <h3>結果の記録</h3><pre id="debug-log">（イベントを再生すると、選択と数値の変化がここに出ます）</pre>
 <h3>台本</h3><p><button id="debug-all">全イベントの台本</button> <button id="debug-copy">コピー</button></p><pre id="debug-script">（イベントの「台本」を押すと表示します）</pre>
@@ -160,6 +162,7 @@ const DEBUG_MODE=false;
 
   function renderEvents(){
     renderCuts();
+    renderDuel();
     part('debug-events').replaceChildren(...relationshipEvents.map(def=>{
       const seen=state.relations.seen[def.id]?.count??0;
       const start=make('button',{textContent:'再生'}), text=make('button',{textContent:'台本'});
@@ -178,6 +181,25 @@ const DEBUG_MODE=false;
   };
   part('debug-reset').onclick=reset;
   part('debug-close').onclick=()=>panel.close();
+  // The trial numbers of the tug-of-war, on the real save, and every cut it can reach.
+  function renderDuel(){
+    const who='tamaki', p=Duel.view(game,who);
+    part('debug-duel').textContent='理性 '+Duel.reason(game)+'　余裕 '+p.poise+'　貸し '+p.credit+'　痴女 '+p.pace+'　服従 '+p.obey
+      +'　渡した権利：'+(Duel.rights.slice(0,p.rights).join('・')||'なし');
+    const set=(label,change)=>{const b=make('button',{textContent:label});
+      b.onclick=()=>{change(Duel.of(game,who),game.duel);saveWorld();renderStats();renderDuel();};return b;};
+    part('debug-duel-set').replaceChildren(
+      set('理性を0に',(p,d)=>{d.reason=0;}),set('理性を100に',(p,d)=>{d.reason=100;}),set('余裕を0に近く',p=>{p.poise=10;}),
+      set('貸し＋1',p=>{p.credit++;}),set('痴女＋1',p=>{p.pace=Math.min(Duel.stages.attack,p.pace+1);}),
+      set('服従＋1',p=>{p.obey=Math.min(Duel.stages.press,p.obey+1);}),
+      set('今日もう一度会えるようにする',p=>{p.met=0;p.pressed=0;}),
+      set('試作の数字を消す',()=>{delete game.duel;}));
+    part('debug-slots').replaceChildren(...Duel.slots(game,who).map(x=>{
+      const again=make('button',{textContent:'回想'});
+      again.onclick=()=>play({id:'recall_'+x.cut,title:'回想',cast:[who],scene:[{text:'……',cut:x.cut},['大家','（——そこから先は、二人だけの話だ。）']]});
+      return make('li',{className:'sub'},x.cut+'　'+(x.seen?'回収済み':'未回収')+'　'+(Events.ready(x.cut)?'追加あり':'暗転のみ')+'　'+x.hint+'　',again);
+    }));
+  }
   // Where a scene fades out, and whether this device has extra lines to continue it.
   function renderCuts(){
     part('debug-local').textContent=LocalScenes.on()

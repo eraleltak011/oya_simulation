@@ -48,6 +48,7 @@ function renderStats(){
   $('#wallet').textContent=money(World.balance(game,rentTotal));
   $('#energy').value=game.energy;
   $('#power').textContent=game.energy;
+  $('#reason').value=$('#reason-value').textContent=Duel.reason(game);
   $('#manage').classList.toggle('settle',Studio.due(game));
   $('#manage').textContent=Studio.due(game)?'101 精算':'大家の仕事';
 }

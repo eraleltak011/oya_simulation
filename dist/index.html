@@ -27,7 +27,7 @@
 #rent-receive:disabled{opacity:.6}#rent-result:not(:empty){margin-top:.45rem}
 </style><link rel="stylesheet" href="life.css"><link rel="stylesheet" href="phone.css"><link rel="stylesheet" href="intro.css"><link rel="stylesheet" href="start-menu.css"><link rel="stylesheet" href="hall-door.css"><main><header><div><p class="eyebrow" id="place">共用廊下</p><h1 id="title">夕方のアパート</h1></div><div class="top-actions"><button id="phone-open" hidden aria-haspopup="dialog"><svg width="14" height="20" viewBox="0 0 14 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1" y="1" width="12" height="18" rx="3"/><path d="M5 4h4m-4 12h4"/></svg>スマホ<span id="phone-badge" hidden></span></button><span id="outfit" class="badge">白ニット</span><button id="look" type="button" aria-label="頭身を切り替える" aria-pressed="true">ちびドット</button></div></header>
 <section id="life" hidden>
- <div class="stats"><strong id="time"></strong><span id="wallet"></span><label>体力 <progress id="energy" max="100"></progress> <span id="power"></span></label></div>
+ <div class="stats"><strong id="time"></strong><span id="wallet"></span><label>体力 <progress id="energy" max="100"></progress> <span id="power"></span></label><label>理性 <progress id="reason" max="100"></progress> <span id="reason-value"></span></label></div>
  <nav><button id="travel">商店街へ</button><button id="manage" hidden>大家の仕事</button><button id="atlas" hidden>地図</button><button id="agenda">予定・休む</button><button id="bank">借金返済</button></nav>
  <small id="save-warning" role="alert" hidden></small>
 </section>
@@ -93,6 +93,7 @@
  <div class="talk-body"><div class="talk-art"><img id="talk-portrait" alt=""></div><div class="talk-copy">
   <p id="talk-kicker" class="talk-kicker"></p><h2 id="ritsu-name"></h2><p id="ritsu-line" aria-live="polite"></p>
  </div></div>
+ <p id="duel-bar" class="talk-kicker" style="padding:0 1rem .5rem" hidden></p>
  <div id="talk-choices" class="talk-choices" hidden></div>
  <div class="talk-actions"><button id="close202">閉じる</button><button id="next202" class="primary">次へ</button><button id="enter202" class="primary" hidden>おじゃまする</button><button id="rent-topic" hidden>家賃の用件</button><button id="outfit-talk" hidden>衣装の話をする</button><button id="try-outfit" class="primary" hidden>この衣装を試す</button></div>
 </dialog>
@@ -121,6 +122,8 @@
 <script src="leverage.js"></script>
 <script src="leverage-scenes.js"></script>
 <script src="route-scenes.js"></script>
+<script src="duel.js"></script>
+<script src="duel-scenes.js"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s),cv=$('#world'),c=cv.getContext('2d'),panel=$('#closet'),posepanel=$('#posepanel'),act=$('#act');
@@ -504,6 +507,7 @@ function updateTalk(){
  next202.hidden=((kind==='door'||kind==='outfit')&&last)||showChoices(event);
  next202.textContent=last?'会話を終える':'次へ';
  close202.textContent=kind==='door'||kind==='outfit'?'また今度':'閉じる';
+ if(typeof duelBar==='function')duelBar();
 }
 function talkResident(who,atDoor){
  clear();
@@ -588,7 +592,8 @@ function interact(){
  if(s[0]==='home'){goTo('hall');return;}
  if(s[0]==='park'){
    game.energy=Math.min(100,game.energy+25);
-   passTime('川を眺めながらひと休みした。体力が少し戻った。');
+   Duel.rest(game,25);
+   passTime('川を眺めながらひと休みした。体力と理性が少し戻った。');
    return;
  }
  if(Object.hasOwn(World.jobs,s[0])){showJob(World.jobs[s[0]]);return;}

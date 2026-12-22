@@ -9,7 +9,10 @@ function eventTalk(trigger,who,location,now=game){
   try{rent=RentLedger.read(ledgerStorage(),period,unit).state;}catch{}
   // Events see the clock time of the period, so their hours hold for all of it.
   const ctx={day:now.day,minute:World.slot(now).minute,trigger,location,who,period,rent,money:World.balance(game,rentTotal)};
-  const def=Events.pick(relationshipEvents,game,ctx);
+  ctx.name=RentLedger.rooms[unit]?.name??who;
+  // A story scene that happens once comes first; otherwise the tug-of-war, then the rest.
+  const story=Events.pick(relationshipEvents,game,ctx);
+  const def=story&&!story.repeatable?story:Duel.encounter(game,who,ctx,duelVoices)??story;
   const event=def&&Events.begin(def,game,ctx);
   return event?{who:event.cast[0],kind:'event',index:0,event}:null;
 }
@@ -56,6 +59,14 @@ function leaveTalk(){
   }
   return false;
 }
+// The numbers of the tug-of-war, shown while such a scene plays.
+function duelBar(){
+  const bar=$('#duel-bar'), event=conversation?.event;
+  bar.hidden=!event?.def.duel;
+  if(bar.hidden)return;
+  const s=conversation.state??game, p=Duel.view(s,event.cast[0]);
+  bar.textContent='理性 '+Duel.reason(s)+'　｜　余裕 '+p.poise+'　貸し '+p.credit+'　痴女 '+p.pace+'　服従 '+p.obey;
+}
 // Shows the choices of the current line. Returns true while an answer is needed.
 function showChoices(event){
   const choices=event?Events.pending(event):null;
@@ -64,8 +75,8 @@ function showChoices(event){
     const button=document.createElement('button');
     button.type='button';
     button.textContent=choice.label+(choice.cost?'　−'+money(choice.cost):'');
-    button.disabled=!Events.affordable(event,choice);
-    if(button.disabled)button.title='所持金が足りません';
+    button.disabled=!Events.affordable(event,choice)||!!choice.locked;
+    if(button.disabled)button.title=choice.locked?'今は選べません':'所持金が足りません';
     button.onclick=()=>chooseEvent(event,i);
     return button;
   }));
@@ -77,6 +88,7 @@ function reportEvent(reactions,choice){
   const name=id=>RentLedger.rooms[residents[id].number].name;
   const lines=reactions.filter(r=>r.type==='closer').map(r=>name(r.who)+'との親しさ ＋1');
   for(const r of reactions)if(r.type==='promise')lines.push('約束した。'+World.calendar({day:r.due}).label+' '+r.what);
+  for(const r of reactions)if(r.type==='duel')lines.push(r.text);
   for(const r of reactions)if(r.type==='lent')lines.push(name(r.who)+'にお金を貸した。30日ごとに返してもらう。');
   saveWorld();
   renderStats();

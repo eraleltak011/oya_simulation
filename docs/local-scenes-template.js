@@ -33,6 +33,23 @@ const localScenes={
     {text:'……', cg:'local/tamaki-stay-1.webp', cgAlt:''}
   ],
 
+  // ---- 攻守の試作（docs/duel-trial.md）。誘惑に負けると attack、追い込んで折れると press ----
+  // 【環が攻める】1〜5段。渡すもの：1 家賃の猶予／2 家賃の値下げ／3 合鍵／4 帳簿と管理／5 売却の決定
+  tamaki_attack_1:[{text:'……', cg:'local/tamaki-attack-1.webp', cgAlt:''}],
+  tamaki_attack_2:[{text:'……', cg:'local/tamaki-attack-2.webp', cgAlt:''}],
+  tamaki_attack_3:[{text:'……', cg:'local/tamaki-attack-3.webp', cgAlt:''}],
+  tamaki_attack_4:[{text:'……', cg:'local/tamaki-attack-4.webp', cgAlt:''}],
+  tamaki_attack_5:[{text:'……', cg:'local/tamaki-attack-5.webp', cgAlt:''}],
+  // 【大家が攻める】1〜8段。1〜2 言うとおりに／3 拘束／4〜5 さらに重く／6〜8 複数
+  tamaki_press_1:[{text:'……', cg:'local/tamaki-press-1.webp', cgAlt:''}],
+  tamaki_press_2:[{text:'……', cg:'local/tamaki-press-2.webp', cgAlt:''}],
+  tamaki_press_3:[{text:'……', cg:'local/tamaki-press-3.webp', cgAlt:''}],
+  tamaki_press_4:[{text:'……', cg:'local/tamaki-press-4.webp', cgAlt:''}],
+  tamaki_press_5:[{text:'……', cg:'local/tamaki-press-5.webp', cgAlt:''}],
+  tamaki_press_6:[{text:'……', cg:'local/tamaki-press-6.webp', cgAlt:''}],
+  tamaki_press_7:[{text:'……', cg:'local/tamaki-press-7.webp', cgAlt:''}],
+  tamaki_press_8:[{text:'……', cg:'local/tamaki-press-8.webp', cgAlt:''}],
+
   // 【大家が主導】言うとおりに — 彼女が自分から続けると言ったあと。「続けて。今夜は、最後まで言うとおりにするから。」の続き
   // 前提：やめる合図は「お茶にしましょう」
   tamaki_command_night:[
