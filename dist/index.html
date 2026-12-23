@@ -905,7 +905,7 @@ function frame(t){
  if(apartment)tickLife(dt);
  tickRitsu(dt);
  fade=Math.max(0,fade-dt);flash=Math.max(0,flash-dt);
- let s=spot(),where=trial?'衣装プレビュー中。終わったら「大家の視点に戻る」。':s?.[2]??(room==='street'?Street.hint:room==='hall'?'左は201号室、右は202号室。階段は左手前。':room==='ritsu'?(apartment?'律の部屋。奥にレコード棚、手前の出入口から共用廊下に戻れる。':'律の部屋。奥にレコード棚、手前の出入口から玄関に戻れる。'):room==='entry'?(p.x>300?'玄関。左の通路から居間へ。':'台所。奥にコンロ、右手に玄関。'):teaRoom?'窓の下のソファに近づくと、環さんの隣に座れます。':apartment?'201号室。環さんに近づくと話せる。手前の出入口から廊下へ。':(p.x>=336?'寝室。奥にクローゼット、右の通路に台所。':'居間。右の通路から寝室へ。'));
+ let s=spot(),where=trial?'衣装プレビュー中。終わったら「大家の視点に戻る」。':s?.[2]??(room==='street'?Street.hint:Street.rooms?.[room]?Street.rooms[room].hint:room==='hall'?'左は201号室、右は202号室。階段は左手前。':room==='ritsu'?(apartment?'律の部屋。奥にレコード棚、手前の出入口から共用廊下に戻れる。':'律の部屋。奥にレコード棚、手前の出入口から玄関に戻れる。'):room==='entry'?(p.x>300?'玄関。左の通路から居間へ。':'台所。奥にコンロ、右手に玄関。'):teaRoom?'窓の下のソファに近づくと、環さんの隣に座れます。':apartment?'201号室。環さんに近づくと話せる。手前の出入口から廊下へ。':(p.x>=336?'寝室。奥にクローゼット、右の通路に台所。':'居間。右の通路から寝室へ。'));
  updateDoorInfo(room==='hall'&&!trial?s:null);
  visit.hidden=apartment||room!=='entry'||s?.[0]==='visit';
  rentBook.hidden=!apartment||room!=='hall'||!!trial;

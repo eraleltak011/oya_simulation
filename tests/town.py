@@ -49,6 +49,11 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(Quiet, directory=str(root))) 
     page.click('#act')
     assert page.evaluate("room") == 'izakaya'
     assert page.inner_text('#place') == '居酒屋'
+    page.evaluate("p.x=420;p.y=640")
+    page.wait_for_function("!spot()")
+    page.wait_for_function("document.body.innerText.includes('左奥がカウンター')")
+    assert '201号室' not in page.inner_text('#hint')
+    page.evaluate("p.x=390;p.y=716")
     assert page.evaluate("occupied(p.x,p.y)") is False
     assert page.evaluate("occupied(200,350)") is True  # behind the counter
     # The counter is closed by day; in the evening Tamaki is there, and the drink uses the period.

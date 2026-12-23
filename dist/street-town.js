@@ -15,11 +15,13 @@ const StreetTown=(()=>{
   ]};
   const meet={tamaki:[1150,592],ritsu:[625,1206]};
   const doors={izakaya:[702,590]};
-  const places=[['喫茶店',...meet.tamaki],['居酒屋',...doors.izakaya],['銭湯',305,592],['公園',2190,420],
-    ['コンビニ',...meet.ritsu],['ホテル',2035,1210],['アパート前',...spawn]];
+  // Arriving by map puts the landlord beside a waiting resident, not on top of her.
+  const beside=([x,y],dx)=>[x+dx,y];
+  const places=[['喫茶店',...beside(meet.tamaki,70)],['居酒屋',...doors.izakaya],['銭湯',305,592],['公園',2190,420],
+    ['コンビニ',...beside(meet.ritsu,70)],['ホテル',2035,1210],['アパート前',...spawn]];
   // Buildings that can be entered. Their pictures are 772 by 1030, like the rooms.
   const rooms={
-    izakaya:{name:'居酒屋',image:'yunagi-izakaya.webp',size:[772,1030],layout:{floor:[36,300,744,846],exit:null,spawn:[390,716],
+    izakaya:{name:'居酒屋',hint:'居酒屋。左奥がカウンター、右奥が座敷。手前の引き戸から通りに戻れる。',image:'yunagi-izakaya.webp',size:[772,1030],layout:{floor:[36,300,744,846],exit:null,spawn:[390,716],
       spots:[['out-izakaya','店を出る','引き戸。',296,690,484,742],
              ['counter','カウンターで飲む','夕方から開く。一杯やると、その時間帯を使う。',95,500,360,530]],
       solids:[[60,300,400,480],[90,480,360,500],[395,300,445,488],[485,300,745,522],[500,522,600,576],[600,522,712,592],

@@ -115,7 +115,9 @@ if(apartment){
         confirmWait(id,start,()=>{
           if(!Phone.here(game,id)||!images.street){openChat(id);return;}
           phone.close();
-          goTo('street',Street.meet?.[id]??c.destination,id==='tamaki'?'left':'right');
+          // In the second town the appointment is at her waiting point; he arrives a step to the side.
+          const at=Street.meet?.[id];
+          goTo('street',at?[at[0]+(id==='tamaki'?70:-60),at[1]]:c.destination,id==='tamaki'?'left':'right');
           tickLife(0);
           talkResident(id,false);
         });

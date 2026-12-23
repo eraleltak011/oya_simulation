@@ -69,3 +69,11 @@ test('the second town has a picture for every light and its paths keep to open g
     assert.ok(town.walkable(at.x,at.y),who+' '+t);
   }
 });
+test('map travel never lands on a resident, and each shop describes itself',()=>{
+  const {StreetTown:town}=load({});
+  for(const [name,x,y] of town.places)for(const [mx,my] of Object.values(town.meet))
+    assert.ok(Math.hypot(x-mx,y-my)>=50,name);
+  for(const [mx,my] of Object.values(town.meet))for(const dx of [70,-60])assert.ok(town.walkable(mx+dx,my)||town.walkable(mx-dx,my));
+  assert.ok(town.walkable(town.meet.tamaki[0]+70,town.meet.tamaki[1])&&town.walkable(town.meet.ritsu[0]-60,town.meet.ritsu[1]));
+  for(const shop of Object.values(town.rooms))assert.ok(shop.hint);
+});
