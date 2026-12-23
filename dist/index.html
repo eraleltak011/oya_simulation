@@ -301,6 +301,8 @@ const inPassage=y=>{const e=layout[room].exit;return !!e&&y>=e.min&&y<=e.max;};
 const notes={books:'百円均一の棚に、律が探していた音楽雑誌がある。',post:'最終集荷は午後五時。環さんの机の便箋を思い出した。',records:'レコードは棚の端だけ空いている。今かけている一枚の場所らしい。',desk:'ペンの横に、まだ何も書いていない便箋がある。',tea:'窓の光が、カップの縁をオレンジ色に染めている。',window:'向かいの屋根まで、夕日が届いている。',mirror:'姿見に、ベッドの赤い掛け布団が映っている。',kettle:'やかんはまだ少し温かい。',door:'ドアのすりガラスに、夕方の光が残っている。'};
 function spot(){
  if(trial)return null;
+ const guest=typeof Guests==='undefined'?null:Guests.near();
+ if(guest)return ['guest',guest.label,guest.hint];
  const {exit,spots}=layout[room], destination=room==='room'?'entry':'room';
  if(exit&&images[destination]&&Math.abs(p.x-exit.x)<27&&inPassage(p.y))
    return ['go',exit.label,room==='room'?'右の通路から台所と玄関へ。':'左の通路から居間に戻れる。'];
@@ -604,7 +606,7 @@ function interact(){
  if(s[0]==='stairs'){goTo('street',Street.layout.spawn,'down');return;}
  if(s[0]==='home'){goTo('hall',hallKit?hallArrival:undefined,'up');return;}
  if(s[0].startsWith('enter-')){goTo(s[0].slice(6),undefined,'up');return;}
- if(s[0]==='counter'){drink();return;}
+ if(s[0]==='counter'||s[0]==='guest'){drink();return;}
  if(s[0].startsWith('out-')){goTo('street',Street.doors[s[0].slice(4)],'down');return;}
  if(s[0]==='park'){
    game.energy=Math.min(100,game.energy+25);
@@ -936,9 +938,12 @@ function frame(t){
   drawRoomArt();
   if(room==='hall')drawHallPlates(s);else drawPassage();
   const npcs=trial||teaRoom||bedRoom?[]:World.people.filter(present).sort((a,b)=>actors[a].y-actors[b].y);
+  const guests=typeof Guests==='undefined'?[]:Guests.here();
+  for(const g of guests)if(g.at[1]<=p.y)Guests.draw(c,g,t);
   for(const id of npcs)if(actors[id].y<=p.y)drawResident(actors[id],residents[id].sprite);
   if(!seated)drawSprite();
   for(const id of npcs)if(actors[id].y>p.y)drawResident(actors[id],residents[id].sprite);
+  for(const g of guests)if(g.at[1]>p.y)Guests.draw(c,g,t);
   coverForeground();
   if(room==='hall'&&hallKit)hallKit.foreground(c);
   if(apartment&&room!=='street'&&!trial){
@@ -952,6 +957,7 @@ function frame(t){
 }
 </script>
 <script src="life.js"></script>
+<script src="guests.js"></script>
 <script src="touch.js"></script>
 <script src="phone-ui.js"></script>
 <script src="studio-ui.js"></script>

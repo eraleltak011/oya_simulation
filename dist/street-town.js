@@ -24,6 +24,9 @@ const StreetTown=(()=>{
     izakaya:{name:'居酒屋',hint:'居酒屋。左奥がカウンター、右奥が座敷。手前の引き戸から通りに戻れる。',image:'yunagi-izakaya.webp',size:[772,1030],layout:{floor:[36,300,744,846],exit:null,spawn:[390,716],
       spots:[['out-izakaya','店を出る','引き戸。',296,690,484,742],
              ['counter','カウンターで飲む','夕方から開く。一杯やると、その時間帯を使う。',95,500,360,530]],
+      // Tamaki on a cushion at the tatami table, from the evening, when she has a scene here.
+      guests:[{who:'tamaki',trigger:'drink',from:1050,at:[583,448],reach:150,label:'環と飲む',hint:'座敷で環さんが手を振っている。',
+        idle:'poses/tamaki/tatami/front-idle.webp',busy:'poses/tamaki/tatami/front-drink.webp'}],
       solids:[[60,300,400,480],[90,480,360,500],[395,300,445,488],[485,300,745,522],[500,522,600,576],[600,522,712,592],
         [36,536,246,746],[536,606,745,826],[36,770,116,846],[118,780,250,846],[250,736,292,846],[488,736,520,846],[292,746,488,846]]}}
   };

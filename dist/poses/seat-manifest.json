@@ -1,0 +1,226 @@
+{
+  "format": "PNG and lossless WebP, transparent",
+  "unit": "source pixels",
+  "baseFrame": [
+    288,
+    432
+  ],
+  "baseFootAnchor": [
+    144,
+    384
+  ],
+  "poses": {
+    "tamaki/chair/front-idle": {
+      "frame": [
+        288,
+        432
+      ],
+      "floorAnchor": [
+        144,
+        384
+      ],
+      "seatAnchorEstimate": [
+        144,
+        331
+      ],
+      "visibleHeight": 278,
+      "mirroring": "right may be mirrored if acceptable"
+    },
+    "tamaki/chair/front-sip": {
+      "frame": [
+        288,
+        432
+      ],
+      "floorAnchor": [
+        144,
+        384
+      ],
+      "seatAnchorEstimate": [
+        144,
+        331
+      ],
+      "visibleHeight": 276,
+      "mirroring": "right may be mirrored if acceptable"
+    },
+    "tamaki/chair/right-idle": {
+      "frame": [
+        288,
+        432
+      ],
+      "floorAnchor": [
+        144,
+        384
+      ],
+      "seatAnchorEstimate": [
+        132,
+        331
+      ],
+      "visibleHeight": 278,
+      "mirroring": "right may be mirrored if acceptable"
+    },
+    "tsumugi/chair/front-idle": {
+      "frame": [
+        288,
+        432
+      ],
+      "floorAnchor": [
+        144,
+        384
+      ],
+      "seatAnchorEstimate": [
+        144,
+        331
+      ],
+      "visibleHeight": 285,
+      "mirroring": "right may be mirrored if acceptable"
+    },
+    "tsumugi/chair/front-sip": {
+      "frame": [
+        288,
+        432
+      ],
+      "floorAnchor": [
+        144,
+        384
+      ],
+      "seatAnchorEstimate": [
+        144,
+        331
+      ],
+      "visibleHeight": 279,
+      "mirroring": "right may be mirrored if acceptable"
+    },
+    "tsumugi/chair/right-idle": {
+      "frame": [
+        288,
+        432
+      ],
+      "floorAnchor": [
+        144,
+        384
+      ],
+      "seatAnchorEstimate": [
+        132,
+        331
+      ],
+      "visibleHeight": 275,
+      "mirroring": "right may be mirrored if acceptable"
+    },
+    "tamaki/tatami/front-idle": {
+      "frame": [
+        288,
+        432
+      ],
+      "floorAnchor": [
+        144,
+        384
+      ],
+      "cushionAnchorEstimate": [
+        144,
+        374
+      ],
+      "visibleHeight": 246
+    },
+    "tamaki/tatami/front-drink": {
+      "frame": [
+        288,
+        432
+      ],
+      "floorAnchor": [
+        144,
+        384
+      ],
+      "cushionAnchorEstimate": [
+        144,
+        374
+      ],
+      "visibleHeight": 247
+    },
+    "tamaki/tatami/right-idle": {
+      "frame": [
+        288,
+        432
+      ],
+      "floorAnchor": [
+        144,
+        384
+      ],
+      "cushionAnchorEstimate": [
+        144,
+        374
+      ],
+      "visibleHeight": 241
+    },
+    "tamaki/tatami/right-drink": {
+      "frame": [
+        288,
+        432
+      ],
+      "floorAnchor": [
+        144,
+        384
+      ],
+      "cushionAnchorEstimate": [
+        144,
+        374
+      ],
+      "visibleHeight": 242
+    }
+  },
+  "landlord_room_replacements": {
+    "201-tea": {
+      "file": "dist/rooms/201-tea/landlord-seat.webp",
+      "sourceSize": [
+        112,
+        224
+      ],
+      "anchor": [
+        56,
+        150
+      ],
+      "scale": [
+        1,
+        2
+      ],
+      "position": [
+        197,
+        234.5
+      ],
+      "oldSourceSize": [
+        80,
+        205
+      ],
+      "oldAnchor": [
+        40,
+        127
+      ]
+    },
+    "202-bed": {
+      "file": "dist/rooms/202-bed/landlord-seat.webp",
+      "sourceSize": [
+        112,
+        224
+      ],
+      "anchor": [
+        56,
+        150
+      ],
+      "scale": [
+        1,
+        2
+      ],
+      "position": [
+        126,
+        166
+      ],
+      "oldSourceSize": [
+        80,
+        205
+      ],
+      "oldAnchor": [
+        40,
+        126
+      ]
+    }
+  }
+}

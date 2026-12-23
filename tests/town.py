@@ -60,6 +60,13 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(Quiet, directory=str(root))) 
     page.evaluate("p.x=390;p.y=716")
     assert page.evaluate("occupied(p.x,p.y)") is False
     assert page.evaluate("occupied(200,350)") is True  # behind the counter
+    # By day nobody is seated; in the evening Tamaki sits on the tatami and can be joined.
+    page.evaluate("game.minute=780;syncWorld();p.x=470;p.y=520")
+    assert page.evaluate("Guests.here().length") == 0 and page.evaluate("spot()") is None
+    page.evaluate("game.minute=1050;syncWorld()")
+    page.wait_for_function("spot()?.[0]==='guest'")
+    assert page.inner_text('#act') == '環と飲む'
+    page.evaluate("game.minute=780;syncWorld()")
     # The counter is closed by day; in the evening Tamaki is there, and the drink uses the period.
     page.evaluate("p.x=220;p.y=515")
     page.wait_for_function("spot()?.[0]==='counter'")

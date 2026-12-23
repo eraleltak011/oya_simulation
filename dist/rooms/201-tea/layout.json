@@ -80,16 +80,16 @@
       "z": 21,
       "when": "landlord-seated",
       "sourceSize": [
-        80,
-        205
+        112,
+        224
       ],
       "scale": [
         1,
         2
       ],
       "anchor": [
-        40,
-        127
+        56,
+        150
       ],
       "position": [
         197,

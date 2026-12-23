@@ -69,7 +69,7 @@ const Touch=(()=>{
     if(!tapped||modalOpen())return;
     // A tap walks there. On a marked place or a resident it also does what the button would.
     const at=toWorld(e), place=layout[room].spots.find(s=>inside(at.x,at.y,s.slice(3),18));
-    const person=[tamaki,ritsu].some(n=>Math.abs(at.x-n.x)<45&&at.y>n.y-125&&at.y<n.y+25);
+    const person=[tamaki,ritsu,...Guests.here().map(g=>({x:g.at[0],y:g.at[1]}))].some(n=>Math.abs(at.x-n.x)<45&&at.y>n.y-125&&at.y<n.y+25);
     goal=place?{x:clamp(at.x,place[3]+4,place[5]-4),y:clamp(at.y,place[4]+4,place[6]-4),act:true}:{...at,act:person};
     stuck=0;blocked=null;lastAt=null;
   });

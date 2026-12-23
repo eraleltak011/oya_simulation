@@ -26,7 +26,7 @@ test('201 composites preserve the supplied 2x anchors, armrests and two cups', (
   solo.splice(2,0,['tamaki-seat.webp',112.5,159,68,124]);
   assert.deepEqual(render('solo'),solo);
   const pair = solo.slice();
-  pair.splice(3,0,['landlord-seat.webp',177,171,40,102.5]);
+  pair.splice(3,0,['landlord-seat.webp',169,159.5,56,112]);
   assert.deepEqual(render('pair'),pair);
 });
 
