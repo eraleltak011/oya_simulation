@@ -25,7 +25,7 @@
 #rent-actions{display:flex;justify-content:flex-end;gap:.5rem;flex-wrap:wrap;margin-top:.65rem}
 #rent-actions button{padding:0 .65rem}#rent-receive{background:var(--accent);color:#2b1c24}
 #rent-receive:disabled{opacity:.6}#rent-result:not(:empty){margin-top:.45rem}
-</style><link rel="stylesheet" href="life.css"><link rel="stylesheet" href="phone.css"><link rel="stylesheet" href="intro.css"><link rel="stylesheet" href="start-menu.css"><link rel="stylesheet" href="hall-door.css"><main><header><div><p class="eyebrow" id="place">共用廊下</p><h1 id="title">夕方のアパート</h1></div><div class="top-actions"><button id="phone-open" hidden aria-haspopup="dialog"><svg width="14" height="20" viewBox="0 0 14 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1" y="1" width="12" height="18" rx="3"/><path d="M5 4h4m-4 12h4"/></svg>スマホ<span id="phone-badge" hidden></span></button><span id="outfit" class="badge">白ニット</span><button id="look" type="button" aria-label="頭身を切り替える" aria-pressed="true">ちびドット</button></div></header>
+</style><link rel="stylesheet" href="life.css"><link rel="stylesheet" href="phone.css"><link rel="stylesheet" href="intro.css"><link rel="stylesheet" href="start-menu.css"><link rel="stylesheet" href="hall-door.css"><link rel="stylesheet" href="touch.css"><main><header><div><p class="eyebrow" id="place">共用廊下</p><h1 id="title">夕方のアパート</h1></div><div class="top-actions"><button id="phone-open" hidden aria-haspopup="dialog"><svg width="14" height="20" viewBox="0 0 14 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1" y="1" width="12" height="18" rx="3"/><path d="M5 4h4m-4 12h4"/></svg>スマホ<span id="phone-badge" hidden></span></button><span id="outfit" class="badge">白ニット</span><button id="look" type="button" aria-label="頭身を切り替える" aria-pressed="true">ちびドット</button></div></header>
 <section id="life" hidden>
  <div class="stats"><strong id="time"></strong><span id="wallet"></span><label>体力 <progress id="energy" max="100"></progress> <span id="power"></span></label><label>理性 <progress id="reason" max="100"></progress> <span id="reason-value"></span></label></div>
  <nav><button id="travel">商店街へ</button><button id="manage" hidden>大家の仕事</button><button id="atlas" hidden>地図</button><button id="agenda">予定・休む</button><button id="bank">借金返済</button></nav>
@@ -131,7 +131,8 @@ const call202=$('#call202'),visit=$('#visit'),enter202=$('#enter202');
 const rentDialog=$('#rent-dialog'),rentBook=$('#rent-book'),rentTopic=$('#rent-topic');
 const modalOpen=()=>$('#intro').open||!!$('#start-menu')?.open||$('#phone').open||$('#studio').open||$('#life-dialog').open||panel.open||posepanel.open||call202.open||rentDialog.open||!!$('#debug')?.open;
 const images={};
-const VW=480,VH=344,WALK_SPEED=114,STEP_INTERVAL=11.8,NPC_SPEED=76;
+const VW=480;let VH=344; // touch.js makes the view as tall as a phone screen
+const WALK_SPEED=114,STEP_INTERVAL=11.8,NPC_SPEED=76;
 const size={street:Street.size,hall:[480,344],room:[672,480],entry:[480,344],ritsu:[480,344]};
 const apartment=new URLSearchParams(location.search).get('mode')!=='wardrobe';
 const camera={x:0,y:0,ready:false};
@@ -209,9 +210,12 @@ const clamp=(v,lo,hi)=>Math.max(lo,Math.min(v,hi));
 function cameraTick(dt){
  const [w,h]=size[room];
  const vw=VW/mapZoom,vh=VH/mapZoom;
- const focusX=seated?(teaRoom||bedRoom).center:p.x;
- const focusY=seated?(teaRoom||bedRoom).seat[1]:p.y;
- const x=clamp(focusX-vw*.49,0,w-vw), y=clamp(focusY-vh*(seated ? .38 : .70),0,h-vh);
+ // Seated without its room kit (the kit is dropped as the room changes) follows the walker.
+ const seat=seated?(teaRoom||bedRoom):null;
+ const focusX=seat?seat.center:p.x;
+ const focusY=seat?seat.seat[1]:p.y;
+ // A room smaller than the view sits in the middle of it.
+ const x=w<vw?(w-vw)/2:clamp(focusX-vw*.49,0,w-vw), y=h<vh?(h-vh)/2:clamp(focusY-vh*(seat ? .38 : VH>VW ? .56 : .70),0,h-vh);
  const gain=camera.ready?(1-Math.exp(-dt*12)):1;
  camera.x+=(x-camera.x)*gain;camera.y+=(y-camera.y)*gain;
  camera.ready=true;
@@ -326,7 +330,7 @@ function moveRoom(){
  if(!images[destination])return;
  goTo(destination);
 }
-const placeNames={street:'夕凪商店街',hall:'アパートの共用廊下',room:apartment?'201号室・環の部屋':'居間と寝室',entry:apartment?'201号室・台所と玄関':'台所と玄関',ritsu:'202号室・律の部屋'};
+const placeNames={street:Street.title,hall:'アパートの共用廊下',room:apartment?'201号室・環の部屋':'居間と寝室',entry:apartment?'201号室・台所と玄関':'台所と玄関',ritsu:'202号室・律の部屋'};
 // A town can bring shops to walk into (street-town.js).
 for(const [id,shop] of Object.entries(Street.rooms??{})){
  size[id]=shop.size;layout[id]=shop.layout;paths[id]=shop.image;placeNames[id]=shop.name;
@@ -341,7 +345,7 @@ function goTo(destination,spawn=layout[destination].spawn,dir=p.dir){
  bedRoom=apartment&&destination==='ritsu'?bedKit:null;
  clear();room=destination;[p.x,p.y]=spawn;p.dir=dir;
  if(apartment){
-   mapZoom=room==='street' ? 0.55 : 1;
+   mapZoom=room==='street' ? (typeof Touch!=='undefined'&&Touch.on?0.8:0.55) : 1;
    $('#atlas').hidden=room!=='street';
  }
  if(apartment)$('#travel').textContent=room==='street'?'アパートへ':'商店街へ';
@@ -500,7 +504,7 @@ function updateTalk(){
  call202.dataset.speaker=player?'player':'resident';
  $('#ritsu-name').textContent=player?beat[0]:speaker.label;
  $('#ritsu-line').textContent='「'+(player?beat[1]:beat.text??beat)+'」';
- $('#talk-kicker').textContent=event?event.def.title??'':(kind==='shift'?'勤務中':room==='street'?'夕凪商店街':r.number+'号室')+(kind==='door'?'・呼び鈴':'')+(lines.length>1?'　'+(index+1)+' / '+lines.length:'');
+ $('#talk-kicker').textContent=event?event.def.title??'':(kind==='shift'?'勤務中':room==='street'?Street.title:r.number+'号室')+(kind==='door'?'・呼び鈴':'')+(lines.length>1?'　'+(index+1)+' / '+lines.length:'');
  enter202.hidden=kind!=='door'||!last;
  enter202.textContent='おじゃまする';
  rentTopic.hidden=!(apartment&&room==='hall'&&kind==='door'&&last);
@@ -941,6 +945,7 @@ function frame(t){
 }
 </script>
 <script src="life.js"></script>
+<script src="touch.js"></script>
 <script src="phone-ui.js"></script>
 <script src="studio-ui.js"></script>
 <script src="relationship-ui.js"></script>
