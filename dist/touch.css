@@ -27,9 +27,9 @@ body.touch-ui{overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;
 .touch-ui .pose-link{margin:0;background:#1e1a24e6;border-radius:999px;min-height:40px}
 .touch-ui:not(.touch-more) :is(#showposes,#mode,#zoom){display:none}
 .touch-ui #hint{position:fixed;z-index:2;left:12px;right:172px;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 70px);min-height:0;color:#fff;text-shadow:0 1px 3px #000,0 0 7px #000;pointer-events:none}
-.touch-ui #notice{position:fixed;z-index:3;left:10px;right:10px;top:calc(max(8px,env(safe-area-inset-top)) + 90px);min-height:0;padding:8px 12px;border-radius:12px;background:#1e1a24ee;border:1px solid #6b5d70;color:var(--ink);pointer-events:none}
+.touch-ui #notice{position:fixed;z-index:3;left:10px;right:10px;top:calc(max(8px,env(safe-area-inset-top)) + 124px);min-height:0;padding:8px 12px;border-radius:12px;background:#1e1a24ee;border:1px solid #6b5d70;color:var(--ink);pointer-events:none}
 .touch-ui #notice:empty{display:none}
-.touch-ui #door-info:not([hidden]){position:fixed;z-index:3;left:10px;right:10px;top:calc(max(8px,env(safe-area-inset-top)) + 136px);background:#1e1a24ee;border-radius:12px}
+.touch-ui #door-info:not([hidden]){position:fixed;z-index:3;left:10px;right:10px;top:calc(max(8px,env(safe-area-inset-top)) + 176px);background:#1e1a24ee;border-radius:12px}
 #stick{position:fixed;z-index:4;width:116px;height:116px;margin:-58px 0 0 -58px;border-radius:50%;background:#ffffff1f;border:2px solid #ffffff70;pointer-events:none}
 #stick::after{content:"";position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;background:#ffffffa8;border:2px solid #fff;transform:translate(var(--dx,0),var(--dy,0))}
 #stick[hidden]{display:none}
