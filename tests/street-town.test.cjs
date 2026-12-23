@@ -57,5 +57,15 @@ test('the second town has shops to walk into, each with a way out and a floor to
       assert.ok(ok,id+' spot '+name);
     }
   }
-  assert.ok(town.rooms.cafe.layout.spots.some(s=>s[0]==='cafe'));
+  assert.ok(town.rooms.izakaya);
+});
+test('the second town has a picture for every light and its paths keep to open ground',()=>{
+  const {StreetTown:town}=load({});
+  for(const light of ['day','sunset','night'])assert.ok(existsSync(path.join(dist,'yunagi-'+light+'.webp')));
+  assert.equal(town.bake('base','sunset'),'base');
+  assert.equal(town.bake('base','day'),undefined);
+  for(const who of ['tamaki','ritsu'])for(let t=0;t<=1;t+=.01){
+    const at=town.position(who,false,t);
+    assert.ok(town.walkable(at.x,at.y),who+' '+t);
+  }
 });

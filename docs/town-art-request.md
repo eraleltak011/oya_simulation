@@ -45,7 +45,7 @@
 ## 絵柄
 
 - 住人のドット絵（`dist/tamaki-bordeaux-walk-fine.webp`、`dist/landlord-walk-fine.webp`）と並べて違和感のない、細かめのドット絵。輪郭ははっきり、色は落ち着いた暖色寄り。
-- 参考にした構図と密度：city_story の街の絵（今、仮で入れている `dist/town.webp`、`town-cafe.webp`）。**絵柄と時代はまねしない**（あちらは1987年の夜の港町）。
+- 届いた絵：通り3枚（`dist/yunagi-*.webp`）と居酒屋の店内。残りの店内は、この居酒屋と同じ視点と大きさで。
 
 ## 受け取ったあと（Claude側）
 

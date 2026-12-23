@@ -72,7 +72,7 @@ function syncWorld(){
   const month=World.calendar(game).period;
   if(month!==rentPeriod){rentPeriod=month;syncRent();}
   const light=World.light(game.minute);
-  if(images.river)images.street=streets[light]??=Street.bake(images.river,light);
+  if(images.river)images.street=(streets[light]??=Street.bake(images.river,light))??images.river;
   $('#travel').disabled=!images.street;
   const moved=[];
   for(const id of World.people){

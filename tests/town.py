@@ -1,4 +1,4 @@
-"""Browser checks for the second town: switching, walking into shops, working at the counter."""
+"""Browser checks for the second town: switching, walking into the pub, working at the store, a picture for each light."""
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -32,45 +32,46 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(Quiet, directory=str(root))) 
     # Asking once switches this device, and the choice is kept without the parameter.
     page.goto(url + '?map=town')
     enter(page)
-    page.wait_for_function("images.street && images.hall && images.cafe && images.shop")
+    page.wait_for_function("images.street && images.hall && images.izakaya")
     assert page.evaluate("Street.name") == 'town'
     page.goto(url)
     enter(page)
-    page.wait_for_function("images.street && images.hall && images.cafe && images.shop")
+    page.wait_for_function("images.street && images.hall && images.izakaya")
     assert page.evaluate("Street.name") == 'town'
     # Out of the apartment, to the cafe door, and in.
     page.evaluate("game.minute=720;syncWorld();goTo('hall');p.x=40;p.y=280")
     page.wait_for_function("spot()?.[0]==='stairs'")
     page.click('#act')
     assert page.evaluate("room==='street' && Street.walkable(p.x,p.y) && spot()?.[0]==='home'")
-    page.evaluate("goTo('street',Street.meet.tamaki,'up')")
-    page.wait_for_function("spot()?.[0]==='enter-cafe'")
-    page.wait_for_function("document.querySelector('#act').textContent==='喫茶店に入る'")
+    page.evaluate("goTo('street',Street.doors.izakaya,'up')")
+    page.wait_for_function("spot()?.[0]==='enter-izakaya'")
+    page.wait_for_function("document.querySelector('#act').textContent==='居酒屋に入る'")
     page.click('#act')
-    assert page.evaluate("room") == 'cafe'
-    assert page.inner_text('#place') == '喫茶店'
+    assert page.evaluate("room") == 'izakaya'
+    assert page.inner_text('#place') == '居酒屋'
     assert page.evaluate("occupied(p.x,p.y)") is False
-    assert page.evaluate("occupied(300,330)") is True  # behind the counter
-    # The counter is where the job is.
-    page.evaluate("p.x=386;p.y=420")
-    page.wait_for_function("spot()?.[0]==='cafe'")
+    assert page.evaluate("occupied(200,350)") is True  # behind the counter
+    # Back out to the same door.
+    page.wait_for_function("spot()?.[0]==='out-izakaya'")
+    page.click('#act')
+    assert page.evaluate("room==='street' && Math.round(p.x)===Street.doors.izakaya[0]")
+    # The convenience store is where the job is, and each light has its own picture.
+    page.evaluate("goTo('street',Street.meet.ritsu,'up')")
+    page.wait_for_function("spot()?.[0]==='mart'")
     page.click('#act')
     assert 'バイト' in page.inner_text('#life-title')
     page.click('#life-close')
-    # Back out to the same door; the other shop opens too.
-    page.evaluate("p.x=388;p.y=744")
-    page.wait_for_function("spot()?.[0]==='out-cafe'")
-    page.click('#act')
-    assert page.evaluate("room==='street' && Math.round(p.x)===Street.doors.cafe[0]")
-    page.evaluate("goTo('street',Street.doors.shop,'up')")
-    page.wait_for_function("spot()?.[0]==='enter-shop'")
-    page.click('#act')
-    assert page.evaluate("room") == 'shop'
+    seen = set()
+    for minute in (720, 1050, 1230):
+        page.evaluate(f"game.minute={minute};syncWorld()")
+        page.wait_for_function("images.street && images.street.src")
+        seen.add(page.evaluate("images.street.src"))
+    assert len(seen) == 3
     # The map menu lists this town's places, and the debug screen switches back.
     page.evaluate("goTo('street')")
     page.click('#atlas')
-    assert 'DINER' in page.inner_text('#options')
-    assert 'town.webp' in page.get_attribute('#town-map', 'src')
+    assert '居酒屋' in page.inner_text('#options')
+    assert 'yunagi-sunset.webp' in page.get_attribute('#town-map', 'src')
     page.click('#life-close')
     page.goto(url + '?debug=1')
     enter(page)
