@@ -216,7 +216,7 @@ function cameraTick(dt){
  camera.x+=(x-camera.x)*gain;camera.y+=(y-camera.y)*gain;
  camera.ready=true;
 }
-const paths={river:Street.image,bordeauxWalk:'tamaki-bordeaux-walk-fine.webp?v=style1',ritsuBlackWalk:'ritsu-black-walk-fine.webp?v=style1',hall:'apartment-hall.png',landlord:'landlord-walk.png?v=style1',landlordHeads:'landlord-heads.webp',ritsu:'room-202.png',ritsuSprite:'ritsu-walk.png?v=casual2',room:'room-spacious.png',entry:'entry-pixel.png',roomRegular:'room-regular.png',entryRegular:'entry-regular.png',chibiVert:'chibi-vert.png',chibiFront:'chibi-front-v3.png',chibiKnit:'chibi-knit-walk.png?v=casual2',chibiHoriz:'chibi-horiz.png',chibiLace:'chibi-lace.png',chibiLaceWalk:'chibi-lacewalk.png',chibiLaceFront:'lace-detail-front.png',chibiLaceSide:'lace-detail-side.png',chibiLaceBack:'lace-detail-back.png',pose:'pose-sheet.png',poseExtra:'pose-evening.png',front:'front.png',side:'side.png',back:'back.png',lace:'lace.png',lacewalk:'lacewalk.png'};
+const paths={river:Street.image,bordeauxWalk:'tamaki-bordeaux-walk-fine.webp?v=style1',ritsuBlackWalk:'ritsu-black-walk-fine.webp?v=style1',hall:'apartment-hall.png',landlord:'landlord-walk-fine.webp?v=2',ritsu:'room-202.png',ritsuSprite:'ritsu-walk.png?v=casual2',room:'room-spacious.png',entry:'entry-pixel.png',roomRegular:'room-regular.png',entryRegular:'entry-regular.png',chibiVert:'chibi-vert.png',chibiFront:'chibi-front-v3.png',chibiKnit:'chibi-knit-walk.png?v=casual2',chibiHoriz:'chibi-horiz.png',chibiLace:'chibi-lace.png',chibiLaceWalk:'chibi-lacewalk.png',chibiLaceFront:'lace-detail-front.png',chibiLaceSide:'lace-detail-side.png',chibiLaceBack:'lace-detail-back.png',pose:'pose-sheet.png',poseExtra:'pose-evening.png',front:'front.png',side:'side.png',back:'back.png',lace:'lace.png',lacewalk:'lacewalk.png'};
 const pendingImages=new Map();
 function requestImage(k){
  if(images[k])return Promise.resolve(images[k]);
@@ -782,12 +782,11 @@ function mapSprite(){
  const walkFrame=p.moving?Math.floor(p.phase)%4:1;
  if(trial)return fittedSprite(trial.wear,spriteRows[p.dir],walkFrame);
  if(apartment){
+   // One finished sheet, four columns by four rows, whatever its resolution.
    const row=spriteRows[p.dir],pic=images.landlord;
-   // The bangs replace only the head on the three face-bearing rows.
-   // Keep feet, stride, clothes and rear view from the existing sprite.
-   const head=row<3?{pic:images.landlordHeads,sx:walkFrame*256,sy:row*155,cw:256,ch:155,lines:87}:null;
-   if(head&&!head.pic)return null;
-   return {pic,sx:walkFrame*144,sy:row*216,cw:144,ch:216,sw:96,sh:144,anchor:128,refl:false,head};
+   if(!pic)return null;
+   const cw=pic.naturalWidth/4,ch=pic.naturalHeight/4;
+   return {pic,sx:walkFrame*cw,sy:row*ch,cw,ch,sw:96,sh:144,anchor:128,refl:false,head:null};
  }
  // Standing and walking on the map share an atlas, dimensions and foot anchor.
  // The larger portrait atlas belongs only to the gallery.
