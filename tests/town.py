@@ -23,17 +23,21 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(Quiet, directory=str(root))) 
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
     url = f'http://127.0.0.1:{server.server_port}/'
-    # Without a choice the first town is used.
-    page.goto(url)
+    # Asking once for the first town switches this device, and the choice is kept without the parameter.
+    page.goto(url + '?map=classic')
     enter(page)
     if page.locator('#intro').count() and page.is_visible('#intro'):
         page.click('#intro-skip')
     assert page.evaluate("Street.name") == 'classic'
-    # Asking once switches this device, and the choice is kept without the parameter.
+    page.goto(url)
+    enter(page)
+    assert page.evaluate("Street.name") == 'classic'
+    # Asking for the new town undoes it; a device that never chose gets the new town too.
     page.goto(url + '?map=town')
     enter(page)
     page.wait_for_function("images.street && images.hall && images.izakaya")
     assert page.evaluate("Street.name") == 'town'
+    page.evaluate("localStorage.removeItem('evening-room.map')")
     page.goto(url)
     enter(page)
     page.wait_for_function("images.street && images.hall && images.izakaya")

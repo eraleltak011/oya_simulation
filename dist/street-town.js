@@ -76,9 +76,12 @@ const StreetTown=(()=>{
     hint:'北の通りに銭湯、居酒屋、喫茶店。東に公園とホテル。地図からも移動できる。',title:'夕凪町',
     size,layout,shops,places,meet,doors,rooms,walkable,position,bake,load};
 })();
-// Which town this device shows. Without a choice it stays on the first one.
+// Which town this device shows: this one, unless the device asked for the first (?map=classic).
+// The choice is kept; ?map=town undoes it.
+let StreetChoice='town';
 try{
   const asked=new URLSearchParams(location.search).get('map');
   if(asked==='town'||asked==='classic')localStorage.setItem('evening-room.map',asked);
-  if(localStorage.getItem('evening-room.map')==='town'){Street=StreetTown;if(typeof Image==='function')Street.load();}
+  if(localStorage.getItem('evening-room.map')==='classic')StreetChoice='classic';
 }catch{}
+if(StreetChoice==='town'){Street=StreetTown;if(typeof Image==='function')Street.load();}

@@ -8,14 +8,15 @@ const load=location=>runInNewContext(['street.js','street-town.js'].map(n=>readF
   '\n({Street,StreetClassic,StreetTown})',location);
 const store=initial=>{const m=new Map(Object.entries(initial));return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v)};};
 
-test('the first town stays in use until this device asks for the second, and the choice is kept',()=>{
-  assert.equal(load({}).Street.name,'classic');
+test('the new town is used unless this device asks for the first one, and the choice is kept',()=>{
+  assert.equal(load({}).Street.name,'town');
   const kept=store({});
-  assert.equal(load({location:{search:''},localStorage:kept,URLSearchParams}).Street.name,'classic');
-  assert.equal(load({location:{search:'?map=town'},localStorage:kept,URLSearchParams}).Street.name,'town');
   assert.equal(load({location:{search:''},localStorage:kept,URLSearchParams}).Street.name,'town');
   assert.equal(load({location:{search:'?map=classic'},localStorage:kept,URLSearchParams}).Street.name,'classic');
+  assert.equal(load({location:{search:''},localStorage:kept,URLSearchParams}).Street.name,'classic');
   assert.equal(load({location:{search:'?map=other'},localStorage:kept,URLSearchParams}).Street.name,'classic');
+  assert.equal(load({location:{search:'?map=town'},localStorage:kept,URLSearchParams}).Street.name,'town');
+  assert.equal(load({location:{search:''},localStorage:kept,URLSearchParams}).Street.name,'town');
 });
 test('both towns offer the same things to the game',()=>{
   const {StreetClassic,StreetTown}=load({});
