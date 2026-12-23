@@ -73,6 +73,11 @@ const Touch=(()=>{
     goal=place?{x:clamp(at.x,place[3]+4,place[5]-4),y:clamp(at.y,place[4]+4,place[6]-4),act:true}:{...at,act:person};
     stuck=0;blocked=null;lastAt=null;
   });
+  // In a talk, tapping the text or the picture goes on, like the button does.
+  const copy=document.querySelector('#call202 .talk-copy');
+  for(const part of [copy,$('#illustration')])part.addEventListener('click',()=>{if(!next202.hidden)next202.click();});
+  new MutationObserver(()=>copy.classList.toggle('more',!next202.hidden)).observe(next202,{attributes:true,attributeFilter:['hidden']});
+  copy.classList.toggle('more',!next202.hidden);
   cv.addEventListener('contextmenu',e=>e.preventDefault());
   for(const b of document.querySelectorAll('.pad button'))b.addEventListener('contextmenu',e=>e.preventDefault());
 

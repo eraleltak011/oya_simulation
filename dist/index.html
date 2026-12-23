@@ -502,7 +502,10 @@ function updateTalk(){
  const speaker=event?residents[Events.speaker(event)]:r;
  setTalkImage('talk-portrait',beat.portrait??(event&&Events.figure(event))??speaker.portrait,beat.alt??speaker.alt);
  showAct(event);
- setTalkImage('illustration',beat.cg??event?.def.cg,beat.cgAlt??event?.def.cgAlt??'');
+ // A picture stays up for the rest of its scene, until another one replaces it.
+ const cg=beat.cg??event?.def.cg;
+ if(cg)conversation.cg=[cg,beat.cgAlt??event?.def.cgAlt??''];
+ setTalkImage('illustration',...(conversation.cg??[undefined,'']));
  call202.dataset.speaker=player?'player':'resident';
  $('#ritsu-name').textContent=player?beat[0]:speaker.label;
  $('#ritsu-line').textContent='「'+(player?beat[1]:beat.text??beat)+'」';

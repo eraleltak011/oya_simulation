@@ -94,6 +94,30 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(Quiet, directory=str(root))) 
     page.evaluate("goTo('hall')")
     page.wait_for_timeout(400)
     assert page.evaluate("camera.y") < 0
+    # Talks fill the screen with a text box along the bottom; tapping the text goes on.
+    page.evaluate("conversation={who:'tamaki',kind:'door',index:0};updateTalk();call202.showModal()")
+    page.wait_for_function("call202.open")
+    box = page.locator('#call202').bounding_box()
+    assert round(box['width']) == 390 and round(box['height']) == 760
+    copy = page.locator('#call202 .talk-copy').bounding_box()
+    assert copy['y'] > 380 and copy['y'] + copy['height'] <= 760
+    art = page.locator('#call202 .talk-art').bounding_box()
+    assert art['y'] + art['height'] <= copy['y'] + 6 and art['height'] > 200
+    first = page.inner_text('#ritsu-line')
+    page.locator('#call202 .talk-copy').tap()
+    page.wait_for_function("document.querySelector('#ritsu-line').textContent!==%r" % first)
+    page.evaluate("call202.close()")
+    # A picture, once shown, stays for the rest of its scene.
+    page.wait_for_function("images.izakaya")
+    page.evaluate("game.day=3;game.minute=1050;syncWorld();goTo('izakaya');p.x=220;p.y=515")
+    page.wait_for_function("spot()?.[0]==='counter'")
+    page.evaluate("interact()")
+    page.wait_for_function("call202.open")
+    page.evaluate("next202.click()")
+    page.wait_for_function("document.querySelector('#illustration').src.includes('tamaki-izakaya-table')")
+    page.evaluate("next202.click();next202.click()")
+    assert page.is_visible('#illustration') and not page.is_visible('#call202 .talk-art')
+    page.evaluate("call202.close();goTo('hall')")
     # The extra buttons stay out of the way until asked for.
     assert not page.is_visible('#mode')
     page.click('text=その他')

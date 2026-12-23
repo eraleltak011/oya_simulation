@@ -33,3 +33,27 @@ body.touch-ui{overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;
 #stick{position:fixed;z-index:4;width:116px;height:116px;margin:-58px 0 0 -58px;border-radius:50%;background:#ffffff1f;border:2px solid #ffffff70;pointer-events:none}
 #stick::after{content:"";position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;background:#ffffffa8;border:2px solid #fff;transform:translate(var(--dx,0),var(--dy,0))}
 #stick[hidden]{display:none}
+
+/* Talks on a phone: the picture or the speaker fills the screen above a text box along the
+   bottom edge; tapping the text goes on. */
+.touch-ui .talkbox[open]{position:fixed;inset:0;width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;border:0;border-radius:0;background:none;box-shadow:none;display:flex;flex-direction:column;overflow:hidden}
+.touch-ui .talkbox::backdrop{background:linear-gradient(#1a152333,#120d18cc 62%)}
+.touch-ui .talkbox #illustration{flex:1 1 0;min-height:0;width:100%;max-height:none;object-fit:contain;object-position:center bottom;background:#120d18d9;padding-top:max(8px,env(safe-area-inset-top))}
+.touch-ui .talkbox .talk-body{display:block;position:relative;margin-top:auto;min-height:0}
+.touch-ui .talkbox .talk-art{position:absolute;left:6px;bottom:calc(100% - 4px);width:min(52vw,250px);aspect-ratio:2/3;min-height:0;background:none;overflow:visible;pointer-events:none}
+.touch-ui .talkbox .talk-art img{height:100%;max-height:none;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 4px 10px #000a)}
+.touch-ui .talkbox .talk-art img[src^="standing/"],.touch-ui .talkbox .talk-art img[data-act]{transform:translate(-50%,11%)}
+.touch-ui .talkbox #illustration:not([hidden])~.talk-body .talk-art{display:none}
+.touch-ui .talkbox .talk-copy{position:relative;background:#1e1a24f5;border-top:1px solid #8a7480;padding:18px 18px 12px;min-height:128px;gap:8px}
+.touch-ui .talkbox .talk-copy h2{font-size:1.15rem}
+.touch-ui .talkbox #ritsu-line{font-size:1.06rem;line-height:1.75;min-height:3.5em}
+.touch-ui .talkbox .talk-kicker{font-size:.74rem}
+.touch-ui .talkbox .talk-copy.more::after{content:"▼";position:absolute;right:16px;bottom:8px;font-size:.8rem;color:var(--accent);animation:talk-more 1.1s ease-in-out infinite}
+@keyframes talk-more{50%{transform:translateY(4px)}}
+@media(prefers-reduced-motion:reduce){.touch-ui .talkbox .talk-copy.more::after{animation:none}}
+.touch-ui .talkbox #duel-bar{background:#1e1a24f5;margin:0;padding:0 18px 8px!important}
+.touch-ui .talkbox .talk-choices{background:#1e1a24f5;border-top:0;padding:4px 14px 10px}
+.touch-ui .talkbox .talk-choices button{min-height:52px;font-size:1rem;border-radius:12px}
+.touch-ui .talkbox .talk-actions{background:#1e1a24f5;border-top:0;padding:4px 14px max(12px,env(safe-area-inset-bottom))}
+.touch-ui .talkbox .talk-actions button{min-height:46px;border-radius:999px;padding:0 18px}
+.touch-ui .talkbox .talk-actions #next202{flex:1}
