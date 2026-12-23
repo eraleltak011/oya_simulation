@@ -125,3 +125,12 @@ test('all thirteen cuts are listed, and lines registered for one continue its sc
   assert.equal(D.reason(old),100);
   assert.equal(W.valid(JSON.parse(JSON.stringify(old))),true);
 });
+test('a drink together lowers his reason and her poise without using up the night',()=>{
+  const s=fresh();
+  D.view(s,'tamaki');
+  const told=D.apply(s,'tamaki',{type:'drink',amount:15},'環');
+  assert.equal(D.view(s,'tamaki').poise,85);
+  assert.equal(s.duel.reason,85);
+  assert.match(told[0].text,/理性 −15/);
+  assert.ok(D.encounter(s,'tamaki',night(s),voices));
+});

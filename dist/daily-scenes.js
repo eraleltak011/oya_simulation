@@ -184,6 +184,49 @@ const dailyScenes=[
       {text:'私を探してた日。……違う？',face:'neutral'}
     ],
     effects:[{type:'moment'}]
+  },
+  // The pub in the new town. Drink loosens both of them: his reason and her poise (duel.js).
+  {
+    id:'tamaki_izakaya', title:'居酒屋で', cast:['tamaki'],
+    conditions:{trigger:'drink',location:'izakaya'}, priority:2,
+    scene:[
+      ['大家','（カウンターで一杯目を頼んだところで、座敷から手が振られた。）'],
+      {text:'大家さーん。こっち、こっち。一人で飲むなんて水くさいじゃない。',face:'neutral',cg:'events/tamaki-izakaya-table.webp',cgAlt:'居酒屋の座敷で、グラスを片手に頬を染めて笑う環'},
+      ['大家','環さん。……もう、だいぶ飲んでますね。'],
+      {text:'仕事のあとの一杯よ。一杯が、三杯になっただけ。……ほら、座って。枝豆、半分あげる。'},
+      ['大家','いただきます。ここ、よく来るんですか。'],
+      {text:'たまにね。部屋で一人で飲むと、考えごとばっかりしちゃうから。……アパートのこととか。'},
+      {text:'ねえ。今日は、その話はしないであげる。だから付き合って。もう一杯。',choices:[
+        {key:'drink',label:'付き合う',duel:{type:'drink',amount:15},scene:[
+          {text:'ふふ、いい飲みっぷり。……顔、赤いわよ。私のせい？　お酒のせい？'},
+          ['大家','……お酒のせい、ということにしておいてください。']
+        ]},
+        {key:'water',label:'水にしておく',effects:[{type:'kindness'}],scene:[
+          {text:'あら、堅いのね。……でも、最後まで素面で送ってくれる人がいるのは、悪くないわ。'}
+        ]}
+      ]},
+      {text:'また来ましょ。次は、大家さんのおごりでね。'}
+    ],
+    effects:[{type:'moment'}]
+  },
+  {
+    id:'tamaki_izakaya_late', title:'座敷で、もう一杯', cast:['tamaki'], repeatable:true, cooldown:3,
+    conditions:{trigger:'drink',location:'izakaya',seen:['tamaki_izakaya']},
+    scene:[
+      {text:'遅い。先に始めちゃった。',face:'neutral',cg:'events/tamaki-izakaya-tatami.webp',cgAlt:'居酒屋の座敷で脚を伸ばし、グラスを掲げて笑う環'},
+      ['大家','……靴、脱いでくつろぎすぎじゃないですか。'],
+      {text:'座敷だもの。一日立ちっぱなしだったのよ、脚くらい伸ばさせて。……どこ見てるの？'},
+      ['大家','……枝豆です。'],
+      {text:'ふうん。枝豆ね。……酔ってるときくらい、正直でいいのに。',choices:[
+        {key:'drink',label:'もう一杯、付き合う',duel:{type:'drink',amount:20},scene:[
+          {text:'そうこなくちゃ。……ねえ、帰り道、ちゃんと歩ける？　歩けなかったら、肩、貸してね。'}
+        ]},
+        {key:'home',label:'そろそろ送る',effects:[{type:'kindness'}],scene:[
+          {text:'もう？　……まあいいわ。同じ建物に帰るんだもの。続きは、廊下で考える。'}
+        ]}
+      ]}
+    ],
+    effects:[{type:'moment'}]
   }
 ];
 relationshipEvents.push(...dailyScenes);

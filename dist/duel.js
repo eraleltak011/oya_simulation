@@ -54,6 +54,8 @@ const Duel=(()=>{
       }
       case 'push': p.credit=Math.max(0,p.credit-1);p.poise=clamp(p.poise-op.amount);p.pressed=s.day;return [];
       case 'rest': p.pressed=s.day;return [];
+      // A drink together loosens both sides, outside the nightly exchange.
+      case 'drink': d.reason=clamp(d.reason-op.amount);p.poise=clamp(p.poise-op.amount);return say('酒が回った。理性 −'+op.amount+'、'+name+'の余裕 −'+op.amount);
       case 'yield':{
         const stage=Math.min(p.obey,stages.press-1), back=p.rights>0?rights[p.rights-1]:null;
         see(cut(who,'press',stage));

@@ -595,6 +595,7 @@ function interact(){
  if(s[0]==='stairs'){goTo('street',Street.layout.spawn,'down');return;}
  if(s[0]==='home'){goTo('hall');return;}
  if(s[0].startsWith('enter-')){goTo(s[0].slice(6),undefined,'up');return;}
+ if(s[0]==='counter'){drink();return;}
  if(s[0].startsWith('out-')){goTo('street',Street.doors[s[0].slice(4)],'down');return;}
  if(s[0]==='park'){
    game.energy=Math.min(100,game.energy+25);

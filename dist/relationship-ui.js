@@ -43,6 +43,20 @@ call202.addEventListener('close',()=>{
 markTalk();
 call202.addEventListener('cancel',e=>{if(close202.hidden)e.preventDefault();});
 
+// A drink at the pub counter: someone from the building may be there; otherwise he drinks alone.
+function drink(){
+  if(game.minute<1050){temporaryNotice('のれんはまだ出ていない。店は夕方から。');return;}
+  for(const who of World.people){
+    const talk=eventTalk('drink',who,room);
+    if(!talk)continue;
+    conversation=talk;
+    updateTalk();
+    call202.showModal();
+    return;
+  }
+  Duel.rest(game,10);
+  passTime('一人で一杯やった。少し気がほぐれた。');
+}
 // A resident who is at home may stop the landlord as he leaves for the night.
 // Returns true when a scene started; the night then passes once the dialog closes.
 function leaveTalk(){

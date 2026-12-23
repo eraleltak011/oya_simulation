@@ -14,7 +14,7 @@ for(const who of ['tamaki','ritsu'])for(const face of ['neutral','bashful','flus
   const file='standing/'+who+'/'+face+'.png';
   if(existsSync(path.join(__dirname,'../dist',file)))files.add(file);
 }
-for(const cg of ['tamaki-balcony-flower','tamaki-towel-door','tamaki-towel-face','tamaki-bedroom-tease','tamaki-bedroom-face','tamaki-door-wave','tamaki-cabinet-hinge','tamaki-sofa-feet','tamaki-window-postcard','tamaki-postcard-followup','tamaki-rain-umbrella'])
+for(const cg of ['tamaki-izakaya-table','tamaki-izakaya-tatami','tamaki-balcony-flower','tamaki-towel-door','tamaki-towel-face','tamaki-bedroom-tease','tamaki-bedroom-face','tamaki-door-wave','tamaki-cabinet-hinge','tamaki-sofa-feet','tamaki-window-postcard','tamaki-postcard-followup','tamaki-rain-umbrella'])
  if(existsSync(path.join(__dirname,'../dist/events/'+cg+'.webp')))files.add('events/'+cg+'.webp');
 function fresh(){
  const s=W.initial();s.day=1;s.minute=1100;s.relations=R.initial(W.people);return s;
@@ -33,7 +33,7 @@ function play(event,s,ctx,choice){
 }
 test('daily stories validate and include existing standing art',()=>{
  assert.deepEqual(plain(E.validate(scenes,{people:W.people,files})),[]);
- assert.equal(scenes.length,11);
+ assert.equal(scenes.length,13);
 });
 for(const [who,place,first,second] of [
  ['tamaki','room','tamaki_window_postcard','tamaki_postcard_followup'],
@@ -54,3 +54,14 @@ for(const [who,place,first,second] of [
   assert.equal(restored.relations.seen[second].count,1);
  });
 }
+test('the pub scenes open only at the counter, the second after the first',()=>{
+ const s=fresh(),ctx={day:3,minute:1230,trigger:'drink',location:'izakaya',who:'tamaki'};
+ const first=scenes.find(x=>x.id==='tamaki_izakaya'),late=scenes.find(x=>x.id==='tamaki_izakaya_late');
+ assert.ok(E.matches(first,s,ctx));
+ assert.equal(E.matches(late,s,ctx),false);
+ assert.equal(E.matches(first,s,{...ctx,trigger:'talk',location:'room'}),false);
+ assert.equal(E.pick(scenes,s,{...ctx,who:'ritsu'}),null);
+ s.relations.seen.tamaki_izakaya={count:1,last:3};
+ assert.equal(E.matches(first,s,ctx),false);
+ assert.ok(E.matches(late,s,ctx));
+});

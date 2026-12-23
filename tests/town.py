@@ -51,7 +51,28 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(Quiet, directory=str(root))) 
     assert page.inner_text('#place') == '居酒屋'
     assert page.evaluate("occupied(p.x,p.y)") is False
     assert page.evaluate("occupied(200,350)") is True  # behind the counter
-    # Back out to the same door.
+    # The counter is closed by day; in the evening Tamaki is there, and the drink uses the period.
+    page.evaluate("p.x=220;p.y=515")
+    page.wait_for_function("spot()?.[0]==='counter'")
+    page.click('#act')
+    assert page.evaluate("call202.open") is False
+    page.evaluate("game.minute=1050;game.day=3;syncWorld()")
+    page.click('#act')
+    page.wait_for_function("call202.open")
+    assert page.evaluate("conversation.event.def.id") == 'tamaki_izakaya'
+    page.click('#next202')
+    page.wait_for_function("document.querySelector('#illustration').src.includes('tamaki-izakaya-table')")
+    for _ in range(30):
+        step = page.evaluate("""(()=>{const c=talkChoices.querySelector('button');
+          if(!talkChoices.hidden&&c){c.click();return 'choice';}
+          if(!next202.hidden){next202.click();return 'next';}return 'end';})()""")
+        if step == 'end':
+            break
+    assert page.evaluate("game.relations.seen.tamaki_izakaya.count") == 1
+    assert page.evaluate("game.duel.reason") == 85
+    page.evaluate("call202.open&&call202.close()")
+    assert 'ここを離れると' in page.inner_text('#notice')
+    page.evaluate("p.x=390;p.y=716")
     page.wait_for_function("spot()?.[0]==='out-izakaya'")
     page.click('#act')
     assert page.evaluate("room==='street' && Math.round(p.x)===Street.doors.izakaya[0]")
