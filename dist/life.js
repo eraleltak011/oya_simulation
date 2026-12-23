@@ -174,8 +174,9 @@ $('#travel').onclick=()=>{
   goTo(room==='street'?'hall':'street');
 };
 $('#atlas').onclick=()=>{
-  const places=[['喫茶こはく',383,440],['川辺公園',844,334],['まちマート',1290,440],['アパート前',845,898]];
-  openMenu('夕凪商店街','行き先を選ぶと移動します。',places.map(([name,x,y])=>[name,()=>goTo('street',[x,y],'up')]));
+  openMenu(Street.title,'行き先を選ぶと移動します。',Street.places.map(([name,x,y])=>[name,()=>goTo('street',[x,y],'up')]));
+  $('#town-map').src=Street.image;
+  $('#town-map').alt=Street.alt;
   $('#town-map').hidden=false;
 };
 $('#agenda').onclick=()=>{
@@ -230,6 +231,7 @@ $('#bank').onclick=()=>{
 if(apartment){
   loadWorld();
   if(!Phone.valid(game.phone))game.phone=Phone.initial(game);
+  for(const id of Object.keys(Street.rooms??{}))requestImage(id);
   requestImage('river').then(image=>{if(image)syncWorld();else warn('街の画像を読み込めません。再読み込みしてください。');});
   rentPeriod=World.calendar(game).period;
   syncRent();

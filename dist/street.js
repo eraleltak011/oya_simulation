@@ -1,6 +1,6 @@
 'use strict';
 // Coordinates are in the native pixels of river.webp. All tests use feet, not sprite bounds.
-const Street=(()=>{
+const StreetClassic=(()=>{
   const size=[1672,941], spawn=[845,898];
   const shops=[
     ['cafe','喫茶店で働く','喫茶こはく ・ 4時間 5,200円',227,405,426,468],
@@ -56,5 +56,10 @@ const Street=(()=>{
     }
     return canvas;
   }
-  return {size,layout,shops,walkable,position,bake};
+  const places=[['喫茶こはく',383,440],['川辺公園',844,334],['まちマート',1290,440],['アパート前',845,898]];
+  return {name:'classic',image:'river.webp',alt:'南にアパート、北は左から喫茶店、公園、コンビニ',
+    hint:'北西に喫茶店、北東にコンビニ。地図からも移動できる。',title:'夕凪商店街',
+    size,layout,shops,places,meet:null,walkable,position,bake};
 })();
+// The town in use. street-town.js may switch it to the second one.
+let Street=StreetClassic;

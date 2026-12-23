@@ -115,7 +115,7 @@ if(apartment){
         confirmWait(id,start,()=>{
           if(!Phone.here(game,id)||!images.street){openChat(id);return;}
           phone.close();
-          goTo('street',c.destination,id==='tamaki'?'left':'right');
+          goTo('street',Street.meet?.[id]??c.destination,id==='tamaki'?'left':'right');
           tickLife(0);
           talkResident(id,false);
         });

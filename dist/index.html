@@ -78,7 +78,7 @@
 </dialog>
 <dialog id="life-dialog" aria-labelledby="life-title">
  <p class="eyebrow" id="life-date"></p><h2 id="life-title"></h2>
- <img id="town-map" src="river.webp" alt="南にアパート、北は左から喫茶店、公園、コンビニ" hidden>
+ <img id="town-map" alt="" hidden>
  <p id="details"></p><div id="options"></div><button id="life-close">戻る</button>
 </dialog>
 <dialog id="closet"><h2>クローゼット</h2><p class="sub">環と律の新しい衣装は、2.5頭身で歩いて試せます。</p><div class="row">
@@ -110,6 +110,7 @@
 <script src="apartment-hall.js"></script>
 <script src="phone.js"></script>
 <script src="street.js"></script>
+<script src="street-town.js"></script>
 <script src="scenes.js"></script>
 <script src="room-motion.js"></script>
 <script src="tea-room.js"></script>
@@ -215,7 +216,7 @@ function cameraTick(dt){
  camera.x+=(x-camera.x)*gain;camera.y+=(y-camera.y)*gain;
  camera.ready=true;
 }
-const paths={river:'river.webp',bordeauxWalk:'tamaki-bordeaux-walk-fine.webp?v=style1',ritsuBlackWalk:'ritsu-black-walk-fine.webp?v=style1',hall:'apartment-hall.png',landlord:'landlord-walk.png?v=style1',landlordHeads:'landlord-heads.webp',ritsu:'room-202.png',ritsuSprite:'ritsu-walk.png?v=casual2',room:'room-spacious.png',entry:'entry-pixel.png',roomRegular:'room-regular.png',entryRegular:'entry-regular.png',chibiVert:'chibi-vert.png',chibiFront:'chibi-front-v3.png',chibiKnit:'chibi-knit-walk.png?v=casual2',chibiHoriz:'chibi-horiz.png',chibiLace:'chibi-lace.png',chibiLaceWalk:'chibi-lacewalk.png',chibiLaceFront:'lace-detail-front.png',chibiLaceSide:'lace-detail-side.png',chibiLaceBack:'lace-detail-back.png',pose:'pose-sheet.png',poseExtra:'pose-evening.png',front:'front.png',side:'side.png',back:'back.png',lace:'lace.png',lacewalk:'lacewalk.png'};
+const paths={river:Street.image,bordeauxWalk:'tamaki-bordeaux-walk-fine.webp?v=style1',ritsuBlackWalk:'ritsu-black-walk-fine.webp?v=style1',hall:'apartment-hall.png',landlord:'landlord-walk.png?v=style1',landlordHeads:'landlord-heads.webp',ritsu:'room-202.png',ritsuSprite:'ritsu-walk.png?v=casual2',room:'room-spacious.png',entry:'entry-pixel.png',roomRegular:'room-regular.png',entryRegular:'entry-regular.png',chibiVert:'chibi-vert.png',chibiFront:'chibi-front-v3.png',chibiKnit:'chibi-knit-walk.png?v=casual2',chibiHoriz:'chibi-horiz.png',chibiLace:'chibi-lace.png',chibiLaceWalk:'chibi-lacewalk.png',chibiLaceFront:'lace-detail-front.png',chibiLaceSide:'lace-detail-side.png',chibiLaceBack:'lace-detail-back.png',pose:'pose-sheet.png',poseExtra:'pose-evening.png',front:'front.png',side:'side.png',back:'back.png',lace:'lace.png',lacewalk:'lacewalk.png'};
 const pendingImages=new Map();
 function requestImage(k){
  if(images[k])return Promise.resolve(images[k]);
@@ -326,6 +327,10 @@ function moveRoom(){
  goTo(destination);
 }
 const placeNames={street:'夕凪商店街',hall:'アパートの共用廊下',room:apartment?'201号室・環の部屋':'居間と寝室',entry:apartment?'201号室・台所と玄関':'台所と玄関',ritsu:'202号室・律の部屋'};
+// A town can bring shops to walk into (street-town.js).
+for(const [id,shop] of Object.entries(Street.rooms??{})){
+ size[id]=shop.size;layout[id]=shop.layout;paths[id]=shop.image;placeNames[id]=shop.name;
+}
 $('#place').textContent=placeNames[room];
 function goTo(destination,spawn=layout[destination].spawn,dir=p.dir){
  if(!images[destination])return;
@@ -589,6 +594,8 @@ function interact(){
  if(s[0]==='noticeboard'){showStudio();return;}
  if(s[0]==='stairs'){goTo('street',Street.layout.spawn,'down');return;}
  if(s[0]==='home'){goTo('hall');return;}
+ if(s[0].startsWith('enter-')){goTo(s[0].slice(6),undefined,'up');return;}
+ if(s[0].startsWith('out-')){goTo('street',Street.doors[s[0].slice(4)],'down');return;}
  if(s[0]==='park'){
    game.energy=Math.min(100,game.energy+25);
    Duel.rest(game,25);
@@ -669,7 +676,7 @@ function occupied(x,y){
  if(!bedRoom&&!trial&&room==='ritsu'&&Math.abs(x-ritsu.x)<11&&Math.abs(y-ritsu.y)<10)return true;
  if((teaRoom&&teaRoom.blocks(x,y))||(bedRoom&&bedRoom.blocks(x,y)))return true;
  if(!teaRoom&&!trial&&apartment&&room==='room'&&Math.abs(x-tamaki.x)<11&&Math.abs(y-tamaki.y)<10)return true;
- return (room==='room'?(teaRoom?fixedSolids:solids):room==='entry'?entrySolids:room==='ritsu'?(bedRoom?[]:ritsuSolids):[]).some(([l,t,r,b])=>x>=l&&x<=r&&y>=t&&y<=b);
+ return (room==='room'?(teaRoom?fixedSolids:solids):room==='entry'?entrySolids:room==='ritsu'?(bedRoom?[]:ritsuSolids):layout[room].solids??[]).some(([l,t,r,b])=>x>=l&&x<=r&&y>=t&&y<=b);
 }
 const occluders=[
  {base:267,path:[[113,218],[123,201],[143,197],[200,197],[216,203],[228,222],[230,240],[224,249],[219,249],[219,266],[121,267],[120,253],[113,247]]},
@@ -898,7 +905,7 @@ function frame(t){
  if(apartment)tickLife(dt);
  tickRitsu(dt);
  fade=Math.max(0,fade-dt);flash=Math.max(0,flash-dt);
- let s=spot(),where=trial?'衣装プレビュー中。終わったら「大家の視点に戻る」。':s?.[2]??(room==='street'?'北西に喫茶店、北東にコンビニ。地図からも移動できる。':room==='hall'?'左は201号室、右は202号室。階段は左手前。':room==='ritsu'?(apartment?'律の部屋。奥にレコード棚、手前の出入口から共用廊下に戻れる。':'律の部屋。奥にレコード棚、手前の出入口から玄関に戻れる。'):room==='entry'?(p.x>300?'玄関。左の通路から居間へ。':'台所。奥にコンロ、右手に玄関。'):teaRoom?'窓の下のソファに近づくと、環さんの隣に座れます。':apartment?'201号室。環さんに近づくと話せる。手前の出入口から廊下へ。':(p.x>=336?'寝室。奥にクローゼット、右の通路に台所。':'居間。右の通路から寝室へ。'));
+ let s=spot(),where=trial?'衣装プレビュー中。終わったら「大家の視点に戻る」。':s?.[2]??(room==='street'?Street.hint:room==='hall'?'左は201号室、右は202号室。階段は左手前。':room==='ritsu'?(apartment?'律の部屋。奥にレコード棚、手前の出入口から共用廊下に戻れる。':'律の部屋。奥にレコード棚、手前の出入口から玄関に戻れる。'):room==='entry'?(p.x>300?'玄関。左の通路から居間へ。':'台所。奥にコンロ、右手に玄関。'):teaRoom?'窓の下のソファに近づくと、環さんの隣に座れます。':apartment?'201号室。環さんに近づくと話せる。手前の出入口から廊下へ。':(p.x>=336?'寝室。奥にクローゼット、右の通路に台所。':'居間。右の通路から寝室へ。'));
  updateDoorInfo(room==='hall'&&!trial?s:null);
  visit.hidden=apartment||room!=='entry'||s?.[0]==='visit';
  rentBook.hidden=!apartment||room!=='hall'||!!trial;

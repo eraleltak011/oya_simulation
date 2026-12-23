@@ -52,6 +52,7 @@ const DEBUG_MODE=false;
   const panel=make('dialog',{id:'debug'});
   panel.innerHTML=`<header><h2>デバッグ</h2><button id="debug-close">閉じる</button></header>
 <p class="sub">ここで再生したイベントや数値の変更は、セーブに影響しません。</p>
+<h3>街のマップ</h3><p><button id="debug-map"></button> <span class="sub">セーブはそのまま。切り替えると読み込み直します。</span></p>
 <h3>セーブ</h3><p><button id="debug-title">スタートメニューへ</button> <button id="debug-newgame">セーブを消して最初から</button></p>
 <h3>仮の状態</h3><div id="debug-state"></div>
 <p><button id="debug-reset">セーブの状態に戻す</button></p>
@@ -209,6 +210,12 @@ const DEBUG_MODE=false;
       make('li',{className:'sub'},c.cut+'　'+(c.ready?'追加あり':'暗転のみ')+'　（'+c.event+'）')));
   }
   part('debug-title').onclick=()=>{panel.close();StartMenu.open();};
+  // The two towns share one save; the choice is kept on this device.
+  part('debug-map').textContent=Street.name==='town'?'新しい街を使用中 → 元の街に戻す':'元の街を使用中 → 新しい街に切り替える';
+  part('debug-map').onclick=()=>{
+    try{localStorage.setItem('evening-room.map',Street.name==='town'?'classic':'town');}catch{}
+    const url=new URL(location.href);url.searchParams.delete('map');location.replace(url);
+  };
   part('debug-newgame').onclick=()=>{
     if(confirm('セーブデータを消して、最初から始めます。元に戻せません。よろしいですか？'))StartMenu.restart('new');
   };
