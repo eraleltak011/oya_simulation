@@ -11,11 +11,13 @@ const Duel=(()=>{
   const clamp=n=>Math.max(0,Math.min(100,n));
   const blank=()=>({poise:100,credit:0,pace:0,obey:0,rights:0,seen:[],met:0,pressed:0});
   // His reason returns overnight; her poise more slowly.
+  // What a night's rest gives back. With her spare key (the third right) he gets less of it.
+  const gain=d=>Object.values(d.people).some(p=>p.rights>=3)?25:40;
   function tick(s){
     const d=s.duel??={reason:100,day:s.day,people:{}};
     const days=s.day-d.day;
     if(days>0){
-      d.reason=clamp(d.reason+40*days);
+      d.reason=clamp(d.reason+gain(d)*days);
       for(const p of Object.values(d.people))p.poise=clamp(p.poise+5*days);
     }
     d.day=s.day;
@@ -25,7 +27,7 @@ const Duel=(()=>{
   // The same numbers for showing, without writing anything to the save.
   function view(s,who){
     const d=s.duel, days=d?Math.max(0,s.day-d.day):0, p=d?.people[who];
-    return {...blank(),...p,poise:clamp((p?.poise??100)+5*days),reason:d?clamp(d.reason+40*days):100};
+    return {...blank(),...p,poise:clamp((p?.poise??100)+5*days),reason:d?clamp(d.reason+gain(d)*days):100};
   }
   const reason=s=>view(s).reason;
   const rest=(s,amount)=>{tick(s).reason=clamp(s.duel.reason+amount);};

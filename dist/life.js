@@ -116,12 +116,14 @@ function finishAction(day,notice){
     if(World.calendar(game).period!==month)notice+=' 新しい月の家賃を集めよう。';
     const overnight=Relationships.daily(game);
     if(overnight.some(r=>r.type==='promise_broken'))notice+=' 昨日の約束を守れなかった。';
+    if(typeof saleDay==='function')notice+=saleDay();
     for(const r of overnight)if(r.type==='repaid')notice+=' '+RentLedger.rooms[residents[r.who].number].name+'から'+money(r.amount)+'の返済があった。';
   }
   if(notice)$('#notice').textContent=notice;
   syncWorld();
   if(typeof markTalk==='function')markTalk();
   saveWorld();
+  if(typeof checkEnding==='function')checkEnding();
 }
 function tickLife(dt){
   if(trial||modalOpen()||document.hidden||!images[room])return;
@@ -187,6 +189,7 @@ $('#agenda').onclick=()=>{
   const next=World.nextSlot(game);
   for(const promise of Relationships.promises(game))
     lines.push('約束　'+World.calendar({day:promise.due}).label+'\n'+promise.what);
+  lines.push(Sale.line(game));
   openMenu('今日の予定',lines.join('\n\n')+
     '\n\n一日は朝・昼・夕方・夜の4つ。歩くだけでは進まず、じっくり話す・働く・休むと次の時間帯になります。夜のあとは翌朝です。',[
     [next?next.name+'まで待つ':'今日はもう夜',()=>passTime(),!next],
@@ -217,10 +220,10 @@ function showJob(job){
 }
 $('#bank').onclick=()=>{
   const max=Math.min(World.balance(game,rentTotal),game.debt);
-  const amounts=[...new Set([10000,World.due(game),max])].filter(n=>n>0&&n<=max).sort((a,b)=>a-b);
+  const amounts=[...new Set([10000,Sale.status(game).left,World.due(game),max])].filter(n=>n>0&&n<=max).sort((a,b)=>a-b);
   openMenu('借金残高 '+money(game.debt),game.debt?
     '今月の返済額 '+money(game.paid)+'\n月の目標まであと '+money(World.due(game))+
-    '\n目標は月10万円。未達でも罰則はありません。':'完済しました！ これからも大家の暮らしは続きます。',
+    '\n\n'+Sale.line(game):'完済しました！ これからも大家の暮らしは続きます。',
     amounts.map(n=>[money(n)+' 返済する',()=>{
       if(World.repay(game,rentTotal,n)){
         saveWorld();renderStats();
