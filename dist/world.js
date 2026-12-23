@@ -105,11 +105,11 @@ const World = (() => {
     const place=tea?'喫茶店前':'コンビニ前';
     return [
       [0,home,'在宅'],
-      [leave,'hall','出発',[door,205],[28,246]],
+      [leave,'hall','出発',[door,205],[49,250]],
       [leave+10,'street',place],
       [leave+70,null,weekend?'外出中':'勤務中'],
       [back-40,'street',place,null,null,true],
-      [back,'hall','帰宅',[28,246],[door,205]],
+      [back,'hall','帰宅',[49,250],[door,205]],
       [back+10,home,'在宅'],
       [tea?1320:1410,null,'就寝中']
     ];

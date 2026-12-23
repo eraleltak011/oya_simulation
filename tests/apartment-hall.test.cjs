@@ -17,15 +17,15 @@ test('art follows authored order and light presets',()=>{
   const front=new Set(layout.layers.filter(x=>x.stage==='front').map(x=>x.id));
   assert.deepEqual(actual,layout.drawOrder.filter(x=>x!=='actors'&&!front.has(x)&&!hide.includes(x)));
  }
- assert.deepEqual(calls(ctx=>hall.foreground(ctx)).map(x=>x[0]),['rail-stairs','rail-front']);
- assert.deepEqual(calls(ctx=>hall.draw(ctx,'sunset')).find(x=>x[0]==='door-201'),
-  ['door-201',123,48,77,118]);
+ // One finished picture: nothing is drawn over the actors.
+ assert.deepEqual(calls(ctx=>hall.foreground(ctx)),[]);
+ assert.deepEqual(calls(ctx=>hall.draw(ctx,'sunset')),[['background',0,0,480,344]]);
 });
 test('doors, landing and stairs connect without crossing the back wall',()=>{
- for(const [x,y] of [[160,200],[335,200],[249,190],[76,224],[50,275],[24,324],[64,280]]){
+ for(const [x,y] of [[160,200],[335,200],[249,190],[49,222],[50,275],[49,330],[64,280],[49,343]]){
   assert.equal(hall.walkable(x,y),true,`${x},${y}`);
  }
- for(const [x,y] of [[200,160],[200,300],[75,310],[3,200],[472,200]]){
+ for(const [x,y] of [[200,160],[200,300],[200,240],[90,220],[10,300],[85,310],[3,200],[472,200]]){
   assert.equal(hall.walkable(x,y),false,`${x},${y}`);
  }
 });

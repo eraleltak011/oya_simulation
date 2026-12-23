@@ -139,6 +139,7 @@ const camera={x:0,y:0,ready:false};
 let mapZoom=1,trial=null;
 let teaKit=null, teaRoom=null, bedKit=null, bedRoom=null, seated=false;
 let hallKit=null,hallPending=null;
+const hallArrival=[49,312]; // coming up the outside stairs; walking off their foot leads out
 if(apartment)ApartmentHall.load().then(kit=>{hallPending=kit;}).catch(error=>console.warn('廊下は従来の背景で表示します。',error));
 let teaMotion=null,bedMotion=null,recordStart=null;
 if(apartment){
@@ -235,7 +236,7 @@ function requestImage(k){
 }
 for(const k of Object.keys(paths)){if(apartment&&(k==='bordeauxWalk'||k==='ritsuBlackWalk'))continue;requestImage(k);}
 const points={left:[-1,0,'side',0],right:[1,0,'side',1],up:[0,-1,'back',0],down:[0,1,'front',0]};
-const p={x:apartment?73:245,y:apartment?246:347,dir:'down',phase:0,moving:false,speed:0};
+const p={x:apartment?120:245,y:apartment?232:347,dir:'down',phase:0,moving:false,speed:0};
 const tamaki={x:277,y:279,dir:'down',phase:0,moving:false};
 const ritsu={x:275,y:170,dir:'down',phase:0,moving:false,target:null,visited:false};
 const spriteRows={down:0,left:1,right:2,up:3};
@@ -277,7 +278,7 @@ function refresh(){ $('#phone-open').hidden=!apartment||!!trial;$('#outfit').hid
 function clear(){keys.clear();presses.clear();tap=null;document.querySelectorAll('[data-dir]').forEach(b=>b.classList.remove('active'));}
 const layout={
  street:Street.layout,
- hall:{floor:[21,168,459,301],exit:null,spawn:[73,246],
+ hall:{floor:[21,168,459,301],exit:null,spawn:[120,232],
    spots:[['knock201','201号室をノック','201号室。環さんの部屋。',133,165,190,238],
           ['knock202','202号室をノック','202号室。律の部屋。',304,165,363,238],
           ['noticeboard','大家の仕事','掲示板から101号室の修繕と貸し出しができる。',220,166,274,197]]},
@@ -313,8 +314,8 @@ function spot(){
      if(teaRoom.nearby(p.x,p.y))return ['sit','環の隣に座る','環さんがソファの右側を空けてくれている。'];
    }else if(Math.hypot(p.x-tamaki.x,p.y-tamaki.y)<56)return ['tamaki','環さんと話す','環さんが窓のそばにいる。'];
  }
- if(apartment&&room==='hall'&&hallKit&&p.x<=64&&p.y>=273&&images.street)
-   return ['stairs','階段を下りる','外階段から商店街へ。'];
+ if(apartment&&room==='hall'&&hallKit&&p.x<=78&&p.y>=236&&images.street)
+   return ['stairs','階段を下りる','そのまま下りていくと、外の通りに出る。'];
  if(bedRoom){
    if(seated)return ['ritsu','律と話す','律の隣でひと休み。移動すると席を立ちます。'];
    if(bedRoom.nearby(p.x,p.y))return ['sit-ritsu','律の隣に座る','ベッドの端に座れそうだ。'];
@@ -597,7 +598,7 @@ function interact(){
  }
  if(s[0]==='noticeboard'){showStudio();return;}
  if(s[0]==='stairs'){goTo('street',Street.layout.spawn,'down');return;}
- if(s[0]==='home'){goTo('hall');return;}
+ if(s[0]==='home'){goTo('hall',hallKit?hallArrival:undefined,'up');return;}
  if(s[0].startsWith('enter-')){goTo(s[0].slice(6),undefined,'up');return;}
  if(s[0]==='counter'){drink();return;}
  if(s[0].startsWith('out-')){goTo('street',Street.doors[s[0].slice(4)],'down');return;}
@@ -905,6 +906,8 @@ function frame(t){
  }else p.speed=0;
  let moved=Math.hypot(oldX-p.x,oldY-p.y);p.moving=moved>0;if(p.moving)p.phase+=moved/(room==='street'?23:STEP_INTERVAL);if(tap&&!held){tap.remaining-=moved;if(moved===0||tap.remaining<.1)tap=null;}
  const exit=layout[room].exit;
+ // Walking down the outside stairs to their foot leaves the building.
+ if(apartment&&!trial&&room==='hall'&&hallKit&&next==='down'&&p.y>=336&&images.street)goTo('street',Street.layout.spawn,'down');
  if(!trial&&inPassage(p.y)&&((room==='room'&&next==='right'&&p.x>=exit.x)||(room==='entry'&&next==='left'&&p.x<=exit.x)))moveRoom();
  if(apartment)tickLife(dt);
  tickRitsu(dt);

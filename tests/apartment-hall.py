@@ -42,21 +42,27 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=str(root))) as 
     page.click('#next202')
     page.click('#enter202')
     assert page.evaluate("room==='ritsu' && bedRoom")
-    page.evaluate("goTo('hall',[50,250],'down')")
+    # The rail keeps him on the floor, and the stairs lead out on foot.
+    page.evaluate("goTo('hall',[50,222],'down')")
+    assert page.evaluate("occupied(200,250)") is True
     page.keyboard.down('ArrowDown')
     page.wait_for_function("spot()?.[0]==='stairs'")
+    page.wait_for_function("room==='street'")
     page.keyboard.up('ArrowDown')
+    assert page.evaluate("Street.walkable(p.x,p.y)")
+    # Back in by the same stairs, at their foot; the button on the stairs also leads out.
+    page.click('#travel')
+    assert page.evaluate("room==='hall' && hallKit.walkable(p.x,p.y) && p.y>300 && spot()?.[0]==='stairs'")
     page.click('#act')
     assert page.evaluate("room==='street'")
     page.click('#travel')
-    assert page.evaluate("room==='hall' && hallKit.walkable(p.x,p.y)")
     page.set_viewport_size({'width':320,'height':568})
     assert page.evaluate('document.documentElement.scrollWidth')==320
     assert not errors,errors
 
     # A missing layer must leave the old map, collision and travel usable.
     fallback=browser.new_page(viewport={'width':390,'height':820})
-    fallback.route('**/apartment-hall/layers/rail-front.webp',lambda route:route.abort())
+    fallback.route('**/apartment-hall/layers/background.webp',lambda route:route.abort())
     fallback.goto(url)
     enter(fallback)
     fallback.click('#intro-skip')

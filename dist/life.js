@@ -171,7 +171,7 @@ function openMenu(title,details,options){
 $('#life-close').onclick=()=>lifeDialog.close();
 $('#travel').onclick=()=>{
   if(trial)return;
-  goTo(room==='street'?'hall':'street');
+  if(room==='street')goTo('hall',hallKit?hallArrival:undefined,'up');else goTo('street');
 };
 $('#atlas').onclick=()=>{
   openMenu(Street.title,'行き先を選ぶと移動します。',Street.places.map(([name,x,y])=>[name,()=>goTo('street',[x,y],'up')]));
