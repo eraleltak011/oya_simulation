@@ -1,7 +1,7 @@
 'use strict';
 // People walking through the town. They cannot be talked to and never block the way.
-// They are the landlord's own walking sheet in other colours: his eyes are hidden by his hair,
-// so a passer-by drawn from it stays nobody in particular.
+// The art is a stand-in, to try out the movement: the landlord's own walking sheet in other
+// colours. To use a drawn person instead, give a look its own `sheet` (see `looks`).
 const Passersby=(()=>{
   // Where they walk, in the coordinates of street-town.js. An end inside the picture is a door.
   // `when` lists the periods a route is used in; without it, all day.
@@ -19,6 +19,9 @@ const Passersby=(()=>{
   ];
   const crowd={morning:4,day:5,evening:6,night:2};
   // Hair, top and trousers. Muted, so that the residents stay the ones who catch the eye.
+  // A look may be a finished picture instead: {sheet:'people/suzu-walk.webp'}, four walking
+  // frames across and down, left, right, up from the top, like the landlord's. It is shown as
+  // it is. Looks of both kinds can be mixed, and the list may grow or shrink.
   const looks=[
     {hair:[104,72,54],top:[74,88,116],legs:[150,132,104]},
     {hair:[158,154,150],top:[104,112,84],legs:[78,72,74]},
@@ -40,26 +43,52 @@ const Passersby=(()=>{
     }
   }
   const open=slot=>routes.filter(r=>!r.when||r.when.includes(slot));
+  // Whether two figures, given by their feet, would cover each other on the screen.
+  const covers=(a,b)=>Math.abs(a.x-b.x)<62&&Math.abs(a.y-b.y)<130;
+  const passes=(path,spot)=>{
+    for(let far=0,n=lengthOf(path);far<=n;far+=20)if(covers(along(path,far),spot))return true;
+    return false;
+  };
   // Someone new. `midway` puts them on the way already, for when the player arrives.
-  function person(slot,rnd,taken=[],midway=false){
+  // `residents` keep their places to themselves: nobody takes a way that leads past them.
+  // `clear` lists the feet nobody should appear on top of.
+  function person(slot,rnd,{taken=[],midway=false,residents=[],clear=[]}={}){
     const pick=list=>list[Math.floor(rnd()*list.length)];
     const free=looks.map((_,i)=>i).filter(i=>!taken.includes(i));
-    const route=pick(open(slot)), path=rnd()<.5?route.path:[...route.path].reverse();
-    const length=lengthOf(path);
-    return {look:pick(free.length?free:[0]),path,length,far:midway?rnd()*length*.9:0,
+    const ways=open(slot).filter(r=>!residents.some(spot=>passes(r.path,spot)));
+    if(!ways.length)return null;
+    let path,length,far=0;
+    for(let i=0;i<20;i++){
+      const route=pick(ways);
+      path=rnd()<.5?route.path:[...route.path].reverse();
+      length=lengthOf(path);
+      if(!midway)break;
+      far=rnd()*length*.9;
+      if(!clear.some(spot=>covers(along(path,far),spot)))break;
+      far=0;
+    }
+    return {look:pick(free.length?free:[0]),path,length,far,
       pace:66+rnd()*26,phase:rnd()*4,wait:midway?0:1+rnd()*7,held:0,moving:true};
   }
-  // One moment later. People stop for the landlord in front of them, but not for ever.
+  // One moment later. With the landlord in their way people stop at a distance, and turn back
+  // if he stays there. Passing behind or in front of him they keep walking: nobody ever stands
+  // still where the two pictures would overlap.
   function walk(who,dt,near){
     if(who.wait>0){who.wait-=dt;return who;}
-    const at=along(who.path,who.far), ahead=near&&{
-      left:at.x-near.x,right:near.x-at.x,up:at.y-near.y,down:near.y-at.y
-    }[at.dir];
-    const beside=near&&(at.dir==='left'||at.dir==='right'?Math.abs(near.y-at.y)<20:Math.abs(near.x-at.x)<24);
-    if(near&&beside&&ahead>0&&ahead<52&&who.held<2.2){who.held+=dt;who.moving=false;return who;}
-    if(!near||!beside||ahead<=0)who.held=0;
+    who.moving=true;
+    if(near){
+      const at=along(who.path,who.far), level=at.dir==='left'||at.dir==='right';
+      const ahead={left:at.x-near.x,right:near.x-at.x,up:at.y-near.y,down:near.y-at.y}[at.dir];
+      const beside=level?Math.abs(near.y-at.y)<26:Math.abs(near.x-at.x)<34;
+      const stop=level?92:160, reach=level?64:132;
+      if(beside&&ahead>reach&&ahead<stop){
+        who.held+=dt;
+        if(who.held<1.8){who.moving=false;return who;}
+        who.path=[...who.path].reverse();who.far=who.length-who.far;who.held=0;
+      }else if(!beside||ahead>=stop)who.held=0;
+    }
     const n=who.pace*dt;
-    who.far+=n;who.phase+=n/20;who.moving=true;
+    who.far+=n;who.phase+=n/20;
     return who;
   }
   // Fading in and out only at a door; the edges of the picture are out of sight.
@@ -87,6 +116,11 @@ const Passersby=(()=>{
   const sheets=[];
   function sheet(pic,i){
     if(sheets[i])return sheets[i];
+    if(looks[i].sheet){
+      const own=sheets[i]=new Image();
+      own.src=looks[i].sheet;
+      return own;
+    }
     const canvas=document.createElement('canvas');
     canvas.width=pic.naturalWidth;canvas.height=pic.naturalHeight;
     const g=canvas.getContext('2d',{willReadFrequently:true});
@@ -102,6 +136,11 @@ const Passersby=(()=>{
     return sheets[i]=canvas;
   }
 
+  // Where the residents in the street are while this period lasts.
+  const residentsHere=()=>World.people.filter(present).flatMap(id=>{
+    const [x,y]=Street.meet[id];
+    return [{x,y},{x:actors[id].x,y:actors[id].y}];
+  });
   const rows={down:0,left:1,right:2,up:3};
   let key='', people=[], last=0;
   // Who is in the street now, moved on to this moment. Nobody moves while a window is open.
@@ -111,16 +150,22 @@ const Passersby=(()=>{
     const slot=World.slot(game).id, now=game.day+slot;
     if(now!==key){
       key=now;people=[];
-      for(let i=0;i<crowd[slot];i++)people.push(person(slot,Math.random,people.map(w=>w.look),true));
+      const clear=[p];
+      for(let i=0;i<crowd[slot];i++){
+        const who=person(slot,Math.random,{taken:people.map(w=>w.look),midway:true,residents:residentsHere(),clear});
+        if(!who)break;
+        people.push(who);clear.push(along(who.path,who.far));
+      }
     }
     if(!modalOpen())people=people.map(who=>who.far>=who.length
-      ?person(slot,Math.random,people.map(w=>w.look)):walk(who,dt,p));
+      ?person(slot,Math.random,{taken:people.map(w=>w.look),residents:residentsHere()}):walk(who,dt,p)).filter(Boolean);
     return people.filter(who=>shown(who)>0).map(who=>({who,...along(who.path,who.far)}));
   }
   function draw(ctx,one){
     const pic=images.landlord;
     if(!pic)return;
-    const {who,x,y,dir}=one, art=sheet(pic,who.look), w=art.width/4, h=art.height/4;
+    const {who,x,y,dir}=one, art=sheet(pic,who.look), w=(art.naturalWidth??art.width)/4, h=(art.naturalHeight??art.height)/4;
+    if(!w)return; // a picture of their own that has not arrived
     const col=who.moving?Math.floor(who.phase)%4:1;
     ctx.save();
     ctx.globalAlpha=shown(who);
@@ -130,5 +175,5 @@ const Passersby=(()=>{
     ctx.drawImage(art,col*w,rows[dir]*h,w,h,Math.round(x)-48,Math.round(y)-128,96,144);
     ctx.restore();
   }
-  return {routes,crowd,looks,open,along,lengthOf,person,walk,shown,repaint,here,draw};
+  return {routes,crowd,looks,open,along,lengthOf,covers,passes,person,walk,shown,repaint,here,draw};
 })();
